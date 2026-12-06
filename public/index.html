@@ -323,35 +323,35 @@
       /* Special class for Strawberry Mansion cards */
       .strawberry-background {
         background-image:
-          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
-          url("https://i.ibb.co/bRPxJYkK/Gemini-Generated-Image-4c6ey94c6ey94c6e.jpg") !important;
+    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+    url("/images/sm-open-trophy.jpg") !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
         border: 2px solid #ff99cc !important;
       }
       .chaminoux-background {
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
-          url("https://i.ibb.co/RGM60jcZ/Gemini-Generated-Image-fvfujwfvfujwfvfu.jpg") !important;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+    url("/images/chaminoux-trophy.jpg") !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
         border: 2px solid #ff99cc !important;
       }
-      .fdr-background {
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
-          url("https://i.ibb.co/F4p03qMd/Gemini-Generated-Image-2vnma32vnma32vnm.jpg") !important;
+        .fdr-background {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+    url("/images/fdr-trophy.jpg") !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
         border: 2px solid #cd7f32 !important;
       }
-      .poplar-background {
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
-          url("https://i.ibb.co/NgWVfNNL/Gemini-Generated-Image-ip4cnfip4cnfip4c.jpg") !important;
+        .poplar-background {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+    url("/images/poplar-trophy.jpg") !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
@@ -455,8 +455,8 @@
       /* Sleek Hero Landing Section Styles */
       .philly-hero {
         background-image:
-          linear-gradient(135deg, rgba(0, 38, 43, 0.92), rgba(0, 76, 84, 0.88)),
-          url("https://i.ibb.co/bRPxJYkK/Gemini-Generated-Image-4c6ey94c6ey94c6e.jpg");
+    linear-gradient(135deg, rgba(0, 38, 43, 0.92), rgba(0, 76, 84, 0.88)),
+    url("/images/sm-open-trophy.jpg");
         background-size: cover;
         background-position: center;
         border-radius: 14px;
@@ -523,44 +523,45 @@
         <!-- Right-Aligned Navigation -->
         <div id="navbarBasicExample" class="navbar-menu">
           <div class="navbar-end is-align-items-center" style="gap: 0.25rem">
-            <!-- Ladders Dropdown -->
-            <div class="navbar-item has-dropdown is-hoverable p-0">
-              <a class="navbar-link is-arrowless philly-nav-link">
-                Ladders
-                <i
-                  class="fas fa-chevron-down ml-2"
-                  style="font-size: 0.65rem; opacity: 0.75"
-                ></i>
-              </a>
-              <div class="navbar-dropdown is-right">
-                <a
-                  class="navbar-item"
-                  onclick="window.showPage('all-ladders-page')"
-                >
-                  <span class="icon is-small mr-2" style="color: #ffd700"
-                    ><i class="fas fa-list-ol"></i
-                  ></span>
-                  All Philly Ladders
-                </a>
-                <a
-                  class="navbar-item"
-                  onclick="window.showPage('my-ladders-page')"
-                >
-                  <span class="icon is-small mr-2" style="color: #ffd700"
-                    ><i class="fas fa-user-check"></i
-                  ></span>
-                  My Ladders
-                </a>
-              </div>
-            </div>
+            <!-- Ladders Dropdown (Hidden while focusing on Strawberry Mansion Open) -->
+<div class="navbar-item has-dropdown is-hoverable p-0" style="display: none;">
+  <a class="navbar-link is-arrowless philly-nav-link">
+    Ladders
+    <i
+      class="fas fa-chevron-down ml-2"
+      style="font-size: 0.65rem; opacity: 0.75"
+    ></i>
+  </a>
+  <div class="navbar-dropdown is-right">
+    <a
+      class="navbar-item"
+      onclick="window.showPage('all-ladders-page')"
+    >
+      <span class="icon is-small mr-2" style="color: #ffd700"
+        ><i class="fas fa-list-ol"></i
+      ></span>
+      All Philly Ladders
+    </a>
+    <a
+      class="navbar-item"
+      onclick="window.showPage('my-ladders-page')"
+    >
+      <span class="icon is-small mr-2" style="color: #ffd700"
+        ><i class="fas fa-user-check"></i
+      ></span>
+      My Ladders
+    </a>
+  </div>
+</div>
 
-            <!-- Player Search -->
-            <a
-              class="navbar-item philly-nav-link"
-              onclick="window.showPage('player-search-page')"
-            >
-              Player Search
-            </a>
+<!-- Player Search (Hidden while focusing on Strawberry Mansion Open) -->
+<a
+  class="navbar-item philly-nav-link"
+  onclick="window.showPage('player-search-page')"
+  style="display: none;"
+>
+  Player Search
+</a>
 
             <!-- Featured Event Pill -->
             <a
@@ -568,7 +569,7 @@
               onclick="window.showPage('sm-open-signup-page')"
             >
               <img
-                src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+                src="/images/sm-open-logo.jpg"
                 alt="SM Open"
               />
               <span>SM Open ’27</span>
@@ -662,7 +663,7 @@
           "
         >
           <img
-            src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+            src="/images/sm-open-logo.jpg"
             alt="Strawberry Mansion Open Crest"
             style="
               width: 110px;
@@ -741,7 +742,7 @@
                   "
                 >
                   <img
-                    src="https://i.ibb.co/bRPxJYkK/Gemini-Generated-Image-4c6ey94c6ey94c6e.jpg"
+                    src="/images/sm-open-trophy.jpg"
                     alt="Strawberry Mansion Open Trophy"
                     style="
                       width: 100%;
@@ -1021,7 +1022,7 @@
               "
             >
               <img
-                src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+                src="/images/sm-open-trophy.jpg"
                 alt="Strawberry Mansion Open Logo"
                 style="
                   width: 340px;
@@ -1308,7 +1309,7 @@
         <!-- Strawberry Mansion Open Hero Showcase -->
         <div class="philly-hero has-text-centered">
           <img
-            src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+            src="/images/sm-open-trophy.jpg"
             alt="Strawberry Mansion Open Logo"
             style="
               width: 300px;
@@ -1711,7 +1712,7 @@
           "
         >
           <img
-            src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+            src="/images/sm-open-trophy.jpg"
             alt="SM Open Badge"
             style="
               width: 110px;
@@ -2303,8 +2304,7 @@ function initGoogleSignIn(clientId) {
         const container = document.getElementById("champions-list");
         if (!container) return;
 
-        const trophyUrl =
-          "https://i.ibb.co/bRPxJYkK/Gemini-Generated-Image-4c6ey94c6ey94c6e.jpg";
+        const trophyUrl = "/images/sm-open-trophy.jpg";
         const divisions = [
           { id: 1, name: "Men's 3.5" },
           { id: 2, name: "Men's 4.0" },
