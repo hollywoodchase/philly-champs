@@ -1,8 +1,11 @@
 import { Pool } from "pg";
 import { OAuth2Client } from "google-auth-library";
 
+const dbUrl = new URL(process.env.DATABASE_URL);
+dbUrl.searchParams.delete("sslmode");
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: dbUrl.toString(),
   ssl: { rejectUnauthorized: false },
   max: 5,
   idleTimeoutMillis: 30000,
