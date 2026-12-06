@@ -1,0 +1,2679 @@
+<!doctype html>
+<html>
+  <head>
+    <base href="/" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Styling for the clickable names in cards */
+      .box a {
+        transition: color 0.2s ease;
+      }
+      .box a:hover {
+        color: #004c54 !important;
+        /* Your Philly Green */
+        text-decoration: underline !important;
+      }
+      .saira-champ-title {
+        font-family: "Saira", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 800;
+        font-style: normal;
+        font-variation-settings: "wdth" 100;
+      }
+      /* Custom Trophy Modal Styling */
+      #trophy-modal .modal-content {
+        border: 5px solid #d4af37;
+        /* Classic Gold color */
+        border-radius: 12px;
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+        background-color: #000;
+        /* Black background makes the gold pop */
+        overflow: hidden;
+      }
+      #trophy-modal .modal-background {
+        background-color: rgba(10, 10, 10, 0.85);
+        /* Darker backdrop for focus */
+        backdrop-filter: blur(5px);
+        /* Blurs the background page */
+      }
+      #modal-image {
+        display: block;
+        max-height: 80vh;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+      /* Animation for the modal opening */
+      .modal.is-active .modal-content {
+        animation: scaleIn 0.3s ease-out;
+      }
+      @keyframes scaleIn {
+        from {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      /* General Layout */
+      body {
+        padding: 20px;
+        background-color: #f5f5f5;
+        font-family: sans-serif;
+      }
+      .container {
+        max-width: 1000px;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .league-content.is-active {
+        max-height: 2000px;
+        /* Adjust if your table is very long */
+      }
+      .section-title {
+        border-bottom: 2px solid #eee;
+        margin-bottom: 20px;
+        padding-bottom: 5px;
+      }
+      /* Autocomplete Dropdown Styling */
+      .autocomplete-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #dbdbdb;
+        border-radius: 0 0 6px 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        z-index: 99;
+        max-height: 250px;
+        overflow-y: auto;
+      }
+      .autocomplete-item {
+        padding: 10px 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #f5f5f5;
+        transition: background 0.2s;
+      }
+      .autocomplete-item:hover {
+        background-color: #f0f8ff;
+      }
+      .autocomplete-item img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 10px;
+      }
+      /* Two-column responsive grid for ladders */
+      .ladder-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+      }
+      /* Entire card styled as an interactive button */
+      .ladder-card-btn {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: white;
+        border: 1px solid #dbdbdb;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+      }
+      /* Hover effect: lifts card, adds border color and shadow */
+      .ladder-card-btn:hover {
+        transform: translateY(-3px);
+        border-color: #3273dc;
+        box-shadow: 0 6px 15px rgba(50, 115, 220, 0.15);
+        background-color: #fafbfc;
+      }
+      .ladder-card-btn .arrow-icon {
+        transition: transform 0.2s ease-in-out;
+      }
+      .ladder-card-btn:hover .arrow-icon {
+        transform: translateX(4px);
+      }
+      /* Custom Luxury Sports Navbar */
+      .philly-navbar {
+        background: linear-gradient(
+          180deg,
+          rgba(0, 38, 43, 0.96) 0%,
+          rgba(0, 56, 62, 0.92) 100%
+        ) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 215, 0, 0.22);
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.28);
+        min-height: 4.5rem !important;
+        padding: 0 1rem;
+      }
+
+      /* Brand Lockup */
+      .philly-brand-link {
+        display: flex !important;
+        align-items: center;
+        gap: 0.65rem;
+        padding-left: 0 !important;
+        background: transparent !important;
+      }
+      .philly-brand-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #ffd700 0%, #d4af37 100%);
+        color: #002b30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+      }
+      .philly-brand-text {
+        font-size: 1.25rem !important;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        color: #ffffff;
+      }
+      .philly-brand-text span {
+        color: #ffd700;
+      }
+
+      /* Uniform Navigation Links */
+      .philly-nav-link {
+        color: rgba(255, 255, 255, 0.82) !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+        padding: 0.5rem 0.95rem !important;
+        border-radius: 8px;
+        transition: all 0.18s ease;
+        background: transparent !important;
+      }
+      .philly-nav-link:hover,
+      .navbar-item.has-dropdown:hover .philly-nav-link {
+        color: #ffffff !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+      }
+
+      /* Featured Tournament Pill */
+      .sm-open-pill {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 215, 0, 0.1) !important;
+        border: 1px solid rgba(255, 215, 0, 0.35);
+        border-radius: 999px;
+        padding: 0.35rem 0.9rem 0.35rem 0.45rem !important;
+        margin: 0 0.35rem;
+        color: #ffe875 !important;
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        transition: all 0.2s ease;
+      }
+      .sm-open-pill:hover {
+        background: rgba(255, 215, 0, 0.2) !important;
+        border-color: #ffd700;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+      }
+      .sm-open-pill img {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid rgba(255, 215, 0, 0.6);
+      }
+
+      /* Refined Primary CTA Pill */
+      .philly-cta-btn {
+        background: linear-gradient(
+          135deg,
+          #ffd700 0%,
+          #f0c419 100%
+        ) !important;
+        color: #002b30 !important;
+        border: none !important;
+        border-radius: 999px !important;
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 0.55rem 1.25rem !important;
+        height: auto !important;
+        box-shadow: 0 4px 14px rgba(255, 215, 0, 0.25);
+        transition: all 0.2s ease;
+      }
+      .philly-cta-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(255, 215, 0, 0.4);
+        background: #ffe033 !important;
+      }
+
+      /* Subtle Vertical Divider */
+      .nav-divider-line {
+        width: 1px;
+        height: 22px;
+        background: rgba(255, 255, 255, 0.16);
+        margin: 0 0.5rem;
+      }
+
+      /* Glass Dropdown Menu */
+      .philly-navbar .navbar-dropdown {
+        background-color: #002b30 !important;
+        border: 1px solid rgba(255, 215, 0, 0.25) !important;
+        border-radius: 12px !important;
+        padding: 0.45rem !important;
+        margin-top: 0.35rem;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4) !important;
+        min-width: 205px !important;
+      }
+      .philly-navbar .navbar-dropdown a.navbar-item {
+        color: rgba(255, 255, 255, 0.88) !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        text-transform: none !important;
+        letter-spacing: 0.2px;
+        border-radius: 8px;
+        padding: 0.55rem 0.85rem !important;
+      }
+      .philly-navbar .navbar-dropdown a.navbar-item:hover {
+        background-color: rgba(255, 215, 0, 0.12) !important;
+        color: #ffd700 !important;
+      }
+
+      /* Avatar Ring */
+      .nav-avatar-ring {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 215, 0, 0.55);
+        background: rgba(255, 255, 255, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffd700;
+        transition: border-color 0.2s ease;
+      }
+      .navbar-item.has-dropdown:hover .nav-avatar-ring {
+        border-color: #ffd700;
+      }
+      /* Special class for Strawberry Mansion cards */
+      .strawberry-background {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+          url("https://i.ibb.co/bRPxJYkK/Gemini-Generated-Image-4c6ey94c6ey94c6e.jpg") !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        border: 2px solid #ff99cc !important;
+      }
+      .chaminoux-background {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+          url("https://i.ibb.co/RGM60jcZ/Gemini-Generated-Image-fvfujwfvfujwfvfu.jpg") !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        border: 2px solid #ff99cc !important;
+      }
+      .fdr-background {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+          url("https://i.ibb.co/F4p03qMd/Gemini-Generated-Image-2vnma32vnma32vnm.jpg") !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        border: 2px solid #cd7f32 !important;
+      }
+      .poplar-background {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+          url("https://i.ibb.co/NgWVfNNL/Gemini-Generated-Image-ip4cnfip4cnfip4c.jpg") !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        border: 2px solid #55aaff !important;
+      }
+      .custom-green-btn {
+        background-color: #004c54 !important;
+        color: white !important;
+        border: none;
+        font-weight: 600;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+        height: 2.5em;
+      }
+      .custom-green-btn:hover {
+        background-color: #00363d !important;
+        color: #ffd700 !important;
+      }
+      #ladders-page .panel-heading {
+        background-color: #ffd700 !important;
+        color: #004c54 !important;
+        font-weight: bold;
+        text-align: center;
+      }
+      #ladders-page .panel {
+        border: 1px solid #004c54;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      /* Modern Philly Navbar */
+      /* Sleek, compact Heyday-inspired Navbar Styling */
+      .navbar {
+        background-color: #004c54 !important;
+        border-bottom: 2px solid #ffd700;
+        min-height: 3.5rem !important;
+      }
+      .navbar-item {
+        color: #ffffff !important;
+        font-size: 0.85rem !important;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .navbar-item:hover,
+      .navbar-link:hover {
+        color: #ffd700 !important;
+        background-color: transparent !important;
+      }
+      .navbar-dropdown {
+        background-color: #00363d !important;
+        border-top: 2px solid #ffd700 !important;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      }
+      .navbar-dropdown a.navbar-item {
+        color: #ffffff !important;
+        font-size: 0.8rem !important;
+        text-transform: none; /* Keeps dropdown labels neat */
+        padding: 0.4rem 1rem !important;
+      }
+      .navbar-dropdown a.navbar-item:hover {
+        background-color: #00262b !important;
+        color: #ffd700 !important;
+      }
+      .league-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease-in-out;
+        background-color: white;
+      }
+      .panel-heading {
+        background-color: #ffd700 !important;
+        color: #004c54 !important;
+        font-weight: 700;
+        border-bottom: 2px solid #003035;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .panel-heading > p {
+        background-color: #ffd700;
+      }
+      .panel-heading .icon {
+        transition: transform 0.3s ease;
+      }
+      .panel-tabs a.is-active {
+        border-bottom-color: #ffd700 !important;
+        color: #004c54 !important;
+      }
+      .is-flipped {
+        transform: rotate(180deg);
+      }
+      .panel-heading:hover {
+        filter: brightness(95%);
+      }
+      .navbar-item::after,
+      .navbar-link::after,
+      .navbar-item:hover::after,
+      .navbar-link:hover::after {
+        display: none !important;
+        content: none !important;
+      }
+
+      /* Sleek Hero Landing Section Styles */
+      .philly-hero {
+        background-image:
+          linear-gradient(135deg, rgba(0, 38, 43, 0.92), rgba(0, 76, 84, 0.88)),
+          url("https://i.ibb.co/bRPxJYkK/Gemini-Generated-Image-4c6ey94c6ey94c6e.jpg");
+        background-size: cover;
+        background-position: center;
+        border-radius: 14px;
+        border-top: 6px solid #ffd700;
+        color: white;
+        padding: 3rem 2rem;
+        margin-bottom: 2.5rem;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      }
+      .glory-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.75rem;
+        border-top: 4px solid #004c54;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        height: 100%;
+        transition: transform 0.2s ease;
+      }
+      .glory-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 76, 84, 0.12);
+      }
+    </style>
+  </head>
+  <body>
+    <nav
+      class="navbar is-fixed-top philly-navbar"
+      role="navigation"
+      aria-label="main navigation"
+    >
+      <div class="container is-max-widescreen">
+        <!-- Left Brand Lockup -->
+        <div class="navbar-brand">
+          <a
+            class="navbar-item philly-brand-link"
+            onclick="window.showPage('champions-page')"
+          >
+            <div class="philly-brand-badge">
+              <i class="fas fa-trophy" style="font-size: 0.95rem"></i>
+            </div>
+            <span class="saira-champ-title philly-brand-text"
+              >PHILLY <span>CHAMPS</span></span
+            >
+          </a>
+          <a
+            role="button"
+            class="navbar-burger"
+            aria-label="menu"
+            aria-expanded="false"
+            data-target="navbarBasicExample"
+            onclick="
+              document
+                .querySelector('.navbar-menu')
+                .classList.toggle('is-active');
+              this.classList.toggle('is-active');
+            "
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </a>
+        </div>
+
+        <!-- Right-Aligned Navigation -->
+        <div id="navbarBasicExample" class="navbar-menu">
+          <div class="navbar-end is-align-items-center" style="gap: 0.25rem">
+            <!-- Ladders Dropdown -->
+            <div class="navbar-item has-dropdown is-hoverable p-0">
+              <a class="navbar-link is-arrowless philly-nav-link">
+                Ladders
+                <i
+                  class="fas fa-chevron-down ml-2"
+                  style="font-size: 0.65rem; opacity: 0.75"
+                ></i>
+              </a>
+              <div class="navbar-dropdown is-right">
+                <a
+                  class="navbar-item"
+                  onclick="window.showPage('all-ladders-page')"
+                >
+                  <span class="icon is-small mr-2" style="color: #ffd700"
+                    ><i class="fas fa-list-ol"></i
+                  ></span>
+                  All Philly Ladders
+                </a>
+                <a
+                  class="navbar-item"
+                  onclick="window.showPage('my-ladders-page')"
+                >
+                  <span class="icon is-small mr-2" style="color: #ffd700"
+                    ><i class="fas fa-user-check"></i
+                  ></span>
+                  My Ladders
+                </a>
+              </div>
+            </div>
+
+            <!-- Player Search -->
+            <a
+              class="navbar-item philly-nav-link"
+              onclick="window.showPage('player-search-page')"
+            >
+              Player Search
+            </a>
+
+            <!-- Featured Event Pill -->
+            <a
+              class="navbar-item sm-open-pill"
+              onclick="window.showPage('sm-open-signup-page')"
+            >
+              <img
+                src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+                alt="SM Open"
+              />
+              <span>SM Open ’27</span>
+            </a>
+
+            <div class="nav-divider-line is-hidden-touch"></div>
+
+            <!-- Primary Action CTA -->
+            <div class="navbar-item py-1 px-2">
+              <div id="nav-action-btn-container">
+                <a
+                  id="submit-score-nav-btn"
+                  class="button philly-cta-btn"
+                  onclick="openModal()"
+                >
+                  <span class="icon is-small"><i class="fas fa-plus"></i></span>
+                  <span>Submit Score</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Profile Ring Dropdown -->
+<div
+  id="profileDropdownItem"
+  class="navbar-item has-dropdown py-1 pl-1 pr-0"
+>
+  <a
+    class="navbar-link is-arrowless p-1"
+    style="cursor: pointer; background: transparent !important;"
+    onclick="toggleProfileDropdown(event)"
+    aria-label="Profile menu"
+  >
+    <div class="nav-avatar-ring" id="nav-profile-icon">
+      <i class="fas fa-user" style="font-size: 0.9rem"></i>
+    </div>
+  </a>
+  <div class="navbar-dropdown is-right">
+    <a
+      class="navbar-item"
+      onclick="closeProfileDropdown(); window.showPage('profile-page')"
+    >
+      <span class="icon is-small mr-2" style="color: #ffd700"
+        ><i class="fas fa-id-card"></i
+      ></span>
+      View Profile
+    </a>
+    <hr
+      class="navbar-divider"
+      style="
+        background-color: rgba(255, 255, 255, 0.1);
+        margin: 0.35rem 0;
+      "
+    />
+    <div id="google-signin-btn" class="navbar-item"></div>
+    <hr
+      class="navbar-divider"
+      style="
+        background-color: rgba(255, 255, 255, 0.1);
+        margin: 0.35rem 0;
+      "
+    />
+    <a
+      class="navbar-item has-text-danger-light"
+      onclick="closeProfileDropdown(); logout()"
+    >
+      <span class="icon is-small mr-2"
+        ><i class="fas fa-sign-out-alt"></i
+      ></span>
+      Logout
+    </a>
+  </div>
+</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <div style="height: 4.75rem"></div>
+    <div class="container">
+      <!-- Strawberry Mansion Open Registration Page -->
+      <!-- Strawberry Mansion Open Prizes & Perks Page -->
+      <div id="sm-open-prizes-page" class="page-content" style="display: none">
+        <!-- Top Header Banner -->
+        <div
+          class="box has-text-centered mb-6"
+          style="
+            background: linear-gradient(135deg, #002b30 0%, #004c54 100%);
+            border-top: 4px solid #ffd700;
+            border-radius: 14px;
+            padding: 2.5rem 1.5rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+          "
+        >
+          <img
+            src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+            alt="Strawberry Mansion Open Crest"
+            style="
+              width: 110px;
+              height: 110px;
+              object-fit: cover;
+              border-radius: 16px;
+              border: 2px solid #ffd700;
+              margin: 0 auto 1rem auto;
+              display: block;
+              box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            "
+          />
+          <span
+            class="tag is-warning is-medium has-text-weight-bold mb-3"
+            style="color: #002b30"
+          >
+            APRIL 10, 2027 • STRAWBERRY MANSION COURTS
+          </span>
+          <h1 class="title is-2 saira-champ-title has-text-white mb-2">
+            WHAT YOU’RE PLAYING FOR
+          </h1>
+          <p
+            class="subtitle is-5 has-text-light mb-0"
+            style="max-width: 680px; margin: 0 auto; opacity: 0.9"
+          >
+            Trophies, ladder supremacy, custom Finalist gear, and the grand-slam
+            experience of championship finals with ball people.
+          </p>
+        </div>
+
+        <!-- Three Main Prize & Experience Cards -->
+        <div class="columns is-multiline mb-6">
+          <!-- 1. Tournament Champion -->
+          <div class="column is-12-mobile is-4-desktop">
+            <div
+              class="box"
+              style="
+                height: 100%;
+                border-top: 5px solid #ffd700;
+                border-radius: 12px;
+                padding: 2rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+              "
+            >
+              <div>
+                <div
+                  class="is-flex is-align-items-center is-justify-content-space-between mb-3"
+                >
+                  <span
+                    class="tag is-warning is-light has-text-weight-bold"
+                    style="color: #002b30"
+                    >DIVISION WINNER</span
+                  >
+                  <span style="font-size: 1.75rem; color: #d4af37"
+                    ><i class="fas fa-trophy"></i
+                  ></span>
+                </div>
+                <h2 class="title is-4 mb-2" style="color: #00363d">
+                  SM Open Champion Title &amp; Trophy
+                </h2>
+                <p class="content has-text-grey-dark mb-4">
+                  Every division champion takes home the official
+                  <strong>Strawberry Mansion Open Trophy</strong> and claims the
+                  permanent title of <strong>SM Open Champion</strong> for their
+                  division.
+                </p>
+                <div
+                  class="mb-4"
+                  style="
+                    border-radius: 10px;
+                    overflow: hidden;
+                    border: 1px solid #e5e7eb;
+                  "
+                >
+                  <img
+                    src="https://i.ibb.co/bRPxJYkK/Gemini-Generated-Image-4c6ey94c6ey94c6e.jpg"
+                    alt="Strawberry Mansion Open Trophy"
+                    style="
+                      width: 100%;
+                      height: 190px;
+                      object-fit: cover;
+                      display: block;
+                    "
+                  />
+                </div>
+              </div>
+              <div
+                class="notification is-light p-3 mb-0"
+                style="
+                  background-color: #f4f9f9;
+                  border-left: 4px solid #004c54;
+                "
+              >
+                <p
+                  class="is-size-7 has-text-weight-bold mb-1"
+                  style="color: #004c54"
+                >
+                  <i class="fas fa-arrow-up mr-1"></i> #1 LADDER SPOT INCLUDED
+                </p>
+                <p class="is-size-7 has-text-grey-dark mb-0">
+                  Winners are placed directly at the <strong>#1 spot</strong> on
+                  their division ladder at the Strawberry Mansion tennis courts.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Championship Finals Experience -->
+          <div class="column is-12-mobile is-4-desktop">
+            <div
+              class="box"
+              style="
+                height: 100%;
+                border-top: 5px solid #004c54;
+                border-radius: 12px;
+                padding: 2rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+              "
+            >
+              <div>
+                <div
+                  class="is-flex is-align-items-center is-justify-content-space-between mb-3"
+                >
+                  <span
+                    class="tag is-dark has-text-weight-bold"
+                    style="background-color: #004c54; color: #ffd700"
+                    >FINALS PERK</span
+                  >
+                  <span style="font-size: 1.75rem; color: #004c54"
+                    ><i class="fas fa-baseball-ball"></i
+                  ></span>
+                </div>
+                <h2 class="title is-4 mb-2" style="color: #00363d">
+                  Championship Finals with Ball People
+                </h2>
+                <p class="content has-text-grey-dark mb-4">
+                  Reach the final and step onto the court for the full
+                  spotlight:
+                  <strong
+                    >all championship finals will be played with ball
+                    people</strong
+                  >—an extra incentive to fight through the draw.
+                </p>
+                <ul
+                  class="mb-4"
+                  style="list-style: none; margin-left: 0; color: #363636"
+                >
+                  <li class="mb-2">
+                    <i
+                      class="fas fa-check-circle mr-2"
+                      style="color: #004c54"
+                    ></i
+                    ><strong>Pro-style court flow</strong> during championship
+                    matches
+                  </li>
+                  <li class="mb-2">
+                    <i
+                      class="fas fa-check-circle mr-2"
+                      style="color: #004c54"
+                    ></i
+                    ><strong>Built-in incentive</strong> to reach the final
+                    round
+                  </li>
+                  <li class="mb-2">
+                    <i
+                      class="fas fa-check-circle mr-2"
+                      style="color: #004c54"
+                    ></i
+                    ><strong>Big-match atmosphere</strong> at Strawberry Mansion
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="notification is-light p-3 mb-0"
+                style="
+                  background-color: #fffbeb;
+                  border-left: 4px solid #ffd700;
+                "
+              >
+                <p
+                  class="is-size-7 has-text-weight-bold mb-1"
+                  style="color: #002b30"
+                >
+                  <i class="fas fa-users mr-1"></i> WANT TO VOLUNTEER AS A BALL
+                  PERSON?
+                </p>
+                <p class="is-size-7 has-text-grey-dark mb-0">
+                  Friends, family, and Philly tennis regulars can help run the
+                  finals line—ask the tournament desk on event day.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Finalist T-Shirt -->
+          <div class="column is-12-mobile is-4-desktop">
+            <div
+              class="box"
+              style="
+                height: 100%;
+                border-top: 5px solid #d4af37;
+                border-radius: 12px;
+                padding: 2rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+              "
+            >
+              <div>
+                <div
+                  class="is-flex is-align-items-center is-justify-content-space-between mb-3"
+                >
+                  <span
+                    class="tag is-warning has-text-weight-bold"
+                    style="color: #002b30"
+                    >ALL FINALISTS</span
+                  >
+                  <span style="font-size: 1.75rem; color: #004c54"
+                    ><i class="fas fa-tshirt"></i
+                  ></span>
+                </div>
+                <h2 class="title is-4 mb-2" style="color: #00363d">
+                  Official “Finalist” T-Shirt
+                </h2>
+                <p class="content has-text-grey-dark mb-4">
+                  Every player who battles through their division draw to make
+                  the championship match receives an exclusive
+                  <strong>Finalist</strong> t-shirt to commemorate the run.
+                </p>
+                <div
+                  class="p-4 mb-4 has-text-centered"
+                  style="
+                    background-color: #002b30;
+                    color: #ffffff;
+                    border-radius: 10px;
+                    border: 1px dashed #ffd700;
+                  "
+                >
+                  <p
+                    class="is-size-7 has-text-weight-bold mb-1"
+                    style="color: #ffd700; letter-spacing: 1.5px"
+                  >
+                    TEE CONCEPT • IN PROGRESS
+                  </p>
+                  <p class="title is-5 has-text-white mb-1 saira-champ-title">
+                    STRAWBERRY MANSION OPEN
+                  </p>
+                  <span
+                    class="tag is-warning is-medium has-text-weight-bold"
+                    style="color: #002b30"
+                    >FINALIST • 2027</span
+                  >
+                </div>
+              </div>
+              <div
+                class="notification is-light p-3 mb-0"
+                style="
+                  background-color: #f4f9f9;
+                  border-left: 4px solid #004c54;
+                "
+              >
+                <p
+                  class="is-size-7 has-text-weight-bold mb-1"
+                  style="color: #004c54"
+                >
+                  <i class="fas fa-award mr-1"></i> EARNED ON COURT
+                </p>
+                <p class="is-size-7 has-text-grey-dark mb-0">
+                  Awarded to both finalists in every participating Men’s and
+                  Women’s division.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Call to Action -->
+        <div
+          class="box has-text-centered"
+          style="
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 2.75rem 1.5rem;
+          "
+        >
+          <h3
+            class="title is-3"
+            style="color: #00363d; margin-bottom: 0.75rem !important"
+          >
+            Ready to Chase the Title?
+          </h3>
+          <p
+            style="
+              color: #4a5568;
+              font-size: 1.05rem;
+              max-width: 560px;
+              margin: 0 auto 1.75rem auto;
+              line-height: 1.5;
+            "
+          >
+            Six Men’s and Women’s single-elimination brackets. Dedicated ball
+            crew for the finals. Winners claim the #1 ladder spot.
+          </p>
+          <div class="buttons is-centered" style="gap: 0.75rem">
+            <button
+              class="button philly-cta-btn"
+              onclick="window.showPage('sm-open-signup-page')"
+              style="
+                padding: 0.75rem 1.65rem !important;
+                font-size: 0.9rem !important;
+              "
+            >
+              <span class="icon"><i class="fas fa-bolt"></i></span>
+              <span>Sign Up for SM Open</span>
+            </button>
+            <button
+              class="button is-rounded"
+              onclick="window.showPage('champions-page')"
+              style="
+                border: 1.5px solid #00363d;
+                color: #00363d;
+                background-color: transparent;
+                font-weight: 700;
+                font-size: 0.9rem;
+                padding: 0.75rem 1.5rem;
+                height: auto;
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+              "
+            >
+              <span class="icon"><i class="fas fa-arrow-left"></i></span>
+              <span>Back to Overview</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Strawberry Mansion Open Hub Page -->
+      <div id="sm-open-signup-page" class="page-content" style="display: none">
+        <div class="columns is-centered">
+          <div class="column is-8-desktop is-10-tablet">
+            <!-- Top Logo Header (Shared) -->
+            <div
+              class="box pt-4 px-5 pb-5 mb-5 has-text-centered"
+              style="
+                border-top: 6px solid #ffd700;
+                border-radius: 12px;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+              "
+            >
+              <img
+                src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+                alt="Strawberry Mansion Open Logo"
+                style="
+                  width: 340px;
+                  max-width: 90%;
+                  height: auto;
+                  display: inline-block;
+                "
+              />
+            </div>
+
+            <!-- VIEW A: Registration Form (Shown if NOT registered) -->
+            <div
+              id="sm-form-view"
+              class="box p-5"
+              style="
+                border-radius: 12px;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+                display: none;
+              "
+            >
+              <form
+                id="smOpenSignupForm"
+                onsubmit="
+                  handleTournamentSignup(this);
+                  return false;
+                "
+              >
+                <div class="field mb-4">
+                  <label class="label">Select Your Division</label>
+                  <div class="control has-icons-left">
+                    <div class="select is-fullwidth is-medium">
+                      <select name="divisionId" id="smDivisionSelect" required>
+                        <option value="">Choose Your Level...</option>
+                        <optgroup label="Men's Divisions">
+                          <option value="1">Men's 3.5</option>
+                          <option value="2">Men's 4.0</option>
+                          <option value="3">Men's 4.5</option>
+                        </optgroup>
+                        <optgroup label="Women's Divisions">
+                          <option value="4">Women's 3.0</option>
+                          <option value="5">Women's 3.5</option>
+                          <option value="6">Women's 4.0</option>
+                        </optgroup>
+                      </select>
+                    </div>
+                    <span class="icon is-left"
+                      ><i class="fas fa-trophy" style="color: #004c54"></i
+                    ></span>
+                  </div>
+                </div>
+
+                <div
+                  class="notification is-light my-4 py-3 px-4 is-flex is-align-items-center is-justify-content-space-between"
+                  style="
+                    border-left: 4px solid #ffd700;
+                    background-color: #f8f9fa;
+                  "
+                >
+                  <div>
+                    <p
+                      class="is-size-6 has-text-weight-bold mb-0"
+                      style="color: #00363d"
+                    >
+                      Tournament Registration
+                    </p>
+                    <p class="is-size-7 has-text-grey mb-0">
+                      Per player • Covers court permits, balls &amp; prizes
+                    </p>
+                  </div>
+                  <svg
+                    width="176"
+                    height="72"
+                    viewBox="0 0 96 40"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    role="img"
+                    aria-label="$10 Entry"
+                  >
+                    <path
+                      d="M8 1H88C91.866 1 95 4.13401 95 8V14.5C92.5147 14.5 90.5 16.5147 90.5 19C90.5 21.4853 92.5147 23.5 95 23.5V32C95 35.866 91.866 39 88 39H8C4.13401 39 1 35.866 1 32V23.5C3.48528 23.5 5.5 21.4853 5.5 19C5.5 16.5147 3.48528 14.5 1 14.5V8C1 4.13401 4.13401 1 8 1Z"
+                      fill="#002B30"
+                      stroke="#FFD700"
+                      stroke-width="2"
+                    />
+                    <text
+                      x="48"
+                      y="21"
+                      text-anchor="middle"
+                      fill="#FFD700"
+                      font-family="Saira, sans-serif"
+                      font-weight="900"
+                      font-size="18"
+                    >
+                      $10
+                    </text>
+                    <text
+                      x="48"
+                      y="31.5"
+                      text-anchor="middle"
+                      fill="#FFFFFF"
+                      font-family="sans-serif"
+                      font-weight="800"
+                      font-size="7.5"
+                      letter-spacing="1.4"
+                    >
+                      ENTRY
+                    </text>
+                  </svg>
+                </div>
+
+                <div
+                  class="notification p-3 mb-4 is-flex is-align-items-center is-justify-content-space-between is-flex-wrap-wrap"
+                  style="
+                    background: linear-gradient(
+                      90deg,
+                      #002b30 0%,
+                      #004c54 100%
+                    );
+                    color: #ffffff;
+                    border-left: 4px solid #ffd700;
+                    border-radius: 10px;
+                    gap: 0.75rem;
+                  "
+                >
+                  <div>
+                    <span
+                      class="tag is-warning has-text-weight-bold mr-2"
+                      style="color: #002b30"
+                      >PLAYER PERKS</span
+                    >
+                    <span class="is-size-6"
+                      >Trophies, #1 Ladder Spot, Finalist Tees &amp; Ball People
+                      in the Finals</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="button is-small is-rounded has-text-weight-bold"
+                    onclick="window.showPage('sm-open-prizes-page')"
+                    style="
+                      background-color: #ffd700;
+                      color: #002b30;
+                      border: none;
+                    "
+                  >
+                    View All Prizes →
+                  </button>
+                </div>
+
+                <div class="field mt-4">
+                  <button
+                    type="submit"
+                    id="smSignupBtn"
+                    class="button is-large is-fullwidth has-text-weight-bold"
+                    style="
+                      background-color: #004c54;
+                      color: #ffd700;
+                      border: none;
+                    "
+                  >
+                    <span class="icon"
+                      ><i class="fas fa-check-circle"></i
+                    ></span>
+                    <span>Secure Your Spot</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- VIEW B: Registered Roster View (Shown if ALREADY registered) -->
+            <div
+              id="sm-roster-view"
+              class="box p-5"
+              style="
+                border-radius: 12px;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+                display: none;
+              "
+            >
+              <div class="level mb-4">
+                <div class="level-left">
+                  <div>
+                    <span
+                      class="tag is-success is-medium has-text-weight-bold mb-1"
+                      >SECURED SPOT</span
+                    >
+                    <h2
+                      id="sm-user-division-title"
+                      class="title is-4 mb-0"
+                      style="color: #004c54"
+                    >
+                      Division Roster
+                    </h2>
+                  </div>
+                </div>
+                <div class="level-right">
+                  <span
+                    id="sm-user-status-tag"
+                    class="tag is-warning is-medium has-text-weight-bold"
+                    >Challenger</span
+                  >
+                </div>
+              </div>
+
+              <p class="is-size-6 has-text-grey mb-4">
+                You are officially registered for the
+                <strong>April 10, 2027</strong> tournament. Here is everyone
+                currently signed up in your division (<span id="sm-roster-count"
+                  >0</span
+                >
+                / 16 players):
+              </p>
+
+              <div class="table-container">
+                <table class="table is-fullwidth is-striped is-vcentered">
+                  <thead>
+                    <tr style="background-color: #004c54; color: white">
+                      <th style="color: white">Seed / Status</th>
+                      <th style="color: white">Player</th>
+                      <th class="has-text-right" style="color: white">
+                        Status Tag
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="sm-roster-table-body">
+                    <!-- Dynamically populated roster rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="signup-page" class="page-content" style="display: none">
+        <section class="section">
+          <div class="container has-text-centered">
+            <div class="columns is-centered">
+              <div class="column is-7">
+                <div class="box p-6" style="border: 3px solid #ffd700">
+                  <span class="icon is-large has-text-warning mb-5">
+                    <i class="fas fa-user-plus fa-3x"></i>
+                  </span>
+                  <h1 class="title is-2">Welcome to Philly Champs!</h1>
+                  <p class="subtitle is-5 mt-3">
+                    We couldn't find a profile associated with your Google
+                    Account. To join the ladders and track your stats, please
+                    complete our official registration.
+                  </p>
+                  <hr />
+                  <div class="notification is-light">
+                    <p class="is-size-6">
+                      <strong>Note:</strong> Once you submit the form, return
+                      here and refresh the page to access your profile.
+                    </p>
+                  </div>
+                  <a
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSeb7fJdi4oMTSRMkauLb2ctRyB7iWFZiMffTnGYmeVurPAT1A/viewform?usp=header"
+                    target="_blank"
+                    class="button is-large is-fullwidth"
+                    style="
+                      background-color: #004c54;
+                      color: white;
+                      font-weight: bold;
+                      border-radius: 8px;
+                    "
+                  >
+                    Go to Registration Form
+                  </a>
+                  <button
+                    class="button is-text mt-4"
+                    onclick="location.reload()"
+                  >
+                    I've already registered (Refresh)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Redesigned Champions / Home Page -->
+      <div id="champions-page" class="page-content" style="display: none">
+        <!-- Strawberry Mansion Open Hero Showcase -->
+        <div class="philly-hero has-text-centered">
+          <img
+            src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+            alt="Strawberry Mansion Open Logo"
+            style="
+              width: 300px;
+              max-width: 85%;
+              height: auto;
+              display: block;
+              margin: 0 auto 1.25rem auto;
+              border-radius: 12px;
+              box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+            "
+          />
+          <!-- Kickoff Pill + Double-Sized Custom $10 Graphic Stamp -->
+          <div
+            class="is-flex is-justify-content-center is-align-items-center is-flex-wrap-wrap mb-4"
+            style="gap: 1rem"
+          >
+            <span
+              class="tag is-warning is-medium has-text-weight-bold"
+              style="
+                color: #004c54;
+                border-radius: 999px;
+                padding: 0.5rem 1.15rem;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+              "
+            >
+              KICKING OFF SATURDAY, APRIL 10, 2027
+            </span>
+
+            <!-- Double-Sized $10 Entry Graphic Badge (192x80) -->
+            <div
+              title="$10 Entry Fee"
+              style="
+                display: inline-flex;
+                align-items: center;
+                filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+                transform: rotate(-2deg);
+              "
+            >
+              <svg
+                width="192"
+                height="80"
+                viewBox="0 0 96 40"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="$10 Entry"
+              >
+                <!-- Ticket Shape with Side Notches -->
+                <path
+                  d="M8 1H88C91.866 1 95 4.13401 95 8V14.5C92.5147 14.5 90.5 16.5147 90.5 19C90.5 21.4853 92.5147 23.5 95 23.5V32C95 35.866 91.866 39 88 39H8C4.13401 39 1 35.866 1 32V23.5C3.48528 23.5 5.5 21.4853 5.5 19C5.5 16.5147 3.48528 14.5 1 14.5V8C1 4.13401 4.13401 1 8 1Z"
+                  fill="#002B30"
+                  stroke="#FFD700"
+                  stroke-width="2"
+                />
+                <!-- Inner Dashed Border -->
+                <rect
+                  x="7"
+                  y="5"
+                  width="82"
+                  height="30"
+                  rx="5"
+                  stroke="#FFD700"
+                  stroke-opacity="0.45"
+                  stroke-width="1"
+                  stroke-dasharray="3 2"
+                />
+                <!-- Bold $10 Graphic Text -->
+                <text
+                  x="48"
+                  y="21"
+                  text-anchor="middle"
+                  fill="#FFD700"
+                  font-family="Saira, sans-serif"
+                  font-weight="900"
+                  font-size="18"
+                  letter-spacing="0.5"
+                >
+                  $10
+                </text>
+                <!-- Micro Sub-label -->
+                <text
+                  x="48"
+                  y="31.5"
+                  text-anchor="middle"
+                  fill="#FFFFFF"
+                  font-family="sans-serif"
+                  font-weight="800"
+                  font-size="7.5"
+                  letter-spacing="1.4"
+                >
+                  ENTRY
+                </text>
+              </svg>
+            </div>
+          </div>
+          <h1
+            class="title is-1 saira-champ-title has-text-white has-text-weight-bold mb-3"
+            style="letter-spacing: 0.8px"
+          >
+            STRAWBERRY MANSION OPEN
+          </h1>
+          <p
+            class="subtitle is-5 has-text-light mb-5"
+            style="max-width: 680px; margin: 0 auto"
+          >
+            Men’s and Women’s single-elimination brackets. Ball crew for the
+            finals, and winners take the #1 ladder spot.
+          </p>
+          <!-- 1. ONLY the two buttons belong inside .buttons -->
+          <div class="buttons is-centered mt-4" style="margin-bottom: 0.75rem">
+            <button
+              class="button is-warning is-large has-text-weight-bold"
+              onclick="window.showPage('sm-open-signup-page')"
+              style="
+                background-color: #ffd700;
+                color: #004c54;
+                border: none;
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+              "
+            >
+              <span class="icon"><i class="fas fa-bolt"></i></span>
+              <span>Sign Up Now</span>
+            </button>
+            <button
+              class="button is-light is-outlined is-medium has-text-weight-bold"
+              onclick="window.showPage('all-ladders-page')"
+            >
+              <span class="icon"><i class="fas fa-trophy"></i></span>
+              <span>Explore Ladders</span>
+            </button>
+          </div>
+
+          <!-- 2. Prizes link sits OUTSIDE and BELOW the buttons -->
+          <div class="has-text-centered mt-2">
+            <a
+              onclick="window.showPage('sm-open-prizes-page')"
+              style="
+                color: #ffe875;
+                font-weight: 700;
+                font-size: 0.95rem;
+                text-decoration: none;
+                border-bottom: 1px dashed rgba(255, 215, 0, 0.6);
+                padding-bottom: 2px;
+                cursor: pointer;
+              "
+            >
+              <i class="fas fa-award mr-1"></i> See Champion Trophies, Finalist
+              Tees &amp; Finals Perks →
+            </a>
+          </div>
+        </div>
+
+        <!-- Strawberry Mansion Open Division Champions Grid -->
+        <h2 class="title is-3 mb-4 section-title">
+          Strawberry Mansion Open Champions
+        </h2>
+        <div class="columns is-multiline" id="champions-list"></div>
+      </div>
+
+      <div id="standings-page" class="page-content">
+        <div class="level">
+          <div class="level-left">
+            <h1 class="title">League Standings</h1>
+          </div>
+          <div class="level-right">
+            <button class="button is-info mr-2" onclick="openJoinModal()">
+              <span class="icon"><i class="fas fa-plus-circle"></i></span>
+              <span>Join a League</span>
+            </button>
+            <button class="button is-primary" onclick="openModal()">
+              Submit Win
+            </button>
+          </div>
+        </div>
+        <div class="m-b-2" id="standings-container"></div>
+        <h2 class="subtitle section-title">Recent League Matches</h2>
+        <table class="table is-striped is-fullwidth">
+          <thead>
+            <tr>
+              <th>Winner</th>
+              <th>Opponent</th>
+              <th>Score</th>
+              <th>Location</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr>
+              <td colspan="5" class="has-text-centered">Loading matches...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Philly Ladders Page (Browsing All Ladders) -->
+      <div id="all-ladders-page" class="page-content" style="display: none">
+        <h1 class="title">Philly League Ladders</h1>
+        <div id="all-ladders-container">
+          <p class="has-text-centered">
+            <i class="fas fa-spinner fa-pulse"></i> Loading ladders...
+          </p>
+        </div>
+        <div id="ladder-detail-container" class="mt-5"></div>
+      </div>
+      <!-- My Ladders Page (Personal Enrolled Ladders) -->
+      <div id="my-ladders-page" class="page-content" style="display: none">
+        <h1 class="title">My Enrolled Ladders</h1>
+        <div id="my-ladders-container">
+          <p class="has-text-centered">
+            <i class="fas fa-spinner fa-pulse"></i> Loading your ladders...
+          </p>
+        </div>
+      </div>
+      <div id="profile-page" class="page-content" style="display: none">
+        <h1 class="title">My Profile</h1>
+        <div class="columns">
+          <div class="column is-one-third">
+            <div class="box has-text-centered">
+              <figure class="image is-128x128 is-inline-block">
+                <img id="profile-image" class="is-rounded" src="" />
+              </figure>
+              <h2 class="title is-4" id="prof-name">Loading...</h2>
+              <p id="prof-email" class="subtitle is-6"></p>
+              <div class="tags has-addons is-centered">
+                <span class="tag is-success"
+                  >Wins: <b id="prof-wins">0</b></span
+                >
+                <span class="tag is-danger"
+                  >Losses: <b id="prof-losses">0</b></span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="column">
+            <h3 class="subtitle">My Recent Matches</h3>
+            <table class="table is-fullwidth">
+              <thead>
+                <tr>
+                  <th>Opponent</th>
+                  <th>Result</th>
+                  <th>Score</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="prof-matches-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div id="player-search-page" class="page-content" style="display: none">
+        <h1 class="title">Player Search</h1>
+        <div class="field has-addons" style="position: relative">
+          <div class="control is-expanded" style="position: relative">
+            <input
+              id="player-search-input"
+              class="input"
+              type="text"
+              placeholder="Type a player name (e.g., Bruce)..."
+              autocomplete="off"
+            />
+            <!-- Autocomplete Suggestions Dropdown Container -->
+            <div
+              id="autocomplete-results"
+              class="autocomplete-dropdown"
+              style="display: none"
+            ></div>
+          </div>
+          <div class="control">
+            <button class="button is-info" onclick="searchPlayer()">
+              Search
+            </button>
+          </div>
+        </div>
+        <div id="search-results-area" class="mt-6">
+          <p class="has-text-centered has-text-grey">
+            Search for a player to see their stats.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div id="matchModal" class="modal">
+      <div class="modal-background" onclick="closeModal()"></div>
+      <div class="modal-content">
+        <div class="box">
+          <h3 class="title is-4">Log a Match Score</h3>
+          <form
+            id="matchForm"
+            onsubmit="
+              handleFormSubmit(this);
+              return false;
+            "
+          >
+            <div class="field">
+              <label class="label">League / Division</label>
+              <div class="select is-fullwidth">
+                <select name="leagueId" id="leagueSelect" required>
+                  <option value="">Select a League...</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">Opponent</label>
+              <div class="select is-fullwidth">
+                <select name="opponentId" id="oppSelect" required></select>
+              </div>
+            </div>
+            <div class="columns">
+              <div class="column">
+                <label class="label is-size-7">Set 1</label>
+                <input class="input" name="set1" placeholder="6-2" required />
+              </div>
+              <div class="column">
+                <label class="label is-size-7">Set 2</label>
+                <input class="input" name="set2" placeholder="6-4" required />
+              </div>
+              <div class="column">
+                <label class="label is-size-7">Set 3 (Opt)</label>
+                <input class="input" name="set3" placeholder="10-8" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">Location</label>
+              <div class="select is-fullwidth">
+                <select name="locationId" id="locSelect" required></select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">Duration</label>
+              <input class="input" name="duration" placeholder="e.g. 1h 30m" />
+            </div>
+            <button
+              type="submit"
+              id="submitBtn"
+              class="button is-success is-fullwidth"
+            >
+              Submit Score
+            </button>
+          </form>
+        </div>
+      </div>
+      <button
+        class="modal-close is-large"
+        aria-label="close"
+        onclick="closeModal()"
+      ></button>
+    </div>
+    <div id="trophy-modal" class="modal">
+      <div class="modal-background" onclick="closeTrophy()"></div>
+      <div class="modal-content">
+        <p class="image is-4by3">
+          <img id="modal-image" src="" alt="Championship Trophy" />
+        </p>
+      </div>
+      <button
+        class="modal-close is-large"
+        aria-label="close"
+        onclick="closeTrophy()"
+      ></button>
+    </div>
+    <div id="joinLeagueModal" class="modal">
+      <div class="modal-background" onclick="closeJoinModal()"></div>
+      <div class="modal-card">
+        <header class="modal-card-head">
+          <p class="modal-card-title">Join a New League</p>
+          <button
+            class="delete"
+            aria-label="close"
+            onclick="closeJoinModal()"
+          ></button>
+        </header>
+        <section class="modal-card-body">
+          <div class="field">
+            <label class="label">Available Leagues (Filtered for you)</label>
+            <div class="control">
+              <div class="select is-fullwidth">
+                <select id="joinLeagueSelect">
+                  <option>Loading your eligible leagues...</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+        <footer class="modal-card-foot">
+          <button class="button is-success" onclick="submitLeagueSignup()">
+            Sign Up Now
+          </button>
+          <button class="button" onclick="closeJoinModal()">Cancel</button>
+        </footer>
+      </div>
+    </div>
+    <div id="smSuccessModal" class="modal">
+      <div class="modal-background" onclick="closeSmSuccessModal()"></div>
+      <div class="modal-content" style="max-width: 440px">
+        <div
+          class="box has-text-centered p-6"
+          style="
+            border-top: 6px solid #ffd700;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+          "
+        >
+          <img
+            src="https://i.ibb.co/dwgMxgrB/Gemini-Generated-Image-wwgdaxwwgdaxwwgd.jpg"
+            alt="SM Open Badge"
+            style="
+              width: 110px;
+              height: auto;
+              margin: 0 auto 1rem auto;
+              display: block;
+            "
+          />
+          <span class="tag is-warning has-text-weight-bold mb-2"
+            >STRAWBERRY MANSION OPEN 2027</span
+          >
+          <h3
+            id="smSuccessTitle"
+            class="title is-3 mb-2"
+            style="color: #004c54"
+          >
+            You're In!
+          </h3>
+          <p id="smSuccessText" class="is-size-6 has-text-grey-dark mb-4"></p>
+
+          <div class="mb-5">
+            <span
+              id="smStatusBadge"
+              class="tag is-medium has-text-weight-bold"
+              style="background-color: #004c54; color: #ffd700"
+            ></span>
+          </div>
+
+          <button
+            class="button is-medium is-fullwidth has-text-weight-bold"
+            onclick="closeSmSuccessModal()"
+            style="background-color: #004c54; color: #ffd700; border: none"
+          >
+            Back to Philly Champs
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Google Identity Services (for signing in on Vercel) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
+    <script>
+      window.__PHILLY_ID_TOKEN__ = null;
+
+      function createRpcChain(args = [], handlers = {}) {
+        return {
+          withSuccessHandler(cb) {
+            return createRpcChain(args, { ...handlers, onSuccess: cb });
+          },
+          withFailureHandler(cb) {
+            return createRpcChain(args, { ...handlers, onFailure: cb });
+          },
+          _invoke(fnName, callArgs) {
+            fetch("/api/rpc", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                fn: fnName,
+                args: callArgs,
+                idToken: window.__PHILLY_ID_TOKEN__,
+              }),
+            })
+              .then(async (resp) => {
+                const payload = await resp.json().catch(() => ({}));
+                if (!resp.ok || payload.error) {
+                  throw new Error(
+                    payload.error || `Request failed (${resp.status})`,
+                  );
+                }
+                if (typeof handlers.onSuccess === "function") {
+                  handlers.onSuccess(payload.data);
+                }
+              })
+              .catch((err) => {
+                if (typeof handlers.onFailure === "function") {
+                  handlers.onFailure(err);
+                } else {
+                  console.error(`RPC [${fnName}] failed:`, err);
+                }
+              });
+          },
+        };
+      }
+
+      if (
+        !window.google ||
+        !window.google.script ||
+        !window.google.script.run
+      ) {
+        const rpcProxy = new Proxy(createRpcChain(), {
+          get(target, prop) {
+            if (
+              prop === "withSuccessHandler" ||
+              prop === "withFailureHandler"
+            ) {
+              return target[prop].bind(target);
+            }
+            return (...callArgs) => target._invoke(String(prop), callArgs);
+          },
+        });
+        window.google = window.google || {};
+        window.google.script = { run: rpcProxy };
+      }
+    </script>
+    <script>
+        function toggleProfileDropdown(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const item = document.getElementById("profileDropdownItem");
+  if (item) item.classList.toggle("is-active");
+}
+
+function closeProfileDropdown() {
+  const item = document.getElementById("profileDropdownItem");
+  if (item) item.classList.remove("is-active");
+}
+
+document.addEventListener("click", function (e) {
+  const item = document.getElementById("profileDropdownItem");
+  if (item && !item.contains(e.target)) {
+    item.classList.remove("is-active");
+  }
+});
+      function loadMyProfile() {
+        document.getElementById("prof-name").innerText = "Loading...";
+        document.getElementById("prof-matches-body").innerHTML =
+          '<tr><td colspan="4" class="has-text-centered"><i class="fas fa-spinner fa-pulse"></i></td></tr>';
+        google.script.run
+          .withFailureHandler((err) => {
+            alert("Error loading profile: " + err.message);
+          })
+          .withSuccessHandler(renderMyProfilePage)
+          .getPlayerProfile();
+      }
+      window.onload = function () {
+        setTimeout(initGoogleSignIn, 300)
+        const searchInput = document.getElementById("player-search-input");
+        const dropdown = document.getElementById("autocomplete-results");
+        let autocompleteTimer = null;
+        let latestSearchRequestId = 0;
+
+        if (searchInput) {
+          searchInput.addEventListener("input", function () {
+            clearTimeout(autocompleteTimer);
+            const query = searchInput.value.trim();
+            const currentRequestId = ++latestSearchRequestId;
+
+            if (query.length < 1) {
+              dropdown.style.display = "none";
+              return;
+            }
+
+            autocompleteTimer = setTimeout(function () {
+              google.script.run
+                .withSuccessHandler(function (players) {
+                  // Ignore stale responses or responses arriving after user hit Enter/selected a player
+                  if (currentRequestId !== latestSearchRequestId) return;
+                  if (searchInput.value.trim() !== query) return;
+
+                  if (!players || players.length === 0) {
+                    dropdown.style.display = "none";
+                    return;
+                  }
+                  let html = "";
+                  players.forEach((p) => {
+                    html += `
+                       <div class="autocomplete-item" onclick="selectAutocompletePlayer('${p.name.replace(/'/g, "\\'")}')">
+                         <img src="${p.photo}">
+                         <span><strong>${p.name}</strong></span>
+                       </div>`;
+                  });
+                  dropdown.innerHTML = html;
+                  dropdown.style.display = "block";
+                })
+                .searchPlayersAutocomplete(query);
+            }, 250);
+          });
+
+          searchInput.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              clearTimeout(autocompleteTimer);
+              latestSearchRequestId++; // Invalidate any in-flight autocomplete requests
+              dropdown.style.display = "none";
+              searchPlayer();
+            }
+          });
+        }
+        document.addEventListener("click", function (e) {
+          if (
+            dropdown &&
+            !searchInput.contains(e.target) &&
+            !dropdown.contains(e.target)
+          ) {
+            dropdown.style.display = "none";
+          }
+        });
+
+        const onServerErr = (err) => {
+  console.error("SERVER ERROR:", err.message);
+};
+       // Show the home/champions view right away while session status checks
+showPage("champions-page");
+
+google.script.run
+  .withFailureHandler(function (err) {
+    console.warn("Session check:", err.message);
+    setTimeout(initGoogleSignIn, 300);
+  })
+  .withSuccessHandler(function (res) {
+    if (res && res.clientId) {
+      initGoogleSignIn(res.clientId);
+    } else {
+      setTimeout(initGoogleSignIn, 300);
+    }
+    if (res && res.isNewUser) {
+      showPage("signup-page");
+    }
+  })
+  .checkSession();
+        google.script.run
+          .withFailureHandler(onServerErr)
+          .withSuccessHandler(renderLeaderboard)
+          .getLeaderboardData();
+        google.script.run
+          .withFailureHandler(onServerErr)
+          .withSuccessHandler(loadNavAvatar)
+          .getPlayerProfile();
+        google.script.run
+          .withFailureHandler(onServerErr)
+          .withSuccessHandler(function (data) {
+            renderTable(data);
+          })
+          .getMatchData();
+        google.script.run
+          .withFailureHandler(onServerErr)
+          .withSuccessHandler(function (data) {
+            var oppSelect = document.getElementById("oppSelect");
+            var locSelect = document.getElementById("locSelect");
+            var lgSelect = document.getElementById("leagueSelect");
+            if (oppSelect && data.players)
+              oppSelect.innerHTML = data.players
+                .map(function (p) {
+                  return '<option value="' + p.id + '">' + p.name + "</option>";
+                })
+                .join("");
+            if (locSelect && data.locations)
+              locSelect.innerHTML = data.locations
+                .map(function (l) {
+                  return '<option value="' + l.id + '">' + l.name + "</option>";
+                })
+                .join("");
+            if (lgSelect && data.leagues)
+              lgSelect.innerHTML = data.leagues
+                .map(function (lg) {
+                  return (
+                    '<option value="' + lg.id + '">' + lg.name + "</option>"
+                  );
+                })
+                .join("");
+          })
+          .getPlayersForDropdown();
+      };
+      window.handleGoogleCredentialResponse = function (response) {
+  window.__PHILLY_ID_TOKEN__ = response.credential;
+  // Refresh profile / registration views now that the user is signed in
+  google.script.run
+    .withSuccessHandler(function (res) {
+      if (res && res.isNewUser) {
+        showPage("signup-page");
+      } else {
+        showPage("champions-page");
+      }
+    })
+    .checkSession();
+  if (typeof loadMyProfile === "function") {
+    loadMyProfile();
+  }
+};
+
+function initGoogleSignIn(clientId) {
+  const resolvedClientId =
+    clientId ||
+    "907755702812-6kfunctjs3vdukgh5tjt3bn69v2fihaa.apps.googleusercontent.com";
+  if (!window.google || !google.accounts || !google.accounts.id) return;
+  google.accounts.id.initialize({
+    client_id: resolvedClientId,
+    callback: window.handleGoogleCredentialResponse,
+  });
+  const btnEl = document.getElementById("google-signin-btn");
+  if (btnEl) {
+    google.accounts.id.renderButton(btnEl, {
+      theme: "outline",
+      size: "medium",
+      shape: "pill",
+    });
+  }
+}
+      window.handleTournamentSignup = function (formObj) {
+        const btn = document.getElementById("smSignupBtn");
+        if (btn) btn.classList.add("is-loading");
+
+        const divisionSelect = document.getElementById("smDivisionSelect");
+        const divisionId = divisionSelect.value;
+        const divisionName =
+          divisionSelect.options[divisionSelect.selectedIndex].text;
+
+        google.script.run
+          .withFailureHandler(function (err) {
+            if (btn) btn.classList.remove("is-loading");
+            showSmModal("Registration Error", err.message, "Action Required");
+          })
+          .withSuccessHandler(function (res) {
+            if (btn) btn.classList.remove("is-loading");
+            formObj.reset();
+
+            const isAlreadyRegistered = res.message
+              .toLowerCase()
+              .includes("already registered");
+            if (isAlreadyRegistered) {
+              showSmModal(
+                "Already Registered",
+                "You already have a spot locked in for " + divisionName + ".",
+                "Confirmed Entry",
+              );
+            } else {
+              const statusPart =
+                res.message.split("Status: ")[1] || "Challenger";
+              showSmModal(
+                "You\u2019re In!",
+                "Your spot in the <strong>" +
+                  divisionName +
+                  "</strong> 16-player draw is reserved for April 10, 2027.",
+                "Seed Status: " + statusPart,
+              );
+            }
+          })
+          .registerForStrawberryMansionOpen(divisionId);
+      };
+
+      function showSmModal(title, messageHtml, badgeText) {
+        document.getElementById("smSuccessTitle").innerText = title;
+        document.getElementById("smSuccessText").innerHTML = messageHtml;
+        document.getElementById("smStatusBadge").innerText = badgeText;
+        document.getElementById("smSuccessModal").classList.add("is-active");
+      }
+
+      function closeSmSuccessModal() {
+        document.getElementById("smSuccessModal").classList.remove("is-active");
+        window.showPage("champions-page");
+      }
+      window.logout = function () {
+        // Redirects to Google's account chooser/logout flow in the top frame if possible,
+        // or reloads the app view cleanly.
+        const logoutUrl = "https://accounts.google.com/Logout";
+        try {
+          window.top.location.href = logoutUrl;
+        } catch (e) {
+          window.open(logoutUrl, "_blank", "noopener,noreferrer");
+          location.reload();
+        }
+      };
+      function selectAutocompletePlayer(name) {
+        clearTimeout(autocompleteTimer);
+        latestSearchRequestId++;
+        const searchInput = document.getElementById("player-search-input");
+        const dropdown = document.getElementById("autocomplete-results");
+        if (searchInput) searchInput.value = name;
+        if (dropdown) dropdown.style.display = "none";
+        searchPlayer();
+      }
+      function submitLeagueSignup() {
+        const select = document.getElementById("joinLeagueSelect");
+        const leagueId = select.value;
+        if (!leagueId) {
+          alert("Please select a league from the list.");
+          return;
+        }
+        const btn = document.querySelector("#joinLeagueModal .is-success");
+        btn.classList.add("is-loading");
+        google.script.run
+          .withFailureHandler(function (err) {
+            btn.classList.remove("is-loading");
+            alert("Error: " + err.message);
+          })
+          .withSuccessHandler(function (message) {
+            btn.classList.remove("is-loading");
+            alert(message);
+            closeJoinModal();
+            if (typeof loadMyProfile === "function") {
+              loadMyProfile();
+            }
+          })
+          .joinLeagueAction(leagueId);
+      }
+      function renderMyProfilePage(data) {
+        const p = data.profile;
+        const history = data.history;
+        document.getElementById("profile-image").src = p.photo;
+        document.getElementById("prof-name").innerText = p.name;
+        document.getElementById("prof-wins").innerText = p.wins;
+        document.getElementById("prof-losses").innerText = p.losses;
+        const tableBody = document.getElementById("prof-matches-body");
+        if (history && history.length > 0) {
+          tableBody.innerHTML = history
+            .map((m) => {
+              const isWinner = m.winner === p.name;
+              const resultText = isWinner ? "WIN" : "LOSS";
+              return `
+                <tr>
+                  <td>${m.opponent}</td>
+                  <td><span class="tag ${isWinner ? "is-success" : "is-danger"} is-light">${resultText}</span></td>
+                  <td>${m.score}</td>
+                  <td>${m.date}</td>
+                </tr>
+              `;
+            })
+            .join("");
+        } else {
+          tableBody.innerHTML =
+            '<tr><td colspan="4" class="has-text-centered">No matches played yet.</td></tr>';
+        }
+      }
+      function renderAllLadders(groupedData) {
+        const container = document.getElementById("all-ladders-container");
+        if (!container) return;
+
+        let gridHtml = '<div class="ladder-grid">';
+        for (var leagueName in groupedData) {
+          var players = groupedData[leagueName];
+          var escapedName = leagueName.replace(/'/g, "\\'");
+          gridHtml += `
+             <button class="ladder-card-btn" onclick="showFullLadderModal('${escapedName}')">
+               <div class="is-flex is-justify-content-space-between is-align-items-center">
+                 <h3 class="title is-5 mb-1">${leagueName}</h3>
+                 <span class="icon has-text-info arrow-icon"><i class="fas fa-arrow-right"></i></span>
+               </div>
+               <p class="has-text-grey is-size-6 mb-0">${players.length} Players Enrolled</p>
+             </button>
+           `;
+        }
+        gridHtml += "</div>";
+        container.innerHTML = gridHtml;
+      }
+      function showFullLadderModal(leagueName) {
+        const detailContainer = document.getElementById(
+          "ladder-detail-container",
+        );
+        if (!detailContainer) return;
+
+        detailContainer.innerHTML = `
+           <div class="box has-text-centered p-6" style="background: rgba(255, 255, 255, 0.9);">
+             <i class="fas fa-spinner fa-pulse fa-3x has-text-info mb-3"></i>
+             <p class="is-size-5 has-text-weight-semibold">Loading standings for ${leagueName}...</p>
+           </div>
+         `;
+        detailContainer.scrollIntoView({ behavior: "smooth" });
+
+        google.script.run
+          .withSuccessHandler(function (groupedData) {
+            var players = groupedData[leagueName] || [];
+            detailContainer.innerHTML = `<h3 class="title is-4 mt-5 mb-3">Standings: ${leagueName}</h3>`;
+            renderLeaguePanel(detailContainer, leagueName, players);
+            const safeId = leagueName
+              .replace(/'/g, "")
+              .replace(/\s+/g, "-")
+              .toLowerCase();
+            const content = document.getElementById(safeId);
+            const icon = document.getElementById("icon-" + safeId);
+            if (content) content.classList.add("is-active");
+            if (icon) icon.classList.add("is-flipped");
+          })
+          .getLeaderboardData();
+      }
+      function renderMyLadders(groupedData) {
+        const container = document.getElementById("my-ladders-container");
+        if (!container) return;
+        google.script.run
+          .withSuccessHandler(function (userData) {
+            const joinedLeagues = userData.profile.joinedLeagues || [];
+            container.innerHTML = "";
+            let foundAny = false;
+            for (var leagueName in groupedData) {
+              var players = groupedData[leagueName];
+              var leagueId = players[0].league_id;
+              var isUserInThisLeague = joinedLeagues.some(
+                (id) => Number(id) === Number(leagueId),
+              );
+              if (isUserInThisLeague) {
+                foundAny = true;
+                renderLeaguePanel(container, leagueName, players);
+              }
+            }
+            if (!foundAny) {
+              container.innerHTML =
+                '<div class="notification is-warning">You are not enrolled in any ladders yet.</div>';
+            }
+          })
+          .getPlayerProfile();
+      }
+      // Change your existing function declaration from:
+      // function showPage(pageId) { ... }
+
+      // To this:
+      window.showPage = function (pageId) {
+        const pages = document.querySelectorAll(".page-content");
+        pages.forEach((p) => (p.style.display = "none"));
+        const activePage = document.getElementById(pageId);
+        if (activePage) {
+          activePage.style.display = "block";
+          window.scrollTo(0, 0);
+        }
+
+        if (pageId === "champions-page") {
+          if (typeof loadChampions === "function") loadChampions();
+        }
+        if (pageId === "standings-page") {
+          google.script.run
+            .withSuccessHandler(renderLeaderboard)
+            .getLeaderboardData();
+        }
+        if (pageId === "all-ladders-page") {
+          document.getElementById("all-ladders-container").innerHTML =
+            '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
+          google.script.run
+            .withSuccessHandler(renderAllLadders)
+            .getLeaderboardData();
+        }
+        if (pageId === "my-ladders-page") {
+          document.getElementById("my-ladders-container").innerHTML =
+            '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
+          google.script.run
+            .withSuccessHandler(renderMyLadders)
+            .getLeaderboardData();
+        }
+        if (pageId === "profile-page") {
+          loadMyProfile();
+        }
+        // Inside your window.showPage function, add this check:
+        if (pageId === "sm-open-signup-page") {
+          document.getElementById("sm-form-view").style.display = "none";
+          document.getElementById("sm-roster-view").style.display = "none";
+
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (res.isRegistered) {
+                // Render Roster View
+                document.getElementById("sm-user-division-title").innerText =
+                  res.divisionName + " Roster";
+                document.getElementById("sm-user-status-tag").innerText =
+                  res.champStatus;
+                document.getElementById("sm-roster-count").innerText =
+                  res.roster.length;
+
+                let rosterHtml = "";
+                res.roster.forEach((player, idx) => {
+                  rosterHtml += `
+                    <tr>
+                      <td><strong>#${idx + 1}</strong></td>
+                      <td>
+                        <div class="is-flex is-align-items-center" style="gap: 0.75rem;">
+                          <img src="${player.photo}" style="width: 360px; max-width: 36px; height: 36px; border-radius: 50%; object-fit: cover;">
+                          <span>${player.name}</span>
+                        </div>
+                      </td>
+                      <td class="has-text-right">
+                        <span class="tag ${player.status === "Reigning Champion" ? "is-warning" : "is-info"} is-light has-text-weight-bold">${player.status}</span>
+                      </td>
+                    </tr>
+                  `;
+                });
+                document.getElementById("sm-roster-table-body").innerHTML =
+                  rosterHtml;
+                document.getElementById("sm-roster-view").style.display =
+                  "block";
+              } else {
+                // Render Signup Form View
+                document.getElementById("sm-form-view").style.display = "block";
+              }
+            })
+            .getTournamentRegistrationStatus();
+        }
+      };
+      
+      function loadChampions() {
+        const container = document.getElementById("champions-list");
+        if (!container) return;
+
+        const trophyUrl =
+          "https://i.ibb.co/bRPxJYkK/Gemini-Generated-Image-4c6ey94c6ey94c6e.jpg";
+        const divisions = [
+          { id: 1, name: "Men's 3.5" },
+          { id: 2, name: "Men's 4.0" },
+          { id: 3, name: "Men's 4.5" },
+          { id: 4, name: "Women's 3.0" },
+          { id: 5, name: "Women's 3.5" },
+          { id: 6, name: "Women's 4.0" },
+        ];
+
+        let html = "";
+        divisions.forEach((div) => {
+          html += `
+            <div class="column is-12-mobile is-6-tablet is-4-desktop mb-4">
+              <div class="box strawberry-background" style="border-top: 6px solid #FFD700; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.12); padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 360px;">
+                <div class="has-text-centered mb-4">
+                  <span class="tag is-warning is-medium has-text-weight-bold mb-2" style="box-shadow: 0 2px 4px rgba(0,0,0,0.1);">STRAWBERRY MANSION OPEN</span>
+                  <h3 class="title is-3 mb-1 has-text-weight-bold" style="color: #00363d; text-shadow: 0 1px 2px rgba(255,255,255,0.8);">${div.name}</h3>
+                  <p class="is-size-6 has-text-weight-semibold" style="color: #4a4a4a;"><i class="far fa-calendar-alt mr-1"></i> April 10, 2027</p>
+                </div>
+
+                <div class="has-text-centered my-2" style="background: rgba(255, 255, 255, 0.88); padding: 1.5rem 1rem; border-radius: 8px; border: 2px dashed #FFD700;">
+                  <span class="icon is-large mb-1" style="color: #004C54;"><i class="fas fa-crown fa-2x"></i></span>
+                  <p class="title is-5 mb-1" style="color: #004C54;">To Be Crowned</p>
+                  <p class="is-size-7 has-text-grey-dark">16-Player Draw • Spot Open</p>
+                </div>
+
+                <div class="is-flex is-justify-content-space-between is-align-items-center mt-4" style="gap: 0.5rem;">
+                  <button class="button is-small is-rounded has-text-weight-bold" onclick="showTrophy('${trophyUrl}')" style="background-color: #ffffff; color: #004C54; border: 1px solid #004C54;">
+                    <span class="icon is-small"><i class="fas fa-trophy"></i></span>
+                    <span>View Trophy</span>
+                  </button>
+                  <button class="button custom-green-btn is-small is-rounded" onclick="window.showPage('sm-open-signup-page')">
+                    <span>Claim Spot</span>
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        });
+
+        container.innerHTML = html;
+
+        /* --- SAVED FOR LATER: Dynamic Location Champions from DB ---
+        container.innerHTML = '<div class="column is-12 has-text-centered"><i class="fas fa-spinner fa-pulse fa-2x"></i><p>Loading Champions...</p></div>';
+        google.script.run
+          .withFailureHandler(function(err) {
+            container.innerHTML = '<div class="column is-12"><p class="notification is-danger">Error: ' + err.message + '</p></div>';
+          })
+          .withSuccessHandler(function(champions) {
+            // ... original rendering logic ...
+          })
+          .getChampionsData();
+        ------------------------------------------------------------ */
+      }
+      function toggleLeague(id) {
+        const content = document.getElementById(id);
+        const icon = document.getElementById("icon-" + id);
+        if (content) content.classList.toggle("is-active");
+        if (icon) icon.classList.toggle("is-flipped");
+      }
+      function renderTable(data) {
+        const tbody = document.getElementById("table-body");
+        if (!tbody) return;
+        if (!data || data.length === 0) {
+          tbody.innerHTML =
+            "<tr><td colspan='5' class='has-text-centered'>No matches found.</td></tr>";
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function (adminStatus) {
+            tbody.innerHTML = data
+              .map(
+                (m) => `
+              <tr>
+                <td>${m.winner}</td>
+                <td>${m.opponent}</td>
+                <td>${m.score}</td>
+                <td>${m.location}</td>
+                <td>${m.date}</td>
+                ${adminStatus ? `<td><button class="button is-danger is-small" onclick="confirmDelete(${m.id})">Delete</button></td>` : ""}
+              </tr>`,
+              )
+              .join("");
+          })
+          .isAdmin();
+      }
+      function loadNavAvatar(data) {
+        if (data && data.profile && data.profile.photo) {
+          document.getElementById("nav-profile-icon").innerHTML =
+            `<img src="${data.profile.photo}" style="border-radius:50%; width:24px; height:24px;">`;
+        }
+      }
+      function searchForPlayer(playerName) {
+        if (!playerName || playerName === "N/A") return;
+        showPage("player-search-page");
+        const searchInput = document.getElementById("player-search-input");
+        if (searchInput) {
+          searchInput.value = playerName;
+          if (typeof searchPlayer === "function") {
+            searchPlayer();
+          }
+        }
+      }
+      function searchPlayer() {
+        const searchInput = document.getElementById("player-search-input");
+        const query = searchInput ? searchInput.value.trim() : "";
+        const resultsArea = document.getElementById("search-results-area");
+        if (!query) {
+          resultsArea.innerHTML =
+            '<p class="has-text-centered has-text-warning">Please enter a name to search.</p>';
+          return;
+        }
+        resultsArea.innerHTML =
+          '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i><p>Finding Player...</p></div>';
+        google.script.run
+          .withFailureHandler(function (err) {
+            resultsArea.innerHTML =
+              '<div class="notification is-danger">Search failed: ' +
+              err.message +
+              "</div>";
+          })
+          .withSuccessHandler(function (data) {
+            if (!data || !data.profile) {
+              resultsArea.innerHTML =
+                '<p class="has-text-centered has-text-grey">No player found by that name.</p>';
+              return;
+            }
+            renderSearchResults(data);
+          })
+          .getPlayerProfile(query);
+      }
+      function renderSearchResults(data) {
+        const resultsArea = document.getElementById("search-results-area");
+        const p = data.profile;
+        const history = data.history;
+        let historyHtml = history
+          .map(
+            (h) => `
+            <tr>
+              <td>${h.date}</td>
+              <td><strong>${h.winner}</strong></td>
+              <td>vs ${h.opponent}</td>
+              <td>${h.score}</td>
+            </tr>
+          `,
+          )
+          .join("");
+        resultsArea.innerHTML = `
+            <div class="box p-5" style="border-left: 8px solid #004C54;">
+              <div class="columns is-vcentered">
+                <div class="column is-narrow">
+                  <figure class="image is-128x128">
+                    <img class="is-rounded" src="${p.photo}" style="border: 3px solid #004C54;">
+                  </figure>
+                </div>
+                <div class="column">
+                  <h2 class="title is-3 mb-1">${p.name}</h2>
+                  <div class="tags mt-2">
+                    <span class="tag is-success is-medium">Wins: ${p.wins}</span>
+                    <span class="tag is-danger is-medium">Losses: ${p.losses}</span>
+                  </div>
+                </div>
+              </div>
+              <hr>
+              <h3 class="title is-5">Recent Match History</h3>
+              <div class="table-container">
+                <table class="table is-fullwidth is-striped is-hoverable">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Winner</th>
+                      <th>Opponent</th>
+                      <th>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${historyHtml || '<tr><td colspan="4" class="has-text-centered">No recent matches found.</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+      }
+      function openJoinModal() {
+        const modal = document.getElementById("joinLeagueModal");
+        const select = document.getElementById("joinLeagueSelect");
+        modal.classList.add("is-active");
+        select.innerHTML = "<option>Loading eligible leagues...</option>";
+        google.script.run
+          .withFailureHandler((err) => {
+            alert("Error loading leagues: " + err.message);
+          })
+          .withSuccessHandler(function (leagues) {
+            if (!leagues || leagues.length === 0) {
+              select.innerHTML =
+                "<option disabled>No new leagues available for you.</option>";
+              return;
+            }
+            let html = '<option value="">Select a league...</option>';
+            leagues.forEach((league) => {
+              html += `<option value="${league.id}">${league.name} (${league.location})</option>`;
+            });
+            select.innerHTML = html;
+          })
+          .getAvailableLeagues();
+      }
+      function closeJoinModal() {
+        document
+          .getElementById("joinLeagueModal")
+          .classList.remove("is-active");
+      }
+      function openModal() {
+        document.getElementById("matchModal").classList.add("is-active");
+        var lgSelect = document.getElementById("leagueSelect");
+        var oppSelect = document.getElementById("oppSelect");
+        var locSelect = document.getElementById("locSelect");
+        if (oppSelect)
+          oppSelect.innerHTML =
+            '<option value="">Select a League First...</option>';
+        google.script.run
+          .withFailureHandler((err) =>
+            console.error("Modal load error:", err.message),
+          )
+          .withSuccessHandler(function (data) {
+            if (lgSelect && data.leagues) {
+              lgSelect.innerHTML =
+                '<option value="">Select a League / Ladder...</option>' +
+                data.leagues
+                  .map((lg) => `<option value="${lg.id}">${lg.name}</option>`)
+                  .join("");
+            }
+            if (locSelect && data.locations) {
+              locSelect.innerHTML =
+                '<option value="">Select Location...</option>' +
+                data.locations
+                  .map((l) => `<option value="${l.id}">${l.name}</option>`)
+                  .join("");
+            }
+            if (oppSelect && data.players) {
+              oppSelect.innerHTML =
+                '<option value="">Select Opponent...</option>' +
+                data.players
+                  .map((p) => `<option value="${p.id}">${p.name}</option>`)
+                  .join("");
+            }
+          })
+          .getMatchFormData("");
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        var lgSelect = document.getElementById("leagueSelect");
+        if (lgSelect) {
+          lgSelect.addEventListener("change", function () {
+            var selectedLeague = this.value;
+            var oppSelect = document.getElementById("oppSelect");
+            if (!oppSelect) return;
+            oppSelect.innerHTML =
+              '<option value="">Loading opponents...</option>';
+            google.script.run
+              .withFailureHandler((err) => {
+                alert("Error updating opponents: " + err.message);
+                oppSelect.innerHTML =
+                  '<option value="">Error loading opponents</option>';
+              })
+              .withSuccessHandler(function (data) {
+                if (data.players && data.players.length > 0) {
+                  oppSelect.innerHTML =
+                    '<option value="">Select Opponent...</option>' +
+                    data.players
+                      .map((p) => `<option value="${p.id}">${p.name}</option>`)
+                      .join("");
+                } else {
+                  oppSelect.innerHTML =
+                    '<option value="">No other players in this ladder</option>';
+                }
+              })
+              .getMatchFormData(selectedLeague);
+          });
+        }
+      });
+      function closeModal() {
+        document.getElementById("matchModal").classList.remove("is-active");
+      }
+      function showTrophy(imageUrl) {
+        document.getElementById("modal-image").src = imageUrl;
+        document.getElementById("trophy-modal").classList.add("is-active");
+      }
+      function closeTrophy() {
+        document.getElementById("trophy-modal").classList.remove("is-active");
+      }
+      function renderLeaguePanel(mainDiv, leagueName, players) {
+        const safeId = leagueName
+          .replace(/'/g, "")
+          .replace(/\s+/g, "-")
+          .toLowerCase();
+        let leagueHtml = `
+            <nav class="panel is-info mb-4">
+              <p class="panel-heading" onclick="toggleLeague('${safeId}')" style="cursor:pointer">
+                ${leagueName}
+                <span id="icon-${safeId}" class="icon"><i class="fas fa-angle-down"></i></span>
+              </p>
+              <div id="${safeId}" class="league-content">
+                <div class="panel-block is-block p-0">
+                  <table class="table is-narrow is-fullwidth is-hoverable is-marginless">
+                    <thead>
+                      <tr class="has-background-light">
+                        <th class="pl-4">Player</th>
+                        <th>Phone</th>
+                        <th>W</th>
+                        <th>L</th>
+                        <th>Win %</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${players
+                        .map((p) => {
+                          var fullName = (
+                            p.first_name +
+                            " " +
+                            p.last_name
+                          ).trim();
+                          var phone = p.phone_number || "";
+                          var totalMatches = (p.wins || 0) + (p.losses || 0);
+                          var winPct =
+                            totalMatches > 0
+                              ? Math.round((p.wins / totalMatches) * 100) + "%"
+                              : "0%";
+                          return `
+                          <tr>
+                            <td class="pl-4"><strong>${fullName}</strong></td>
+                            <td><a href="tel:${phone}">${phone}</a></td>
+                            <td>${p.wins}</td>
+                            <td>${p.losses}</td>
+                            <td><span class="tag is-success is-light">${winPct}</span></td>
+                          </tr>
+                        `;
+                        })
+                        .join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </nav>`;
+        mainDiv.insertAdjacentHTML("beforeend", leagueHtml);
+      }
+      function handleFormSubmit(formObject) {
+        var submitBtn = document.getElementById("submitBtn");
+        if (submitBtn) submitBtn.classList.add("is-loading");
+        var formData = {
+          leagueId: formObject.leagueId.value,
+          opponentId: formObject.opponentId.value,
+          set1: formObject.set1.value,
+          set2: formObject.set2.value,
+          set3: formObject.set3.value,
+          locationId: formObject.locationId.value,
+          duration: formObject.duration.value,
+        };
+        google.script.run
+          .withFailureHandler(function (err) {
+            if (submitBtn) submitBtn.classList.remove("is-loading");
+            alert("Submission Error: " + err.message);
+          })
+          .withSuccessHandler(function (response) {
+            if (submitBtn) submitBtn.classList.remove("is-loading");
+            alert(response);
+            closeModal();
+            formObject.reset();
+            showPage("standings-page");
+          })
+          .submitMatchFromWeb(formData);
+      }
+    </script>
+  </body>
+</html>
