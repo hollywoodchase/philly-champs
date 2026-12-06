@@ -394,7 +394,10 @@ const handlers = {
     }
 
     const divRes = await pool.query(
-      "SELECT id, division_name FROM tournament_divisions ORDER BY id ASC"
+      `SELECT id, division_name, gender, ntrp_level
+       FROM tournament_divisions
+       WHERE tournament_name = 'Strawberry Mansion Open 2027'
+       ORDER BY id ASC`
     );
     const divisions = divRes.rows.map((d) => ({
       id: d.id,
@@ -405,7 +408,6 @@ const handlers = {
     let playersRes;
 
     if (!Number.isNaN(parsedDivId)) {
-      // Load players registered in the selected SM Open division (excluding the winner submitting)
       playersRes = await pool.query(
         `SELECT p.player_id, p.first_name, p.last_name
          FROM tournament_registrations r

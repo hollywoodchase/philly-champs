@@ -2548,61 +2548,67 @@
           .classList.remove("is-active");
       }
       function openModal() {
-  document.getElementById("matchModal").classList.add("is-active");
-  const divSelect = document.getElementById("smMatchDivisionSelect");
-  const oppSelect = document.getElementById("oppSelect");
-  if (oppSelect) {
-    oppSelect.innerHTML = '<option value="">Select a Division First...</option>';
-  }
+        document.getElementById("matchModal").classList.add("is-active");
+        const divSelect = document.getElementById("smMatchDivisionSelect");
+        const oppSelect = document.getElementById("oppSelect");
+        if (oppSelect) {
+          oppSelect.innerHTML =
+            '<option value="">Select a Division First...</option>';
+        }
 
-  google.script.run
-    .withFailureHandler((err) => console.error("Modal load error:", err.message))
-    .withSuccessHandler(function (data) {
-      if (divSelect && data.divisions) {
-        divSelect.innerHTML =
-          '<option value="">Select Division...</option>' +
-          data.divisions
-            .map((d) => `<option value="${d.id}">${d.name}</option>`)
-            .join("");
+        google.script.run
+          .withFailureHandler((err) =>
+            console.error("Modal load error:", err.message),
+          )
+          .withSuccessHandler(function (data) {
+            if (divSelect && data.divisions) {
+              divSelect.innerHTML =
+                '<option value="">Select Division...</option>' +
+                data.divisions
+                  .map((d) => `<option value="${d.id}">${d.name}</option>`)
+                  .join("");
+            }
+          })
+          .getSmOpenMatchFormData("");
       }
-    })
-    .getSmOpenMatchFormData("");
-}
-     document.addEventListener("DOMContentLoaded", function () {
-  const divSelect = document.getElementById("smMatchDivisionSelect");
-  if (divSelect) {
-    divSelect.addEventListener("change", function () {
-      const selectedDivision = this.value;
-      const oppSelect = document.getElementById("oppSelect");
-      if (!oppSelect) return;
+      document.addEventListener("DOMContentLoaded", function () {
+        const divSelect = document.getElementById("smMatchDivisionSelect");
+        if (divSelect) {
+          divSelect.addEventListener("change", function () {
+            const selectedDivision = this.value;
+            const oppSelect = document.getElementById("oppSelect");
+            if (!oppSelect) return;
 
-      if (!selectedDivision) {
-        oppSelect.innerHTML = '<option value="">Select a Division First...</option>';
-        return;
-      }
+            if (!selectedDivision) {
+              oppSelect.innerHTML =
+                '<option value="">Select a Division First...</option>';
+              return;
+            }
 
-      oppSelect.innerHTML = '<option value="">Loading division players...</option>';
-      google.script.run
-        .withFailureHandler((err) => {
-          alert("Error loading opponents: " + err.message);
-          oppSelect.innerHTML = '<option value="">Error loading opponents</option>';
-        })
-        .withSuccessHandler(function (data) {
-          if (data.players && data.players.length > 0) {
             oppSelect.innerHTML =
-              '<option value="">Select Opponent...</option>' +
-              data.players
-                .map((p) => `<option value="${p.id}">${p.name}</option>`)
-                .join("");
-          } else {
-            oppSelect.innerHTML =
-              '<option value="">No other registered players in this division</option>';
-          }
-        })
-        .getSmOpenMatchFormData(selectedDivision);
-    });
-  }
-});
+              '<option value="">Loading division players...</option>';
+            google.script.run
+              .withFailureHandler((err) => {
+                alert("Error loading opponents: " + err.message);
+                oppSelect.innerHTML =
+                  '<option value="">Error loading opponents</option>';
+              })
+              .withSuccessHandler(function (data) {
+                if (data.players && data.players.length > 0) {
+                  oppSelect.innerHTML =
+                    '<option value="">Select Opponent...</option>' +
+                    data.players
+                      .map((p) => `<option value="${p.id}">${p.name}</option>`)
+                      .join("");
+                } else {
+                  oppSelect.innerHTML =
+                    '<option value="">No other registered players in this division</option>';
+                }
+              })
+              .getSmOpenMatchFormData(selectedDivision);
+          });
+        }
+      });
       function closeModal() {
         document.getElementById("matchModal").classList.remove("is-active");
       }
@@ -2669,31 +2675,31 @@
         mainDiv.insertAdjacentHTML("beforeend", leagueHtml);
       }
       function handleFormSubmit(formObject) {
-  const submitBtn = document.getElementById("submitBtn");
-  if (submitBtn) submitBtn.classList.add("is-loading");
+        const submitBtn = document.getElementById("submitBtn");
+        if (submitBtn) submitBtn.classList.add("is-loading");
 
-  const formData = {
-    divisionId: formObject.divisionId.value,
-    roundName: formObject.roundName.value,
-    loserId: formObject.loserId.value,
-    score: formObject.score.value,
-    description: formObject.description.value,
-  };
+        const formData = {
+          divisionId: formObject.divisionId.value,
+          roundName: formObject.roundName.value,
+          loserId: formObject.loserId.value,
+          score: formObject.score.value,
+          description: formObject.description.value,
+        };
 
-  google.script.run
-    .withFailureHandler(function (err) {
-      if (submitBtn) submitBtn.classList.remove("is-loading");
-      alert("Submission Error: " + err.message);
-    })
-    .withSuccessHandler(function (response) {
-      if (submitBtn) submitBtn.classList.remove("is-loading");
-      alert(response);
-      closeModal();
-      formObject.reset();
-      showPage("champions-page");
-    })
-    .submitMatchFromWeb(formData);
-}
+        google.script.run
+          .withFailureHandler(function (err) {
+            if (submitBtn) submitBtn.classList.remove("is-loading");
+            alert("Submission Error: " + err.message);
+          })
+          .withSuccessHandler(function (response) {
+            if (submitBtn) submitBtn.classList.remove("is-loading");
+            alert(response);
+            closeModal();
+            formObject.reset();
+            showPage("champions-page");
+          })
+          .submitMatchFromWeb(formData);
+      }
     </script>
   </body>
 </html>
