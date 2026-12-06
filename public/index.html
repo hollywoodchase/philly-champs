@@ -323,35 +323,35 @@
       /* Special class for Strawberry Mansion cards */
       .strawberry-background {
         background-image:
-    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
-    url("/images/sm-open-trophy.jpg") !important;
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+          url("/images/sm-open-trophy.jpg") !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
         border: 2px solid #ff99cc !important;
       }
       .chaminoux-background {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
-    url("/images/chaminoux-trophy.jpg") !important;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+          url("/images/chaminoux-trophy.jpg") !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
         border: 2px solid #ff99cc !important;
       }
-        .fdr-background {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
-    url("/images/fdr-trophy.jpg") !important;
+      .fdr-background {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+          url("/images/fdr-trophy.jpg") !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
         border: 2px solid #cd7f32 !important;
       }
-        .poplar-background {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
-    url("/images/poplar-trophy.jpg") !important;
+      .poplar-background {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.9)),
+          url("/images/poplar-trophy.jpg") !important;
         background-size: cover !important;
         background-position: center !important;
         background-repeat: no-repeat !important;
@@ -455,8 +455,8 @@
       /* Sleek Hero Landing Section Styles */
       .philly-hero {
         background-image:
-    linear-gradient(135deg, rgba(0, 38, 43, 0.92), rgba(0, 76, 84, 0.88)),
-    url("/images/sm-open-trophy.jpg");
+          linear-gradient(135deg, rgba(0, 38, 43, 0.92), rgba(0, 76, 84, 0.88)),
+          url("/images/sm-open-trophy.jpg");
         background-size: cover;
         background-position: center;
         border-radius: 14px;
@@ -524,54 +524,54 @@
         <div id="navbarBasicExample" class="navbar-menu">
           <div class="navbar-end is-align-items-center" style="gap: 0.25rem">
             <!-- Ladders Dropdown (Hidden while focusing on Strawberry Mansion Open) -->
-<div class="navbar-item has-dropdown is-hoverable p-0" style="display: none;">
-  <a class="navbar-link is-arrowless philly-nav-link">
-    Ladders
-    <i
-      class="fas fa-chevron-down ml-2"
-      style="font-size: 0.65rem; opacity: 0.75"
-    ></i>
-  </a>
-  <div class="navbar-dropdown is-right">
-    <a
-      class="navbar-item"
-      onclick="window.showPage('all-ladders-page')"
-    >
-      <span class="icon is-small mr-2" style="color: #ffd700"
-        ><i class="fas fa-list-ol"></i
-      ></span>
-      All Philly Ladders
-    </a>
-    <a
-      class="navbar-item"
-      onclick="window.showPage('my-ladders-page')"
-    >
-      <span class="icon is-small mr-2" style="color: #ffd700"
-        ><i class="fas fa-user-check"></i
-      ></span>
-      My Ladders
-    </a>
-  </div>
-</div>
+            <div
+              class="navbar-item has-dropdown is-hoverable p-0"
+              style="display: none"
+            >
+              <a class="navbar-link is-arrowless philly-nav-link">
+                Ladders
+                <i
+                  class="fas fa-chevron-down ml-2"
+                  style="font-size: 0.65rem; opacity: 0.75"
+                ></i>
+              </a>
+              <div class="navbar-dropdown is-right">
+                <a
+                  class="navbar-item"
+                  onclick="window.showPage('all-ladders-page')"
+                >
+                  <span class="icon is-small mr-2" style="color: #ffd700"
+                    ><i class="fas fa-list-ol"></i
+                  ></span>
+                  All Philly Ladders
+                </a>
+                <a
+                  class="navbar-item"
+                  onclick="window.showPage('my-ladders-page')"
+                >
+                  <span class="icon is-small mr-2" style="color: #ffd700"
+                    ><i class="fas fa-user-check"></i
+                  ></span>
+                  My Ladders
+                </a>
+              </div>
+            </div>
 
-<!-- Player Search (Hidden while focusing on Strawberry Mansion Open) -->
-<a
-  class="navbar-item philly-nav-link"
-  onclick="window.showPage('player-search-page')"
-  style="display: none;"
->
-  Player Search
-</a>
+            <!-- Player Search (Hidden while focusing on Strawberry Mansion Open) -->
+            <a
+              class="navbar-item philly-nav-link"
+              onclick="window.showPage('player-search-page')"
+              style="display: none"
+            >
+              Player Search
+            </a>
 
             <!-- Featured Event Pill -->
             <a
               class="navbar-item sm-open-pill"
               onclick="window.showPage('sm-open-signup-page')"
             >
-              <img
-                src="/images/sm-open-logo.jpg"
-                alt="SM Open"
-              />
+              <img src="/images/sm-open-logo.jpg" alt="SM Open" />
               <span>SM Open ’27</span>
             </a>
 
@@ -592,56 +592,62 @@
             </div>
 
             <!-- Profile Ring Dropdown -->
-<div
-  id="profileDropdownItem"
-  class="navbar-item has-dropdown py-1 pl-1 pr-0"
->
-  <a
-    class="navbar-link is-arrowless p-1"
-    style="cursor: pointer; background: transparent !important;"
-    onclick="toggleProfileDropdown(event)"
-    aria-label="Profile menu"
-  >
-    <div class="nav-avatar-ring" id="nav-profile-icon">
-      <i class="fas fa-user" style="font-size: 0.9rem"></i>
-    </div>
-  </a>
-  <div class="navbar-dropdown is-right">
-    <a
-      class="navbar-item"
-      onclick="closeProfileDropdown(); window.showPage('profile-page')"
-    >
-      <span class="icon is-small mr-2" style="color: #ffd700"
-        ><i class="fas fa-id-card"></i
-      ></span>
-      View Profile
-    </a>
-    <hr
-      class="navbar-divider"
-      style="
-        background-color: rgba(255, 255, 255, 0.1);
-        margin: 0.35rem 0;
-      "
-    />
-    <div id="google-signin-btn" class="navbar-item"></div>
-    <hr
-      class="navbar-divider"
-      style="
-        background-color: rgba(255, 255, 255, 0.1);
-        margin: 0.35rem 0;
-      "
-    />
-    <a
-      class="navbar-item has-text-danger-light"
-      onclick="closeProfileDropdown(); logout()"
-    >
-      <span class="icon is-small mr-2"
-        ><i class="fas fa-sign-out-alt"></i
-      ></span>
-      Logout
-    </a>
-  </div>
-</div>
+            <div
+              id="profileDropdownItem"
+              class="navbar-item has-dropdown py-1 pl-1 pr-0"
+            >
+              <a
+                class="navbar-link is-arrowless p-1"
+                style="cursor: pointer; background: transparent !important"
+                onclick="toggleProfileDropdown(event)"
+                aria-label="Profile menu"
+              >
+                <div class="nav-avatar-ring" id="nav-profile-icon">
+                  <i class="fas fa-user" style="font-size: 0.9rem"></i>
+                </div>
+              </a>
+              <div class="navbar-dropdown is-right">
+                <a
+                  class="navbar-item"
+                  onclick="
+                    closeProfileDropdown();
+                    window.showPage('profile-page');
+                  "
+                >
+                  <span class="icon is-small mr-2" style="color: #ffd700"
+                    ><i class="fas fa-id-card"></i
+                  ></span>
+                  View Profile
+                </a>
+                <hr
+                  class="navbar-divider"
+                  style="
+                    background-color: rgba(255, 255, 255, 0.1);
+                    margin: 0.35rem 0;
+                  "
+                />
+                <div id="google-signin-btn" class="navbar-item"></div>
+                <hr
+                  class="navbar-divider"
+                  style="
+                    background-color: rgba(255, 255, 255, 0.1);
+                    margin: 0.35rem 0;
+                  "
+                />
+                <a
+                  class="navbar-item has-text-danger-light"
+                  onclick="
+                    closeProfileDropdown();
+                    logout();
+                  "
+                >
+                  <span class="icon is-small mr-2"
+                    ><i class="fas fa-sign-out-alt"></i
+                  ></span>
+                  Logout
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1592,8 +1598,19 @@
     <div id="matchModal" class="modal">
       <div class="modal-background" onclick="closeModal()"></div>
       <div class="modal-content">
-        <div class="box">
-          <h3 class="title is-4">Log a Match Score</h3>
+        <div
+          class="box"
+          style="border-top: 6px solid #ffd700; border-radius: 12px"
+        >
+          <span
+            class="tag is-warning has-text-weight-bold mb-2"
+            style="color: #002b30"
+          >
+            STRAWBERRY MANSION OPEN • STRAWBERRY MANSION COURTS
+          </span>
+          <h3 class="title is-4 mb-4" style="color: #004c54">
+            Submit Match Score
+          </h3>
           <form
             id="matchForm"
             onsubmit="
@@ -1602,49 +1619,64 @@
             "
           >
             <div class="field">
-              <label class="label">League / Division</label>
+              <label class="label">Division</label>
               <div class="select is-fullwidth">
-                <select name="leagueId" id="leagueSelect" required>
-                  <option value="">Select a League...</option>
+                <select name="divisionId" id="smMatchDivisionSelect" required>
+                  <option value="">Select Division...</option>
                 </select>
               </div>
             </div>
+
             <div class="field">
-              <label class="label">Opponent</label>
+              <label class="label">Round</label>
               <div class="select is-fullwidth">
-                <select name="opponentId" id="oppSelect" required></select>
+                <select name="roundName" id="smRoundSelect" required>
+                  <option value="">Select Round...</option>
+                  <option value="Round of 16">Round of 16</option>
+                  <option value="Quarter-Final">Quarter-Final</option>
+                  <option value="Semi-Final">Semi-Final</option>
+                  <option value="Final">Final</option>
+                </select>
               </div>
             </div>
-            <div class="columns">
-              <div class="column">
-                <label class="label is-size-7">Set 1</label>
-                <input class="input" name="set1" placeholder="6-2" required />
-              </div>
-              <div class="column">
-                <label class="label is-size-7">Set 2</label>
-                <input class="input" name="set2" placeholder="6-4" required />
-              </div>
-              <div class="column">
-                <label class="label is-size-7">Set 3 (Opt)</label>
-                <input class="input" name="set3" placeholder="10-8" />
-              </div>
-            </div>
+
             <div class="field">
-              <label class="label">Location</label>
+              <label class="label">Opponent (Defeated Player)</label>
               <div class="select is-fullwidth">
-                <select name="locationId" id="locSelect" required></select>
+                <select name="loserId" id="oppSelect" required>
+                  <option value="">Select a Division First...</option>
+                </select>
               </div>
+              <p class="help">You are recorded as the match winner.</p>
             </div>
+
             <div class="field">
-              <label class="label">Duration</label>
-              <input class="input" name="duration" placeholder="e.g. 1h 30m" />
+              <label class="label">Score</label>
+              <input
+                class="input"
+                name="score"
+                placeholder="e.g. 6-4, 6-3 or 6-4, 4-6, 10-7"
+                required
+              />
             </div>
+
+            <div class="field">
+              <label class="label">Match Recap / Description (Optional)</label>
+              <textarea
+                class="textarea"
+                name="description"
+                rows="3"
+                placeholder="Share a quick recap, key momentum swings, or highlights from the match..."
+              ></textarea>
+            </div>
+
             <button
               type="submit"
               id="submitBtn"
-              class="button is-success is-fullwidth"
+              class="button is-fullwidth has-text-weight-bold"
+              style="background-color: #004c54; color: #ffd700; border: none"
             >
-              Submit Score
+              Submit SM Open Score
             </button>
           </form>
         </div>
@@ -1819,26 +1851,26 @@
       }
     </script>
     <script>
-        function toggleProfileDropdown(event) {
-  if (event) {
-    event.preventDefault();
-    event.stopPropagation();
-  }
-  const item = document.getElementById("profileDropdownItem");
-  if (item) item.classList.toggle("is-active");
-}
+      function toggleProfileDropdown(event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        const item = document.getElementById("profileDropdownItem");
+        if (item) item.classList.toggle("is-active");
+      }
 
-function closeProfileDropdown() {
-  const item = document.getElementById("profileDropdownItem");
-  if (item) item.classList.remove("is-active");
-}
+      function closeProfileDropdown() {
+        const item = document.getElementById("profileDropdownItem");
+        if (item) item.classList.remove("is-active");
+      }
 
-document.addEventListener("click", function (e) {
-  const item = document.getElementById("profileDropdownItem");
-  if (item && !item.contains(e.target)) {
-    item.classList.remove("is-active");
-  }
-});
+      document.addEventListener("click", function (e) {
+        const item = document.getElementById("profileDropdownItem");
+        if (item && !item.contains(e.target)) {
+          item.classList.remove("is-active");
+        }
+      });
       function loadMyProfile() {
         document.getElementById("prof-name").innerText = "Loading...";
         document.getElementById("prof-matches-body").innerHTML =
@@ -1851,7 +1883,7 @@ document.addEventListener("click", function (e) {
           .getPlayerProfile();
       }
       window.onload = function () {
-        setTimeout(initGoogleSignIn, 300)
+        setTimeout(initGoogleSignIn, 300);
         const searchInput = document.getElementById("player-search-input");
         const dropdown = document.getElementById("autocomplete-results");
         let autocompleteTimer = null;
@@ -1915,27 +1947,27 @@ document.addEventListener("click", function (e) {
         });
 
         const onServerErr = (err) => {
-  console.error("SERVER ERROR:", err.message);
-};
-       // Show the home/champions view right away while session status checks
-showPage("champions-page");
+          console.error("SERVER ERROR:", err.message);
+        };
+        // Show the home/champions view right away while session status checks
+        showPage("champions-page");
 
-google.script.run
-  .withFailureHandler(function (err) {
-    console.warn("Session check:", err.message);
-    setTimeout(initGoogleSignIn, 300);
-  })
-  .withSuccessHandler(function (res) {
-    if (res && res.clientId) {
-      initGoogleSignIn(res.clientId);
-    } else {
-      setTimeout(initGoogleSignIn, 300);
-    }
-    if (res && res.isNewUser) {
-      showPage("signup-page");
-    }
-  })
-  .checkSession();
+        google.script.run
+          .withFailureHandler(function (err) {
+            console.warn("Session check:", err.message);
+            setTimeout(initGoogleSignIn, 300);
+          })
+          .withSuccessHandler(function (res) {
+            if (res && res.clientId) {
+              initGoogleSignIn(res.clientId);
+            } else {
+              setTimeout(initGoogleSignIn, 300);
+            }
+            if (res && res.isNewUser) {
+              showPage("signup-page");
+            }
+          })
+          .checkSession();
         google.script.run
           .withFailureHandler(onServerErr)
           .withSuccessHandler(renderLeaderboard)
@@ -1980,40 +2012,40 @@ google.script.run
           .getPlayersForDropdown();
       };
       window.handleGoogleCredentialResponse = function (response) {
-  window.__PHILLY_ID_TOKEN__ = response.credential;
-  // Refresh profile / registration views now that the user is signed in
-  google.script.run
-    .withSuccessHandler(function (res) {
-      if (res && res.isNewUser) {
-        showPage("signup-page");
-      } else {
-        showPage("champions-page");
-      }
-    })
-    .checkSession();
-  if (typeof loadMyProfile === "function") {
-    loadMyProfile();
-  }
-};
+        window.__PHILLY_ID_TOKEN__ = response.credential;
+        // Refresh profile / registration views now that the user is signed in
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (res && res.isNewUser) {
+              showPage("signup-page");
+            } else {
+              showPage("champions-page");
+            }
+          })
+          .checkSession();
+        if (typeof loadMyProfile === "function") {
+          loadMyProfile();
+        }
+      };
 
-function initGoogleSignIn(clientId) {
-  const resolvedClientId =
-    clientId ||
-    "907755702812-6kfunctjs3vdukgh5tjt3bn69v2fihaa.apps.googleusercontent.com";
-  if (!window.google || !google.accounts || !google.accounts.id) return;
-  google.accounts.id.initialize({
-    client_id: resolvedClientId,
-    callback: window.handleGoogleCredentialResponse,
-  });
-  const btnEl = document.getElementById("google-signin-btn");
-  if (btnEl) {
-    google.accounts.id.renderButton(btnEl, {
-      theme: "outline",
-      size: "medium",
-      shape: "pill",
-    });
-  }
-}
+      function initGoogleSignIn(clientId) {
+        const resolvedClientId =
+          clientId ||
+          "907755702812-6kfunctjs3vdukgh5tjt3bn69v2fihaa.apps.googleusercontent.com";
+        if (!window.google || !google.accounts || !google.accounts.id) return;
+        google.accounts.id.initialize({
+          client_id: resolvedClientId,
+          callback: window.handleGoogleCredentialResponse,
+        });
+        const btnEl = document.getElementById("google-signin-btn");
+        if (btnEl) {
+          google.accounts.id.renderButton(btnEl, {
+            theme: "outline",
+            size: "medium",
+            shape: "pill",
+          });
+        }
+      }
       window.handleTournamentSignup = function (formObj) {
         const btn = document.getElementById("smSignupBtn");
         if (btn) btn.classList.add("is-loading");
@@ -2299,7 +2331,7 @@ function initGoogleSignIn(clientId) {
             .getTournamentRegistrationStatus();
         }
       };
-      
+
       function loadChampions() {
         const container = document.getElementById("champions-list");
         if (!container) return;
@@ -2516,73 +2548,61 @@ function initGoogleSignIn(clientId) {
           .classList.remove("is-active");
       }
       function openModal() {
-        document.getElementById("matchModal").classList.add("is-active");
-        var lgSelect = document.getElementById("leagueSelect");
-        var oppSelect = document.getElementById("oppSelect");
-        var locSelect = document.getElementById("locSelect");
-        if (oppSelect)
-          oppSelect.innerHTML =
-            '<option value="">Select a League First...</option>';
-        google.script.run
-          .withFailureHandler((err) =>
-            console.error("Modal load error:", err.message),
-          )
-          .withSuccessHandler(function (data) {
-            if (lgSelect && data.leagues) {
-              lgSelect.innerHTML =
-                '<option value="">Select a League / Ladder...</option>' +
-                data.leagues
-                  .map((lg) => `<option value="${lg.id}">${lg.name}</option>`)
-                  .join("");
-            }
-            if (locSelect && data.locations) {
-              locSelect.innerHTML =
-                '<option value="">Select Location...</option>' +
-                data.locations
-                  .map((l) => `<option value="${l.id}">${l.name}</option>`)
-                  .join("");
-            }
-            if (oppSelect && data.players) {
-              oppSelect.innerHTML =
-                '<option value="">Select Opponent...</option>' +
-                data.players
-                  .map((p) => `<option value="${p.id}">${p.name}</option>`)
-                  .join("");
-            }
-          })
-          .getMatchFormData("");
+  document.getElementById("matchModal").classList.add("is-active");
+  const divSelect = document.getElementById("smMatchDivisionSelect");
+  const oppSelect = document.getElementById("oppSelect");
+  if (oppSelect) {
+    oppSelect.innerHTML = '<option value="">Select a Division First...</option>';
+  }
+
+  google.script.run
+    .withFailureHandler((err) => console.error("Modal load error:", err.message))
+    .withSuccessHandler(function (data) {
+      if (divSelect && data.divisions) {
+        divSelect.innerHTML =
+          '<option value="">Select Division...</option>' +
+          data.divisions
+            .map((d) => `<option value="${d.id}">${d.name}</option>`)
+            .join("");
       }
-      document.addEventListener("DOMContentLoaded", function () {
-        var lgSelect = document.getElementById("leagueSelect");
-        if (lgSelect) {
-          lgSelect.addEventListener("change", function () {
-            var selectedLeague = this.value;
-            var oppSelect = document.getElementById("oppSelect");
-            if (!oppSelect) return;
+    })
+    .getSmOpenMatchFormData("");
+}
+     document.addEventListener("DOMContentLoaded", function () {
+  const divSelect = document.getElementById("smMatchDivisionSelect");
+  if (divSelect) {
+    divSelect.addEventListener("change", function () {
+      const selectedDivision = this.value;
+      const oppSelect = document.getElementById("oppSelect");
+      if (!oppSelect) return;
+
+      if (!selectedDivision) {
+        oppSelect.innerHTML = '<option value="">Select a Division First...</option>';
+        return;
+      }
+
+      oppSelect.innerHTML = '<option value="">Loading division players...</option>';
+      google.script.run
+        .withFailureHandler((err) => {
+          alert("Error loading opponents: " + err.message);
+          oppSelect.innerHTML = '<option value="">Error loading opponents</option>';
+        })
+        .withSuccessHandler(function (data) {
+          if (data.players && data.players.length > 0) {
             oppSelect.innerHTML =
-              '<option value="">Loading opponents...</option>';
-            google.script.run
-              .withFailureHandler((err) => {
-                alert("Error updating opponents: " + err.message);
-                oppSelect.innerHTML =
-                  '<option value="">Error loading opponents</option>';
-              })
-              .withSuccessHandler(function (data) {
-                if (data.players && data.players.length > 0) {
-                  oppSelect.innerHTML =
-                    '<option value="">Select Opponent...</option>' +
-                    data.players
-                      .map((p) => `<option value="${p.id}">${p.name}</option>`)
-                      .join("");
-                } else {
-                  oppSelect.innerHTML =
-                    '<option value="">No other players in this ladder</option>';
-                }
-              })
-              .getMatchFormData(selectedLeague);
-          });
-        }
-      });
+              '<option value="">Select Opponent...</option>' +
+              data.players
+                .map((p) => `<option value="${p.id}">${p.name}</option>`)
+                .join("");
+          } else {
+            oppSelect.innerHTML =
+              '<option value="">No other registered players in this division</option>';
+          }
+        })
+        .getSmOpenMatchFormData(selectedDivision);
+    });
+  }
+});
       function closeModal() {
         document.getElementById("matchModal").classList.remove("is-active");
       }
@@ -2649,31 +2669,31 @@ function initGoogleSignIn(clientId) {
         mainDiv.insertAdjacentHTML("beforeend", leagueHtml);
       }
       function handleFormSubmit(formObject) {
-        var submitBtn = document.getElementById("submitBtn");
-        if (submitBtn) submitBtn.classList.add("is-loading");
-        var formData = {
-          leagueId: formObject.leagueId.value,
-          opponentId: formObject.opponentId.value,
-          set1: formObject.set1.value,
-          set2: formObject.set2.value,
-          set3: formObject.set3.value,
-          locationId: formObject.locationId.value,
-          duration: formObject.duration.value,
-        };
-        google.script.run
-          .withFailureHandler(function (err) {
-            if (submitBtn) submitBtn.classList.remove("is-loading");
-            alert("Submission Error: " + err.message);
-          })
-          .withSuccessHandler(function (response) {
-            if (submitBtn) submitBtn.classList.remove("is-loading");
-            alert(response);
-            closeModal();
-            formObject.reset();
-            showPage("standings-page");
-          })
-          .submitMatchFromWeb(formData);
-      }
+  const submitBtn = document.getElementById("submitBtn");
+  if (submitBtn) submitBtn.classList.add("is-loading");
+
+  const formData = {
+    divisionId: formObject.divisionId.value,
+    roundName: formObject.roundName.value,
+    loserId: formObject.loserId.value,
+    score: formObject.score.value,
+    description: formObject.description.value,
+  };
+
+  google.script.run
+    .withFailureHandler(function (err) {
+      if (submitBtn) submitBtn.classList.remove("is-loading");
+      alert("Submission Error: " + err.message);
+    })
+    .withSuccessHandler(function (response) {
+      if (submitBtn) submitBtn.classList.remove("is-loading");
+      alert(response);
+      closeModal();
+      formObject.reset();
+      showPage("champions-page");
+    })
+    .submitMatchFromWeb(formData);
+}
     </script>
   </body>
 </html>

@@ -383,46 +383,84 @@ const handlers = {
     };
   },
 
+  async getSmOpenMatchFormData([divisionId], email) {
+    let currentUserId = 0;
+    if (email) {
+      const me = await pool.query(
+        "SELECT player_id FROM players WHERE LOWER(email) = LOWER($1)",
+        [email]
+      );
+      if (me.rows[0]) currentUserId = me.rows[0].player_id;
+    }
+
+    const divRes = await pool.query(
+      "SELECT id, division_name FROM tournament_divisions ORDER BY id ASC"
+    );
+    const divisions = divRes.rows.map((d) => ({
+      id: d.id,
+      name: d.division_name,
+    }));
+
+    const parsedDivId = divisionId ? parseInt(divisionId, 10) : NaN;
+    let playersRes;
+
+    if (!Number.isNaN(parsedDivId)) {
+      // Load players registered in the selected SM Open division (excluding the winner submitting)
+      playersRes = await pool.query(
+        `SELECT p.player_id, p.first_name, p.last_name
+         FROM tournament_registrations r
+         JOIN players p ON r.player_id = p.player_id
+         WHERE r.division_id = $1 AND p.player_id != $2
+         ORDER BY p.first_name ASC, p.last_name ASC`,
+        [parsedDivId, currentUserId]
+      );
+    } else {
+      playersRes = { rows: [] };
+    }
+
+    const players = playersRes.rows.map((p) => ({
+      id: p.player_id,
+      name: `${p.first_name || ""} ${p.last_name || ""}`.trim(),
+    }));
+
+    return { divisions, players };
+  },
+
   async submitMatchFromWeb([formData], email) {
-    if (!email) throw new Error("You must be signed in to submit a match.");
+    if (!email) {
+      throw new Error("You must be signed in with Google to submit a match score.");
+    }
+
     const me = await pool.query(
       "SELECT player_id FROM players WHERE LOWER(email) = LOWER($1)",
       [email]
     );
-    if (!me.rows[0]) throw new Error("Player profile not found.");
-    const winnerId = me.rows[0].player_id;
-    const opponentId = parseInt(formData.opponentId, 10);
-    const locationId = parseInt(formData.locationId, 10);
-    const mins = parseDurationToMinutes(formData.duration);
-
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
-      await client.query(
-        `INSERT INTO matches
-          (player1_id, player2_id, location_id, set1_score, set2_score, set3_score, match_duration_mins, notes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [
-          winnerId,
-          opponentId,
-          locationId,
-          formData.set1 || "",
-          formData.set2 || "",
-          formData.set3 || "",
-          mins,
-          formData.notes || "",
-        ]
-      );
-      await client.query("UPDATE players SET wins = wins + 1 WHERE player_id = $1", [winnerId]);
-      await client.query("UPDATE players SET losses = losses + 1 WHERE player_id = $1", [opponentId]);
-      await client.query("COMMIT");
-      return "Match recorded and standings updated!";
-    } catch (err) {
-      await client.query("ROLLBACK");
-      throw err;
-    } finally {
-      client.release();
+    if (!me.rows[0]) {
+      throw new Error("Player profile not found.");
     }
+
+    const winnerId = me.rows[0].player_id;
+    const divisionId = parseInt(formData.divisionId, 10);
+    const loserId = parseInt(formData.loserId, 10);
+    const roundName = String(formData.roundName || "").trim();
+    const score = String(formData.score || "").trim();
+    const description = String(formData.description || "").trim();
+
+    if (!divisionId || !loserId || !roundName || !score) {
+      throw new Error("Please fill out Division, Round, Opponent, and Score.");
+    }
+    if (winnerId === loserId) {
+      throw new Error("Winner and opponent cannot be the same player.");
+    }
+
+    await pool.query(
+      `INSERT INTO sm_open_matches
+        (division_id, round_name, winner_id, loser_id, score, description)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [divisionId, roundName, winnerId, loserId, score, description || null]
+    );
+
+    return "Strawberry Mansion Open match score recorded!";
   },
 
   async isAdmin(_, email) {
