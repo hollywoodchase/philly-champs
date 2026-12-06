@@ -1790,44 +1790,51 @@
     <script>
       window.__PHILLY_ID_TOKEN__ = null;
 
-      function createRpcChain(args = [], handlers = {}) {
-        return {
-          withSuccessHandler(cb) {
-            return createRpcChain(args, { ...handlers, onSuccess: cb });
-          },
-          withFailureHandler(cb) {
-            return createRpcChain(args, { ...handlers, onFailure: cb });
-          },
-          _invoke(fnName, callArgs) {
-            fetch("/api/rpc", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                fn: fnName,
-                args: callArgs,
-                idToken: window.__PHILLY_ID_TOKEN__,
-              }),
+      function createRpcProxy(handlers = {}) {
+        const invoke = (fnName, callArgs) => {
+          fetch("/api/rpc", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              fn: fnName,
+              args: callArgs,
+              idToken: window.__PHILLY_ID_TOKEN__,
+            }),
+          })
+            .then(async (resp) => {
+              const payload = await resp.json().catch(() => ({}));
+              if (!resp.ok || payload.error) {
+                throw new Error(
+                  payload.error || `Request failed (${resp.status})`,
+                );
+              }
+              if (typeof handlers.onSuccess === "function") {
+                handlers.onSuccess(payload.data);
+              }
             })
-              .then(async (resp) => {
-                const payload = await resp.json().catch(() => ({}));
-                if (!resp.ok || payload.error) {
-                  throw new Error(
-                    payload.error || `Request failed (${resp.status})`,
-                  );
-                }
-                if (typeof handlers.onSuccess === "function") {
-                  handlers.onSuccess(payload.data);
-                }
-              })
-              .catch((err) => {
-                if (typeof handlers.onFailure === "function") {
-                  handlers.onFailure(err);
-                } else {
-                  console.error(`RPC [${fnName}] failed:`, err);
-                }
-              });
-          },
+            .catch((err) => {
+              if (typeof handlers.onFailure === "function") {
+                handlers.onFailure(err);
+              } else {
+                console.error(`RPC [${fnName}] failed:`, err);
+              }
+            });
         };
+
+        return new Proxy(
+          {},
+          {
+            get(_, prop) {
+              if (prop === "withSuccessHandler") {
+                return (cb) => createRpcProxy({ ...handlers, onSuccess: cb });
+              }
+              if (prop === "withFailureHandler") {
+                return (cb) => createRpcProxy({ ...handlers, onFailure: cb });
+              }
+              return (...callArgs) => invoke(String(prop), callArgs);
+            },
+          },
+        );
       }
 
       if (
@@ -1835,19 +1842,12 @@
         !window.google.script ||
         !window.google.script.run
       ) {
-        const rpcProxy = new Proxy(createRpcChain(), {
-          get(target, prop) {
-            if (
-              prop === "withSuccessHandler" ||
-              prop === "withFailureHandler"
-            ) {
-              return target[prop].bind(target);
-            }
-            return (...callArgs) => target._invoke(String(prop), callArgs);
-          },
-        });
         window.google = window.google || {};
-        window.google.script = { run: rpcProxy };
+        window.google.script = {
+          get run() {
+            return createRpcProxy();
+          },
+        };
       }
     </script>
     <script>
@@ -1968,10 +1968,10 @@
             }
           })
           .checkSession();
-        google.script.run
-          .withFailureHandler(onServerErr)
-          .withSuccessHandler(renderLeaderboard)
-          .getLeaderboardData();
+        // google.script.run
+        //   .withFailureHandler(onServerErr)
+        //   .withSuccessHandler(renderLeaderboard)
+        //   .getLeaderboardData();
         google.script.run
           .withFailureHandler(onServerErr)
           .withSuccessHandler(loadNavAvatar)
@@ -2264,11 +2264,11 @@
         if (pageId === "champions-page") {
           if (typeof loadChampions === "function") loadChampions();
         }
-        if (pageId === "standings-page") {
-          google.script.run
-            .withSuccessHandler(renderLeaderboard)
-            .getLeaderboardData();
-        }
+        // if (pageId === "standings-page") {
+        //   google.script.run
+        //     .withSuccessHandler(renderLeaderboard)
+        //     .getLeaderboardData();
+        // }
         if (pageId === "all-ladders-page") {
           document.getElementById("all-ladders-container").innerHTML =
             '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
