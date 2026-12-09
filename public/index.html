@@ -626,7 +626,33 @@
                     margin: 0.35rem 0;
                   "
                 />
-                <div id="google-signin-btn" class="navbar-item"></div>
+                <a
+                  id="nav-login-link"
+                  class="navbar-item"
+                  onclick="
+                    closeProfileDropdown();
+                    openLoginModal();
+                  "
+                >
+                  <span class="icon is-small mr-2" style="color: #ffd700"
+                    ><i class="fas fa-sign-in-alt"></i
+                  ></span>
+                  Log In
+                </a>
+                <a
+                  id="nav-logout-link"
+                  class="navbar-item has-text-danger-light"
+                  style="display: none"
+                  onclick="
+                    closeProfileDropdown();
+                    logout();
+                  "
+                >
+                  <span class="icon is-small mr-2"
+                    ><i class="fas fa-sign-out-alt"></i
+                  ></span>
+                  Logout
+                </a>
                 <hr
                   class="navbar-divider"
                   style="
@@ -1056,6 +1082,89 @@
                   return false;
                 "
               >
+                <h2 class="title is-4 mb-1" style="color: #004c54">
+                  Create Your Account &amp; Register
+                </h2>
+                <p class="is-size-7 has-text-grey mb-4">
+                  Signing up for the Strawberry Mansion Open creates your Philly
+                  Champs player login.
+                </p>
+
+                <div class="columns is-mobile mb-0">
+                  <div class="column">
+                    <div class="field">
+                      <label class="label">First Name</label>
+                      <input
+                        class="input"
+                        type="text"
+                        name="firstName"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="column">
+                    <div class="field">
+                      <label class="label">Last Name</label>
+                      <input
+                        class="input"
+                        type="text"
+                        name="lastName"
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="label">Email</label>
+                  <input
+                    class="input"
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    required
+                  />
+                </div>
+
+                <div class="field">
+                  <label class="label">Create Password</label>
+                  <input
+                    class="input"
+                    type="password"
+                    name="password"
+                    minlength="8"
+                    placeholder="At least 8 characters"
+                    required
+                  />
+                </div>
+
+                <div class="columns is-mobile mb-0">
+                  <div class="column">
+                    <div class="field">
+                      <label class="label">Gender</label>
+                      <div class="select is-fullwidth">
+                        <select name="gender" required>
+                          <option value="">Select...</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="column">
+                    <div class="field">
+                      <label class="label">Phone Number</label>
+                      <input
+                        class="input"
+                        type="tel"
+                        name="phoneNumber"
+                        placeholder="215-555-0199"
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 <div class="field mb-4">
                   <label class="label">Select Your Division</label>
                   <div class="control has-icons-left">
@@ -1080,103 +1189,7 @@
                   </div>
                 </div>
 
-                <div
-                  class="notification is-light my-4 py-3 px-4 is-flex is-align-items-center is-justify-content-space-between"
-                  style="
-                    border-left: 4px solid #ffd700;
-                    background-color: #f8f9fa;
-                  "
-                >
-                  <div>
-                    <p
-                      class="is-size-6 has-text-weight-bold mb-0"
-                      style="color: #00363d"
-                    >
-                      Tournament Registration
-                    </p>
-                    <p class="is-size-7 has-text-grey mb-0">
-                      Per player • Covers court permits, balls &amp; prizes
-                    </p>
-                  </div>
-                  <svg
-                    width="176"
-                    height="72"
-                    viewBox="0 0 96 40"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    role="img"
-                    aria-label="$10 Entry"
-                  >
-                    <path
-                      d="M8 1H88C91.866 1 95 4.13401 95 8V14.5C92.5147 14.5 90.5 16.5147 90.5 19C90.5 21.4853 92.5147 23.5 95 23.5V32C95 35.866 91.866 39 88 39H8C4.13401 39 1 35.866 1 32V23.5C3.48528 23.5 5.5 21.4853 5.5 19C5.5 16.5147 3.48528 14.5 1 14.5V8C1 4.13401 4.13401 1 8 1Z"
-                      fill="#002B30"
-                      stroke="#FFD700"
-                      stroke-width="2"
-                    />
-                    <text
-                      x="48"
-                      y="21"
-                      text-anchor="middle"
-                      fill="#FFD700"
-                      font-family="Saira, sans-serif"
-                      font-weight="900"
-                      font-size="18"
-                    >
-                      $10
-                    </text>
-                    <text
-                      x="48"
-                      y="31.5"
-                      text-anchor="middle"
-                      fill="#FFFFFF"
-                      font-family="sans-serif"
-                      font-weight="800"
-                      font-size="7.5"
-                      letter-spacing="1.4"
-                    >
-                      ENTRY
-                    </text>
-                  </svg>
-                </div>
-
-                <div
-                  class="notification p-3 mb-4 is-flex is-align-items-center is-justify-content-space-between is-flex-wrap-wrap"
-                  style="
-                    background: linear-gradient(
-                      90deg,
-                      #002b30 0%,
-                      #004c54 100%
-                    );
-                    color: #ffffff;
-                    border-left: 4px solid #ffd700;
-                    border-radius: 10px;
-                    gap: 0.75rem;
-                  "
-                >
-                  <div>
-                    <span
-                      class="tag is-warning has-text-weight-bold mr-2"
-                      style="color: #002b30"
-                      >PLAYER PERKS</span
-                    >
-                    <span class="is-size-6"
-                      >Trophies, #1 Ladder Spot, Finalist Tees &amp; Ball People
-                      in the Finals</span
-                    >
-                  </div>
-                  <button
-                    type="button"
-                    class="button is-small is-rounded has-text-weight-bold"
-                    onclick="window.showPage('sm-open-prizes-page')"
-                    style="
-                      background-color: #ffd700;
-                      color: #002b30;
-                      border: none;
-                    "
-                  >
-                    View All Prizes →
-                  </button>
-                </div>
+                <!-- Keep your existing $10 entry ticket & perks banners here -->
 
                 <div class="field mt-4">
                   <button
@@ -1192,9 +1205,18 @@
                     <span class="icon"
                       ><i class="fas fa-check-circle"></i
                     ></span>
-                    <span>Secure Your Spot</span>
+                    <span>Create Account &amp; Secure Spot</span>
                   </button>
                 </div>
+
+                <p class="has-text-centered is-size-6 mt-3">
+                  Already registered?
+                  <a
+                    style="color: #004c54; font-weight: 700"
+                    onclick="openLoginModal()"
+                    >Log in here</a
+                  >
+                </p>
               </form>
             </div>
 
@@ -1261,53 +1283,6 @@
             </div>
           </div>
         </div>
-      </div>
-      <div id="signup-page" class="page-content" style="display: none">
-        <section class="section">
-          <div class="container has-text-centered">
-            <div class="columns is-centered">
-              <div class="column is-7">
-                <div class="box p-6" style="border: 3px solid #ffd700">
-                  <span class="icon is-large has-text-warning mb-5">
-                    <i class="fas fa-user-plus fa-3x"></i>
-                  </span>
-                  <h1 class="title is-2">Welcome to Philly Champs!</h1>
-                  <p class="subtitle is-5 mt-3">
-                    We couldn't find a profile associated with your Google
-                    Account. To join the ladders and track your stats, please
-                    complete our official registration.
-                  </p>
-                  <hr />
-                  <div class="notification is-light">
-                    <p class="is-size-6">
-                      <strong>Note:</strong> Once you submit the form, return
-                      here and refresh the page to access your profile.
-                    </p>
-                  </div>
-                  <a
-                    href="https://docs.google.com/forms/d/e/1FAIpQLSeb7fJdi4oMTSRMkauLb2ctRyB7iWFZiMffTnGYmeVurPAT1A/viewform?usp=header"
-                    target="_blank"
-                    class="button is-large is-fullwidth"
-                    style="
-                      background-color: #004c54;
-                      color: white;
-                      font-weight: bold;
-                      border-radius: 8px;
-                    "
-                  >
-                    Go to Registration Form
-                  </a>
-                  <button
-                    class="button is-text mt-4"
-                    onclick="location.reload()"
-                  >
-                    I've already registered (Refresh)
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
       </div>
 
       <!-- Redesigned Champions / Home Page -->
@@ -1687,6 +1662,84 @@
         onclick="closeModal()"
       ></button>
     </div>
+    <div id="loginModal" class="modal">
+      <div class="modal-background" onclick="closeLoginModal()"></div>
+      <div class="modal-content" style="max-width: 420px">
+        <div
+          class="box p-5"
+          style="border-top: 6px solid #ffd700; border-radius: 12px"
+        >
+          <span
+            class="tag is-warning has-text-weight-bold mb-2"
+            style="color: #002b30"
+          >
+            STRAWBERRY MANSION OPEN
+          </span>
+          <h3 class="title is-4 mb-4" style="color: #004c54">Player Log In</h3>
+          <form
+            id="loginForm"
+            onsubmit="
+              handleLoginSubmit(this);
+              return false;
+            "
+          >
+            <div class="field">
+              <label class="label">Email</label>
+              <div class="control has-icons-left">
+                <input
+                  class="input"
+                  type="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  required
+                />
+                <span class="icon is-left"
+                  ><i class="fas fa-envelope"></i
+                ></span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">Password</label>
+              <div class="control has-icons-left">
+                <input
+                  class="input"
+                  type="password"
+                  name="password"
+                  placeholder="••••••••"
+                  required
+                />
+                <span class="icon is-left"><i class="fas fa-lock"></i></span>
+              </div>
+            </div>
+            <button
+              type="submit"
+              id="loginSubmitBtn"
+              class="button is-fullwidth has-text-weight-bold mt-4"
+              style="background-color: #004c54; color: #ffd700; border: none"
+            >
+              Log In
+            </button>
+          </form>
+          <p class="is-size-7 has-text-centered mt-4">
+            Not registered yet?
+            <a
+              style="color: #004c54; font-weight: 700"
+              onclick="
+                closeLoginModal();
+                window.showPage('sm-open-signup-page');
+              "
+            >
+              Sign up for the SM Open →
+            </a>
+          </p>
+        </div>
+      </div>
+      <button
+        class="modal-close is-large"
+        aria-label="close"
+        onclick="closeLoginModal()"
+      ></button>
+    </div>
     <div id="trophy-modal" class="modal">
       <div class="modal-background" onclick="closeTrophy()"></div>
       <div class="modal-content">
@@ -1783,8 +1836,6 @@
         </div>
       </div>
     </div>
-    <!-- Google Identity Services (for signing in on Vercel) -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
@@ -1882,178 +1933,74 @@
           .withSuccessHandler(renderMyProfilePage)
           .getPlayerProfile();
       }
-      window.onload = function () {
-        setTimeout(initGoogleSignIn, 300);
-        const searchInput = document.getElementById("player-search-input");
-        const dropdown = document.getElementById("autocomplete-results");
-        let autocompleteTimer = null;
-        let latestSearchRequestId = 0;
 
-        if (searchInput) {
-          searchInput.addEventListener("input", function () {
-            clearTimeout(autocompleteTimer);
-            const query = searchInput.value.trim();
-            const currentRequestId = ++latestSearchRequestId;
+      const resolvedClientId =
+        clientId ||
+        "907755702812-6kfunctjs3vdukgh5tjt3bn69v2fihaa.apps.googleusercontent.com";
 
-            if (query.length < 1) {
-              dropdown.style.display = "none";
-              return;
-            }
-
-            autocompleteTimer = setTimeout(function () {
-              google.script.run
-                .withSuccessHandler(function (players) {
-                  // Ignore stale responses or responses arriving after user hit Enter/selected a player
-                  if (currentRequestId !== latestSearchRequestId) return;
-                  if (searchInput.value.trim() !== query) return;
-
-                  if (!players || players.length === 0) {
-                    dropdown.style.display = "none";
-                    return;
-                  }
-                  let html = "";
-                  players.forEach((p) => {
-                    html += `
-                       <div class="autocomplete-item" onclick="selectAutocompletePlayer('${p.name.replace(/'/g, "\\'")}')">
-                         <img src="${p.photo}">
-                         <span><strong>${p.name}</strong></span>
-                       </div>`;
-                  });
-                  dropdown.innerHTML = html;
-                  dropdown.style.display = "block";
-                })
-                .searchPlayersAutocomplete(query);
-            }, 250);
-          });
-
-          searchInput.addEventListener("keydown", function (event) {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              clearTimeout(autocompleteTimer);
-              latestSearchRequestId++; // Invalidate any in-flight autocomplete requests
-              dropdown.style.display = "none";
-              searchPlayer();
-            }
-          });
-        }
-        document.addEventListener("click", function (e) {
-          if (
-            dropdown &&
-            !searchInput.contains(e.target) &&
-            !dropdown.contains(e.target)
-          ) {
-            dropdown.style.display = "none";
-          }
+      const btnEl = document.getElementById("google-signin-btn");
+      if (btnEl) {
+        google.accounts.id.renderButton(btnEl, {
+          theme: "outline",
+          size: "medium",
+          shape: "pill",
         });
+      }
 
-        const onServerErr = (err) => {
-          console.error("SERVER ERROR:", err.message);
-        };
-        // Show the home/champions view right away while session status checks
-        showPage("champions-page");
+      window.__CURRENT_PLAYER__ = null;
+
+      function updateAuthUI(player) {
+        window.__CURRENT_PLAYER__ = player || null;
+        const loginLink = document.getElementById("nav-login-link");
+        const logoutLink = document.getElementById("nav-logout-link");
+        if (loginLink) loginLink.style.display = player ? "none" : "flex";
+        if (logoutLink) logoutLink.style.display = player ? "flex" : "none";
+      }
+
+      function openLoginModal() {
+        document.getElementById("loginModal").classList.add("is-active");
+      }
+
+      function closeLoginModal() {
+        document.getElementById("loginModal").classList.remove("is-active");
+      }
+
+      function handleLoginSubmit(formObj) {
+        const btn = document.getElementById("loginSubmitBtn");
+        if (btn) btn.classList.add("is-loading");
 
         google.script.run
           .withFailureHandler(function (err) {
-            console.warn("Session check:", err.message);
-            setTimeout(initGoogleSignIn, 300);
+            if (btn) btn.classList.remove("is-loading");
+            alert(err.message);
           })
           .withSuccessHandler(function (res) {
-            if (res && res.clientId) {
-              initGoogleSignIn(res.clientId);
-            } else {
-              setTimeout(initGoogleSignIn, 300);
-            }
-            if (res && res.isNewUser) {
-              showPage("signup-page");
-            }
+            if (btn) btn.classList.remove("is-loading");
+            formObj.reset();
+            closeLoginModal();
+            updateAuthUI(res.player);
+            window.showPage("sm-open-signup-page");
           })
-          .checkSession();
-        // google.script.run
-        //   .withFailureHandler(onServerErr)
-        //   .withSuccessHandler(renderLeaderboard)
-        //   .getLeaderboardData();
-        google.script.run
-          .withFailureHandler(onServerErr)
-          .withSuccessHandler(loadNavAvatar)
-          .getPlayerProfile();
-        google.script.run
-          .withFailureHandler(onServerErr)
-          .withSuccessHandler(function (data) {
-            renderTable(data);
-          })
-          .getMatchData();
-        google.script.run
-          .withFailureHandler(onServerErr)
-          .withSuccessHandler(function (data) {
-            var oppSelect = document.getElementById("oppSelect");
-            var locSelect = document.getElementById("locSelect");
-            var lgSelect = document.getElementById("leagueSelect");
-            if (oppSelect && data.players)
-              oppSelect.innerHTML = data.players
-                .map(function (p) {
-                  return '<option value="' + p.id + '">' + p.name + "</option>";
-                })
-                .join("");
-            if (locSelect && data.locations)
-              locSelect.innerHTML = data.locations
-                .map(function (l) {
-                  return '<option value="' + l.id + '">' + l.name + "</option>";
-                })
-                .join("");
-            if (lgSelect && data.leagues)
-              lgSelect.innerHTML = data.leagues
-                .map(function (lg) {
-                  return (
-                    '<option value="' + lg.id + '">' + lg.name + "</option>"
-                  );
-                })
-                .join("");
-          })
-          .getPlayersForDropdown();
-      };
-      window.handleGoogleCredentialResponse = function (response) {
-        window.__PHILLY_ID_TOKEN__ = response.credential;
-        // Refresh profile / registration views now that the user is signed in
-        google.script.run
-          .withSuccessHandler(function (res) {
-            if (res && res.isNewUser) {
-              showPage("signup-page");
-            } else {
-              showPage("champions-page");
-            }
-          })
-          .checkSession();
-        if (typeof loadMyProfile === "function") {
-          loadMyProfile();
-        }
-      };
-
-      function initGoogleSignIn(clientId) {
-        const resolvedClientId =
-          clientId ||
-          "907755702812-6kfunctjs3vdukgh5tjt3bn69v2fihaa.apps.googleusercontent.com";
-        if (!window.google || !google.accounts || !google.accounts.id) return;
-        google.accounts.id.initialize({
-          client_id: resolvedClientId,
-          callback: window.handleGoogleCredentialResponse,
-        });
-        const btnEl = document.getElementById("google-signin-btn");
-        if (btnEl) {
-          google.accounts.id.renderButton(btnEl, {
-            theme: "outline",
-            size: "medium",
-            shape: "pill",
-          });
-        }
+          .loginPlayer(formObj.email.value, formObj.password.value);
       }
+
       window.handleTournamentSignup = function (formObj) {
         const btn = document.getElementById("smSignupBtn");
         if (btn) btn.classList.add("is-loading");
 
         const divisionSelect = document.getElementById("smDivisionSelect");
-        const divisionId = divisionSelect.value;
         const divisionName =
           divisionSelect.options[divisionSelect.selectedIndex].text;
+
+        const payload = {
+          firstName: formObj.firstName.value,
+          lastName: formObj.lastName.value,
+          email: formObj.email.value,
+          password: formObj.password.value,
+          gender: formObj.gender.value,
+          phoneNumber: formObj.phoneNumber.value,
+          divisionId: formObj.divisionId.value,
+        };
 
         google.script.run
           .withFailureHandler(function (err) {
@@ -2063,29 +2010,34 @@
           .withSuccessHandler(function (res) {
             if (btn) btn.classList.remove("is-loading");
             formObj.reset();
-
-            const isAlreadyRegistered = res.message
-              .toLowerCase()
-              .includes("already registered");
-            if (isAlreadyRegistered) {
-              showSmModal(
-                "Already Registered",
-                "You already have a spot locked in for " + divisionName + ".",
-                "Confirmed Entry",
-              );
-            } else {
-              const statusPart =
-                res.message.split("Status: ")[1] || "Challenger";
-              showSmModal(
-                "You\u2019re In!",
-                "Your spot in the <strong>" +
-                  divisionName +
-                  "</strong> 16-player draw is reserved for April 10, 2027.",
-                "Seed Status: " + statusPart,
-              );
-            }
+            updateAuthUI(res.player);
+            showSmModal(
+              "You\u2019re In!",
+              "Your account is set up and your spot in the <strong>" +
+                divisionName +
+                "</strong> 16-player draw is reserved for April 10, 2027.",
+              "Seed Status: Challenger",
+            );
           })
-          .registerForStrawberryMansionOpen(divisionId);
+          .registerForStrawberryMansionOpen(payload);
+      };
+
+      window.logout = function () {
+        google.script.run
+          .withSuccessHandler(function () {
+            updateAuthUI(null);
+            window.showPage("champions-page");
+          })
+          .logoutPlayer();
+      };
+
+      window.onload = function () {
+        showPage("champions-page");
+        google.script.run
+          .withSuccessHandler(function (res) {
+            updateAuthUI(res?.isLoggedIn ? res.player : null);
+          })
+          .checkSession();
       };
 
       function showSmModal(title, messageHtml, badgeText) {
@@ -2099,17 +2051,17 @@
         document.getElementById("smSuccessModal").classList.remove("is-active");
         window.showPage("champions-page");
       }
-      window.logout = function () {
-        // Redirects to Google's account chooser/logout flow in the top frame if possible,
-        // or reloads the app view cleanly.
-        const logoutUrl = "https://accounts.google.com/Logout";
-        try {
-          window.top.location.href = logoutUrl;
-        } catch (e) {
-          window.open(logoutUrl, "_blank", "noopener,noreferrer");
-          location.reload();
-        }
-      };
+
+      // Redirects to Google's account chooser/logout flow in the top frame if possible,
+      // or reloads the app view cleanly.
+      const logoutUrl = "https://accounts.google.com/Logout";
+      try {
+        window.top.location.href = logoutUrl;
+      } catch (e) {
+        window.open(logoutUrl, "_blank", "noopener,noreferrer");
+        location.reload();
+      }
+
       function selectAutocompletePlayer(name) {
         clearTimeout(autocompleteTimer);
         latestSearchRequestId++;

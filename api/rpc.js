@@ -1,5 +1,5 @@
+import crypto from "crypto";
 import { Pool } from "pg";
-import { OAuth2Client } from "google-auth-library";
 
 const dbUrl = new URL(process.env.DATABASE_URL);
 dbUrl.searchParams.delete("sslmode");
@@ -11,319 +11,203 @@ const pool = new Pool({
   idleTimeoutMillis: 30000,
 });
 
-const oauthClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const SESSION_SECRET = process.env.SESSION_SECRET || "change-me-in-vercel-env";
+const COOKIE_NAME = "philly_sm_session";
 
-async function getVerifiedEmail(idToken) {
-  if (!idToken) return null;
-  const ticket = await oauthClient.verifyIdToken({
-    idToken,
-    audience: process.env.GOOGLE_CLIENT_ID,
-  });
-  const payload = ticket.getPayload();
-  return payload?.email ? payload.email.toLowerCase() : null;
+// --- Password & Cookie Session Helpers ---
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
 }
 
-function parseDurationToMinutes(input) {
-  if (!input) return 0;
-  const str = String(input).toLowerCase().trim();
-  let totalMinutes = 0;
-
-  // Pattern 1: "2h 30m" or "1.5 hours"
-  const hourMatch = str.match(/(\d+(\.\d+)?)\s*h/);
-  const minMatch = str.match(/(\d+)\s*m/);
-  if (hourMatch) totalMinutes += parseFloat(hourMatch[1]) * 60;
-  if (minMatch) totalMinutes += parseInt(minMatch[1], 10);
-
-  // Pattern 2: Raw number (e.g., "120") assumed to be minutes
-  if (totalMinutes === 0 && /^\d+$/.test(str)) {
-    totalMinutes = parseInt(str, 10);
-  }
-
-  // Pattern 3: "2 hours" without 'h' shortcut
-  if (totalMinutes === 0 && str.includes("hour")) {
-    const hourOnly = str.match(/(\d+(\.\d+)?)/);
-    if (hourOnly) totalMinutes = parseFloat(hourOnly[1]) * 60;
-  }
-
-  return Math.round(totalMinutes);
+function verifyPassword(password, stored) {
+  const [salt, key] = String(stored || "").split(":");
+  if (!salt || !key) return false;
+  const keyBuf = Buffer.from(key, "hex");
+  const derivedBuf = crypto.scryptSync(password, salt, 64);
+  if (keyBuf.length !== derivedBuf.length) return false;
+  return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
 
+function signSession(payloadObj) {
+  const data = Buffer.from(JSON.stringify(payloadObj)).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update(data)
+    .digest("base64url");
+  return `${data}.${sig}`;
+}
+
+function verifySession(token) {
+  if (!token || !token.includes(".")) return null;
+  const [data, sig] = token.split(".");
+  const expectedSig = crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update(data)
+    .digest("base64url");
+  if (sig !== expectedSig) return null;
+  try {
+    return JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function getSessionUser(req) {
+  const cookieHeader = req.headers?.cookie || "";
+  const match = cookieHeader
+    .split(";")
+    .map((c) => c.trim())
+    .find((c) => c.startsWith(`${COOKIE_NAME}=`));
+  if (!match) return null;
+  const token = match.slice(COOKIE_NAME.length + 1);
+  return verifySession(token);
+}
+
+function setSessionCookie(res, payloadObj) {
+  const token = signSession(payloadObj);
+  const maxAge = 60 * 60 * 24 * 30; // 30 days
+  res.setHeader(
+    "Set-Cookie",
+    `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`
+  );
+}
+
+function clearSessionCookie(res) {
+  res.setHeader(
+    "Set-Cookie",
+    `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+  );
+}
+
+// --- RPC Handlers ---
 const handlers = {
-    async getLeaderboardData() {
+  async checkSession(_, user) {
+    if (!user?.playerId) {
+      return { isLoggedIn: false, player: null };
+    }
     const { rows } = await pool.query(
-      `SELECT
-         l.league_id,
-         l.league_name,
-         p.player_id,
-         p.first_name,
-         p.last_name,
-         p.phone_number,
-         COALESCE(p.wins, 0)::int AS wins,
-         COALESCE(p.losses, 0)::int AS losses
-       FROM player_leagues pl
-       JOIN leagues l ON pl.league_id = l.league_id
-       JOIN players p ON pl.player_id = p.player_id
-       ORDER BY l.league_name ASC, COALESCE(p.wins, 0) DESC, p.first_name ASC`
+      `SELECT player_id, first_name, last_name, email, division_id, champ_status, photo_url
+       FROM sm_open_players
+       WHERE player_id = $1`,
+      [user.playerId]
     );
-
-    const grouped = {};
-    for (const row of rows) {
-      if (!grouped[row.league_name]) {
-        grouped[row.league_name] = [];
-      }
-      grouped[row.league_name].push(row);
+    if (!rows[0]) {
+      return { isLoggedIn: false, player: null };
     }
-    return grouped;
-  },
-
-  async getPlayerProfile([queryOrEmail], email) {
-    const lookup = queryOrEmail && String(queryOrEmail).trim()
-      ? String(queryOrEmail).trim()
-      : email;
-
-    if (!lookup) {
-      return {
-        profile: {
-          name: "Guest Player",
-          email: "",
-          photo: "https://bulma.io/images/placeholders/128x128.png",
-          wins: 0,
-          losses: 0,
-          joinedLeagues: [],
-        },
-        history: [],
-      };
-    }
-
-    const playerRes = await pool.query(
-      `SELECT player_id, first_name, last_name, email, photo_url,
-              COALESCE(wins, 0)::int AS wins,
-              COALESCE(losses, 0)::int AS losses
-       FROM players
-       WHERE LOWER(email) = LOWER($1)
-          OR CONCAT(first_name, ' ', last_name) ILIKE $2
-          OR first_name ILIKE $2
-          OR last_name ILIKE $2
-       ORDER BY player_id ASC
-       LIMIT 1`,
-      [lookup, `%${lookup}%`]
-    );
-
-    if (!playerRes.rows[0]) {
-      return { profile: null, history: [] };
-    }
-
-    const p = playerRes.rows[0];
-    const leaguesRes = await pool.query(
-      "SELECT league_id FROM player_leagues WHERE player_id = $1",
-      [p.player_id]
-    );
-
-    const matchesRes = await pool.query(
-      `SELECT
-         m.match_id,
-         m.set1_score,
-         m.set2_score,
-         m.set3_score,
-         TO_CHAR(COALESCE(m.played_at, NOW()), 'MM/DD/YYYY') AS match_date,
-         CONCAT(w.first_name, ' ', w.last_name) AS winner_name,
-         CONCAT(o.first_name, ' ', o.last_name) AS loser_name,
-         w.player_id AS winner_id
-       FROM matches m
-       JOIN players w ON m.player1_id = w.player_id
-       JOIN players o ON m.player2_id = o.player_id
-       WHERE m.player1_id = $1 OR m.player2_id = $1
-       ORDER BY m.match_id DESC
-       LIMIT 20`,
-      [p.player_id]
-    );
-
-    const history = matchesRes.rows.map((m) => {
-      const won = m.winner_id === p.player_id;
-      const score = [m.set1_score, m.set2_score, m.set3_score]
-        .filter(Boolean)
-        .join(", ");
-      return {
-        winner: m.winner_name.trim(),
-        opponent: won ? m.loser_name.trim() : m.winner_name.trim(),
-        score,
-        date: m.match_date,
-      };
-    });
-
+    const p = rows[0];
     return {
-      profile: {
+      isLoggedIn: true,
+      player: {
         id: p.player_id,
-        name: `${p.first_name || ""} ${p.last_name || ""}`.trim(),
-        email: p.email || "",
+        name: `${p.first_name} ${p.last_name}`.trim(),
+        email: p.email,
+        divisionId: p.division_id,
+        champStatus: p.champ_status,
         photo: p.photo_url || "https://bulma.io/images/placeholders/128x128.png",
-        wins: p.wins,
-        losses: p.losses,
-        joinedLeagues: leaguesRes.rows.map((r) => r.league_id),
       },
-      history,
     };
   },
 
-  async getMatchData() {
-    const { rows } = await pool.query(
-      `SELECT
-         m.match_id AS id,
-         CONCAT(w.first_name, ' ', w.last_name) AS winner,
-         CONCAT(l.first_name, ' ', l.last_name) AS opponent,
-         TRIM(BOTH ', ' FROM CONCAT_WS(', ', NULLIF(m.set1_score, ''), NULLIF(m.set2_score, ''), NULLIF(m.set3_score, ''))) AS score,
-         COALESCE(loc.location_name, 'TBD') AS location,
-         TO_CHAR(COALESCE(m.played_at, NOW()), 'MM/DD/YYYY') AS date
-       FROM matches m
-       JOIN players w ON m.player1_id = w.player_id
-       JOIN players l ON m.player2_id = l.player_id
-       LEFT JOIN locations loc ON m.location_id = loc.location_id
-       ORDER BY m.match_id DESC
-       LIMIT 25`
-    );
-    return rows;
-  },
-
-  async getPlayersForDropdown(_, email) {
-    return handlers.getMatchFormData([""], email);
-  },
-  async checkSession(_, email) {
-    const clientId = process.env.GOOGLE_CLIENT_ID || null;
-    if (!email) return { isNewUser: true, email: null, clientId };
-    const { rows } = await pool.query(
-      "SELECT player_id FROM players WHERE LOWER(email) = LOWER($1) LIMIT 1",
-      [email]
-    );
-    return { isNewUser: rows.length === 0, email, clientId };
-  },
-
-  async searchPlayersAutocomplete([query]) {
-    if (!query || !String(query).trim()) return [];
-    const term = `%${String(query).trim()}%`;
-    const { rows } = await pool.query(
-      `SELECT player_id, first_name, last_name, photo_url
-       FROM players
-       WHERE first_name ILIKE $1 OR last_name ILIKE $1 OR CONCAT(first_name, ' ', last_name) ILIKE $1
-       ORDER BY first_name ASC
-       LIMIT 5`,
-      [term]
-    );
-    return rows.map((r) => ({
-      id: r.player_id,
-      name: `${r.first_name || ""} ${r.last_name || ""}`.trim(),
-      photo: r.photo_url || "https://bulma.io/images/placeholders/128x128.png",
-    }));
-  },
-
-  async getMatchFormData([selectedLeagueId], email) {
-    let currentUserId = 0;
-    if (email) {
-      const me = await pool.query(
-        "SELECT player_id FROM players WHERE LOWER(email) = LOWER($1)",
-        [email]
-      );
-      if (me.rows[0]) currentUserId = me.rows[0].player_id;
+  async loginPlayer([email, password], _, res) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPass = String(password || "");
+    if (!cleanEmail || !cleanPass) {
+      throw new Error("Please enter both your email and password.");
     }
 
-    const leaguesRes = await pool.query(
-      "SELECT league_id, league_name FROM leagues ORDER BY league_name"
+    const { rows } = await pool.query(
+      `SELECT player_id, first_name, last_name, email, password_hash, division_id, champ_status
+       FROM sm_open_players
+       WHERE LOWER(email) = $1`,
+      [cleanEmail]
     );
-    const leagues = leaguesRes.rows.map((l) => ({
-      id: l.league_id,
-      name: l.league_name,
-    }));
 
-    const parsedLeagueId = selectedLeagueId ? parseInt(selectedLeagueId, 10) : NaN;
-    const isStandardCategory = [10, 11, 12].includes(parsedLeagueId);
-
-    let playersRes;
-    if (!Number.isNaN(parsedLeagueId) && !isStandardCategory) {
-      playersRes = await pool.query(
-        `SELECT p.player_id, p.first_name, p.last_name
-         FROM player_leagues pl
-         JOIN players p ON pl.player_id = p.player_id
-         WHERE pl.league_id = $1 AND p.player_id != $2
-         ORDER BY p.first_name, p.last_name`,
-        [parsedLeagueId, currentUserId]
-      );
-    } else {
-      playersRes = await pool.query(
-        `SELECT player_id, first_name, last_name
-         FROM players
-         WHERE player_id != $1
-         ORDER BY first_name, last_name`,
-        [currentUserId]
-      );
+    const player = rows[0];
+    if (!player || !verifyPassword(cleanPass, player.password_hash)) {
+      throw new Error("Invalid email or password.");
     }
 
-    const players = playersRes.rows.map((p) => ({
-      id: p.player_id,
-      name: `${p.first_name || ""} ${p.last_name || ""}`.trim(),
-    }));
-
-    const locRes = await pool.query(
-      "SELECT location_id, location_name FROM locations ORDER BY location_name"
-    );
-    const locations = locRes.rows.map((l) => ({
-      id: l.location_id,
-      name: l.location_name,
-    }));
-
-    return { leagues, players, locations };
+    setSessionCookie(res, { playerId: player.player_id, email: player.email });
+    return {
+      message: `Welcome back, ${player.first_name}!`,
+      player: {
+        id: player.player_id,
+        name: `${player.first_name} ${player.last_name}`.trim(),
+        email: player.email,
+        divisionId: player.division_id,
+        champStatus: player.champ_status,
+      },
+    };
   },
 
-  async registerForStrawberryMansionOpen([divisionId], email) {
-    if (!email) throw new Error("You must be signed in with Google to register.");
-    const divId = parseInt(divisionId, 10);
-    if (!divId) throw new Error("Please select a valid division.");
+  async logoutPlayer(_, __, res) {
+    clearSessionCookie(res);
+    return { success: true };
+  },
+
+  async registerForStrawberryMansionOpen([formData], _, res) {
+    const firstName = String(formData?.firstName || "").trim();
+    const lastName = String(formData?.lastName || "").trim();
+    const email = String(formData?.email || "").trim().toLowerCase();
+    const password = String(formData?.password || "");
+    const gender = String(formData?.gender || "").trim();
+    const phoneNumber = String(formData?.phoneNumber || "").trim();
+    const divisionId = parseInt(formData?.divisionId, 10);
+
+    if (!firstName || !lastName || !email || !password || !gender || !phoneNumber || !divisionId) {
+      throw new Error("Please fill out all required fields.");
+    }
+    if (password.length < 8) {
+      throw new Error("Password must be at least 8 characters long.");
+    }
 
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
 
-      const playerRes = await client.query(
-        "SELECT player_id FROM players WHERE LOWER(email) = LOWER($1)",
+      const existing = await client.query(
+        "SELECT 1 FROM sm_open_players WHERE LOWER(email) = $1",
         [email]
       );
-      if (!playerRes.rows[0]) {
-        throw new Error("Player profile not found. Please complete initial registration first.");
-      }
-      const playerId = playerRes.rows[0].player_id;
-
-      const existingRes = await client.query(
-        "SELECT 1 FROM tournament_registrations WHERE division_id = $1 AND player_id = $2",
-        [divId, playerId]
-      );
-      if (existingRes.rows.length > 0) {
-        await client.query("COMMIT");
-        return { message: "You are already registered for this division!" };
+      if (existing.rows.length > 0) {
+        throw new Error("An account with this email is already registered. Please log in instead.");
       }
 
       const countRes = await client.query(
-        "SELECT COUNT(*)::int AS total FROM tournament_registrations WHERE division_id = $1",
-        [divId]
+        "SELECT COUNT(*)::int AS total FROM sm_open_players WHERE division_id = $1",
+        [divisionId]
       );
       if ((countRes.rows[0]?.total || 0) >= 16) {
         throw new Error("This division has reached its full 16-player capacity!");
       }
 
-      const champRes = await client.query(
-        "SELECT championship_id FROM player_championships WHERE player_id = $1 ORDER BY date_won DESC LIMIT 1",
-        [playerId]
-      );
-      const championshipId = champRes.rows[0]?.championship_id ?? null;
-      const champStatus = championshipId ? "Reigning Champion" : "Challenger";
+      const passwordHash = hashPassword(password);
+      const champStatus = "Challenger";
 
-      await client.query(
-        `INSERT INTO tournament_registrations (division_id, player_id, championship_id, champ_status)
-         VALUES ($1, $2, $3, $4)
-         ON CONFLICT (division_id, player_id) DO NOTHING`,
-        [divId, playerId, championshipId, champStatus]
+      const insertRes = await client.query(
+        `INSERT INTO sm_open_players
+          (first_name, last_name, email, password_hash, gender, phone_number, division_id, champ_status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING player_id, first_name, last_name, email, division_id, champ_status`,
+        [firstName, lastName, email, passwordHash, gender, phoneNumber, divisionId, champStatus]
       );
 
       await client.query("COMMIT");
+
+      const created = insertRes.rows[0];
+      setSessionCookie(res, { playerId: created.player_id, email: created.email });
+
       return {
         message: `Successfully registered for the Strawberry Mansion Open! Status: ${champStatus}`,
+        player: {
+          id: created.player_id,
+          name: `${created.first_name} ${created.last_name}`.trim(),
+          email: created.email,
+          divisionId: created.division_id,
+          champStatus: created.champ_status,
+        },
       };
     } catch (err) {
       await client.query("ROLLBACK");
@@ -333,23 +217,15 @@ const handlers = {
     }
   },
 
-  async getTournamentRegistrationStatus(_, email) {
-    if (!email) return { isRegistered: false };
-
-    const pRes = await pool.query(
-      "SELECT player_id FROM players WHERE LOWER(email) = LOWER($1)",
-      [email]
-    );
-    if (!pRes.rows[0]) return { isRegistered: false };
-    const playerId = pRes.rows[0].player_id;
+  async getTournamentRegistrationStatus(_, user) {
+    if (!user?.playerId) return { isRegistered: false };
 
     const regRes = await pool.query(
-      `SELECT r.division_id, d.division_name, r.champ_status, r.seed_number
-       FROM tournament_registrations r
-       JOIN tournament_divisions d ON r.division_id = d.id
-       WHERE r.player_id = $1
-       LIMIT 1`,
-      [playerId]
+      `SELECT p.division_id, d.division_name, p.champ_status, p.seed_number
+       FROM sm_open_players p
+       JOIN tournament_divisions d ON p.division_id = d.id
+       WHERE p.player_id = $1`,
+      [user.playerId]
     );
     if (!regRes.rows[0]) return { isRegistered: false };
 
@@ -361,11 +237,10 @@ const handlers = {
     } = regRes.rows[0];
 
     const rosterRes = await pool.query(
-      `SELECT p.first_name, p.last_name, p.photo_url, r.champ_status, r.seed_number
-       FROM tournament_registrations r
-       JOIN players p ON r.player_id = p.player_id
-       WHERE r.division_id = $1
-       ORDER BY r.registered_at ASC`,
+      `SELECT first_name, last_name, photo_url, champ_status, seed_number
+       FROM sm_open_players
+       WHERE division_id = $1
+       ORDER BY registered_at ASC`,
       [divisionId]
     );
 
@@ -386,20 +261,12 @@ const handlers = {
     };
   },
 
-  async getSmOpenMatchFormData([divisionId], email) {
-    let currentUserId = 0;
-    if (email) {
-      const me = await pool.query(
-        "SELECT player_id FROM players WHERE LOWER(email) = LOWER($1)",
-        [email]
-      );
-      if (me.rows[0]) currentUserId = me.rows[0].player_id;
-    }
+  async getSmOpenMatchFormData([divisionId], user) {
+    const currentUserId = user?.playerId || 0;
 
     const divRes = await pool.query(
-      `SELECT id, division_name, gender, ntrp_level
+      `SELECT id, division_name
        FROM tournament_divisions
-       WHERE tournament_name = 'Strawberry Mansion Open 2027'
        ORDER BY id ASC`
     );
     const divisions = divRes.rows.map((d) => ({
@@ -408,19 +275,16 @@ const handlers = {
     }));
 
     const parsedDivId = divisionId ? parseInt(divisionId, 10) : NaN;
-    let playersRes;
+    let playersRes = { rows: [] };
 
     if (!Number.isNaN(parsedDivId)) {
       playersRes = await pool.query(
-        `SELECT p.player_id, p.first_name, p.last_name
-         FROM tournament_registrations r
-         JOIN players p ON r.player_id = p.player_id
-         WHERE r.division_id = $1 AND p.player_id != $2
-         ORDER BY p.first_name ASC, p.last_name ASC`,
+        `SELECT player_id, first_name, last_name
+         FROM sm_open_players
+         WHERE division_id = $1 AND player_id != $2
+         ORDER BY first_name ASC, last_name ASC`,
         [parsedDivId, currentUserId]
       );
-    } else {
-      playersRes = { rows: [] };
     }
 
     const players = playersRes.rows.map((p) => ({
@@ -431,20 +295,12 @@ const handlers = {
     return { divisions, players };
   },
 
-  async submitMatchFromWeb([formData], email) {
-    if (!email) {
-      throw new Error("You must be signed in with Google to submit a match score.");
+  async submitMatchFromWeb([formData], user) {
+    if (!user?.playerId) {
+      throw new Error("You must be logged in to submit a match score.");
     }
 
-    const me = await pool.query(
-      "SELECT player_id FROM players WHERE LOWER(email) = LOWER($1)",
-      [email]
-    );
-    if (!me.rows[0]) {
-      throw new Error("Player profile not found.");
-    }
-
-    const winnerId = me.rows[0].player_id;
+    const winnerId = user.playerId;
     const divisionId = parseInt(formData.divisionId, 10);
     const loserId = parseInt(formData.loserId, 10);
     const roundName = String(formData.roundName || "").trim();
@@ -458,22 +314,34 @@ const handlers = {
       throw new Error("Winner and opponent cannot be the same player.");
     }
 
-    await pool.query(
-      `INSERT INTO sm_open_matches
-        (division_id, round_name, winner_id, loser_id, score, description)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [divisionId, roundName, winnerId, loserId, score, description || null]
-    );
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
 
-    return "Strawberry Mansion Open match score recorded!";
-  },
+      await client.query(
+        `INSERT INTO sm_open_matches
+          (division_id, round_name, winner_id, loser_id, score, description)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [divisionId, roundName, winnerId, loserId, score, description || null]
+      );
 
-  async isAdmin(_, email) {
-    const admins = (process.env.ADMIN_EMAILS || "")
-      .split(",")
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean);
-    return Boolean(email && admins.includes(email.toLowerCase()));
+      await client.query(
+        "UPDATE sm_open_players SET wins = wins + 1 WHERE player_id = $1",
+        [winnerId]
+      );
+      await client.query(
+        "UPDATE sm_open_players SET losses = losses + 1 WHERE player_id = $1",
+        [loserId]
+      );
+
+      await client.query("COMMIT");
+      return "Strawberry Mansion Open match score recorded!";
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
+    }
   },
 };
 
@@ -483,13 +351,13 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { fn, args = [], idToken } = req.body || {};
+    const { fn, args = [] } = req.body || {};
     if (!fn || !handlers[fn]) {
       return res.status(400).json({ error: `Unknown RPC method: ${fn}` });
     }
 
-    const email = await getVerifiedEmail(idToken);
-    const data = await handlers[fn](Array.isArray(args) ? args : [], email);
+    const user = getSessionUser(req);
+    const data = await handlers[fn](Array.isArray(args) ? args : [], user, res);
     return res.status(200).json({ data });
   } catch (err) {
     console.error("RPC error:", err);
