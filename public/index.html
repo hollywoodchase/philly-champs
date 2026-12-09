@@ -536,48 +536,61 @@
                 ></i>
               </a>
               <div class="navbar-dropdown is-right">
-                <a
-                  id="nav-profile-link"
-                  class="navbar-item"
-                  style="display: none"
-                  onclick="
-                    closeProfileDropdown();
-                    window.showPage('profile-page');
-                  "
-                >
-                  <span class="icon is-small mr-2" style="color: #ffd700"
-                    ><i class="fas fa-id-card"></i
-                  ></span>
-                  View Profile
-                </a>
-                <a
-                  id="nav-login-link"
-                  class="navbar-item"
-                  onclick="
-                    closeProfileDropdown();
-                    openLoginModal();
-                  "
-                >
-                  <span class="icon is-small mr-2" style="color: #ffd700"
-                    ><i class="fas fa-sign-in-alt"></i
-                  ></span>
-                  Log In
-                </a>
-                <a
-                  id="nav-logout-link"
-                  class="navbar-item has-text-danger-light"
-                  style="display: none"
-                  onclick="
-                    closeProfileDropdown();
-                    logout();
-                  "
-                >
-                  <span class="icon is-small mr-2"
-                    ><i class="fas fa-sign-out-alt"></i
-                  ></span>
-                  Logout
-                </a>
-              </div>
+  <a
+    id="nav-profile-link"
+    class="navbar-item"
+    style="display: none"
+    onclick="
+      closeProfileDropdown();
+      window.showPage('profile-page');
+    "
+  >
+    <span class="icon is-small mr-2" style="color: #ffd700"
+      ><i class="fas fa-id-card"></i
+    ></span>
+    View Profile
+  </a>
+  <a
+    id="nav-register-link"
+    class="navbar-item"
+    onclick="
+      closeProfileDropdown();
+      window.showPage('sm-open-signup-page');
+    "
+  >
+    <span class="icon is-small mr-2" style="color: #ffd700"
+      ><i class="fas fa-user-plus"></i
+    ></span>
+    Register
+  </a>
+  <a
+    id="nav-login-link"
+    class="navbar-item"
+    onclick="
+      closeProfileDropdown();
+      openLoginModal();
+    "
+  >
+    <span class="icon is-small mr-2" style="color: #ffd700"
+      ><i class="fas fa-sign-in-alt"></i
+    ></span>
+    Log In
+  </a>
+  <a
+    id="nav-logout-link"
+    class="navbar-item has-text-danger-light"
+    style="display: none"
+    onclick="
+      closeProfileDropdown();
+      logout();
+    "
+  >
+    <span class="icon is-small mr-2"
+      ><i class="fas fa-sign-out-alt"></i
+    ></span>
+    Logout
+  </a>
+</div>
             </div>
 
             <!-- Player Search (Hidden while focusing on Strawberry Mansion Open) -->
@@ -1965,21 +1978,22 @@
         "sm-open-prizes-page",
       ];
 
-      function updateAuthUI(player) {
-        window.__CURRENT_PLAYER__ = player || null;
-        const loginLink = document.getElementById("nav-login-link");
-        const logoutLink = document.getElementById("nav-logout-link");
-        const profileLink = document.getElementById("nav-profile-link");
-        const submitNavBtn = document.getElementById(
-          "nav-action-btn-container",
-        );
+    function updateAuthUI(player) {
+  window.__CURRENT_PLAYER__ = player || null;
+  const isLoggedIn = Boolean(player);
 
-        if (loginLink) loginLink.style.display = player ? "none" : "flex";
-        if (logoutLink) logoutLink.style.display = player ? "flex" : "none";
-        if (profileLink) profileLink.style.display = player ? "flex" : "none";
-        if (submitNavBtn)
-          submitNavBtn.style.display = player ? "block" : "none";
-      }
+  const profileLink = document.getElementById("nav-profile-link");
+  const registerLink = document.getElementById("nav-register-link");
+  const loginLink = document.getElementById("nav-login-link");
+  const logoutLink = document.getElementById("nav-logout-link");
+  const submitNavBtn = document.getElementById("nav-action-btn-container");
+
+  if (profileLink) profileLink.style.display = isLoggedIn ? "flex" : "none";
+  if (registerLink) registerLink.style.display = isLoggedIn ? "none" : "flex";
+  if (loginLink) loginLink.style.display = isLoggedIn ? "none" : "flex";
+  if (logoutLink) logoutLink.style.display = isLoggedIn ? "flex" : "none";
+  if (submitNavBtn) submitNavBtn.style.display = isLoggedIn ? "block" : "none";
+}
 
       function openLoginModal() {
         document.getElementById("loginModal").classList.add("is-active");
