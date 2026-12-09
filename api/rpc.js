@@ -7,8 +7,9 @@ dbUrl.searchParams.delete("sslmode");
 const pool = new Pool({
   connectionString: dbUrl.toString(),
   ssl: { rejectUnauthorized: false },
-  max: 5,
-  idleTimeoutMillis: 30000,
+  max: 1,
+  idleTimeoutMillis: 5000,
+  connectionTimeoutMillis: 5000,
 });
 
 const SESSION_SECRET = process.env.SESSION_SECRET || "change-me-in-vercel-env";

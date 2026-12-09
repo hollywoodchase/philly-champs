@@ -542,6 +542,77 @@
               </a>
               <div class="navbar-dropdown is-right">
                 <a
+                  class="navbar-item"
+                  onclick="window.showPage('all-ladders-page')"
+                >
+                  <span class="icon is-small mr-2" style="color: #ffd700"
+                    ><i class="fas fa-list-ol"></i
+                  ></span>
+                  All Philly Ladders
+                </a>
+                <a
+                  class="navbar-item"
+                  onclick="window.showPage('my-ladders-page')"
+                >
+                  <span class="icon is-small mr-2" style="color: #ffd700"
+                    ><i class="fas fa-user-check"></i
+                  ></span>
+                  My Ladders
+                </a>
+              </div>
+            </div>
+
+            <!-- Player Search (Hidden while focusing on Strawberry Mansion Open) -->
+            <a
+              class="navbar-item philly-nav-link"
+              onclick="window.showPage('player-search-page')"
+              style="display: none"
+            >
+              Player Search
+            </a>
+
+            <!-- Featured Event Pill -->
+            <a
+              class="navbar-item sm-open-pill"
+              onclick="window.showPage('sm-open-signup-page')"
+            >
+              <img src="/images/sm-open-logo.jpg" alt="SM Open" />
+              <span>SM Open ’27</span>
+            </a>
+
+            <div class="nav-divider-line is-hidden-touch"></div>
+
+            <!-- Primary Action CTA -->
+            <div class="navbar-item py-1 px-2">
+              <div id="nav-action-btn-container" style="display: none">
+                <a
+                  id="submit-score-nav-btn"
+                  class="button philly-cta-btn"
+                  onclick="openModal()"
+                >
+                  <span class="icon is-small"><i class="fas fa-plus"></i></span>
+                  <span>Submit Score</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Profile Ring Dropdown -->
+            <div
+              id="profileDropdownItem"
+              class="navbar-item has-dropdown py-1 pl-1 pr-0"
+            >
+              <a
+                class="navbar-link is-arrowless p-1"
+                style="cursor: pointer; background: transparent !important"
+                onclick="toggleProfileDropdown(event)"
+                aria-label="Profile menu"
+              >
+                <div class="nav-avatar-ring" id="nav-profile-icon">
+                  <i class="fas fa-user" style="font-size: 0.9rem"></i>
+                </div>
+              </a>
+              <div class="navbar-dropdown is-right">
+                <a
                   id="nav-profile-link"
                   class="navbar-item"
                   style="display: none"
@@ -597,128 +668,11 @@
                 </a>
               </div>
             </div>
-
-            <!-- Player Search (Hidden while focusing on Strawberry Mansion Open) -->
-            <a
-              class="navbar-item philly-nav-link"
-              onclick="window.showPage('player-search-page')"
-              style="display: none"
-            >
-              Player Search
-            </a>
-
-            <!-- Featured Event Pill -->
-            <a
-              class="navbar-item sm-open-pill"
-              onclick="window.showPage('sm-open-signup-page')"
-            >
-              <img src="/images/sm-open-logo.jpg" alt="SM Open" />
-              <span>SM Open ’27</span>
-            </a>
-
-            <div class="nav-divider-line is-hidden-touch"></div>
-
-            <!-- Primary Action CTA -->
-            <div class="navbar-item py-1 px-2">
-              <div id="nav-action-btn-container">
-                <a
-                  id="submit-score-nav-btn"
-                  class="button philly-cta-btn"
-                  onclick="openModal()"
-                >
-                  <span class="icon is-small"><i class="fas fa-plus"></i></span>
-                  <span>Submit Score</span>
-                </a>
-              </div>
-            </div>
-
-            <!-- Profile Ring Dropdown -->
-            <div
-              id="profileDropdownItem"
-              class="navbar-item has-dropdown py-1 pl-1 pr-0"
-            >
-              <a
-                class="navbar-link is-arrowless p-1"
-                style="cursor: pointer; background: transparent !important"
-                onclick="toggleProfileDropdown(event)"
-                aria-label="Profile menu"
-              >
-                <div class="nav-avatar-ring" id="nav-profile-icon">
-                  <i class="fas fa-user" style="font-size: 0.9rem"></i>
-                </div>
-              </a>
-              <div class="navbar-dropdown is-right">
-                <a
-                  class="navbar-item"
-                  onclick="
-                    closeProfileDropdown();
-                    window.showPage('profile-page');
-                  "
-                >
-                  <span class="icon is-small mr-2" style="color: #ffd700"
-                    ><i class="fas fa-id-card"></i
-                  ></span>
-                  View Profile
-                </a>
-                <hr
-                  class="navbar-divider"
-                  style="
-                    background-color: rgba(255, 255, 255, 0.1);
-                    margin: 0.35rem 0;
-                  "
-                />
-                <a
-                  id="nav-login-link"
-                  class="navbar-item"
-                  onclick="
-                    closeProfileDropdown();
-                    openLoginModal();
-                  "
-                >
-                  <span class="icon is-small mr-2" style="color: #ffd700"
-                    ><i class="fas fa-sign-in-alt"></i
-                  ></span>
-                  Log In
-                </a>
-                <a
-                  id="nav-logout-link"
-                  class="navbar-item has-text-danger-light"
-                  style="display: none"
-                  onclick="
-                    closeProfileDropdown();
-                    logout();
-                  "
-                >
-                  <span class="icon is-small mr-2"
-                    ><i class="fas fa-sign-out-alt"></i
-                  ></span>
-                  Logout
-                </a>
-                <hr
-                  class="navbar-divider"
-                  style="
-                    background-color: rgba(255, 255, 255, 0.1);
-                    margin: 0.35rem 0;
-                  "
-                />
-                <a
-                  class="navbar-item has-text-danger-light"
-                  onclick="
-                    closeProfileDropdown();
-                    logout();
-                  "
-                >
-                  <span class="icon is-small mr-2"
-                    ><i class="fas fa-sign-out-alt"></i
-                  ></span>
-                  Logout
-                </a>
-              </div>
-            </div>
           </div>
         </div>
       </div>
     </nav>
+```[cite: 15]
     <div style="height: 4.75rem"></div>
     <div class="container">
       <!-- Strawberry Mansion Open Registration Page -->
