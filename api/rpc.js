@@ -152,11 +152,10 @@ const handlers = {
     const lastName = String(formData?.lastName || "").trim();
     const email = String(formData?.email || "").trim().toLowerCase();
     const password = String(formData?.password || "");
-    const gender = String(formData?.gender || "").trim();
     const phoneNumber = String(formData?.phoneNumber || "").trim();
     const divisionId = parseInt(formData?.divisionId, 10);
 
-    if (!firstName || !lastName || !email || !password || !gender || !phoneNumber || !divisionId) {
+    if (!firstName || !lastName || !email || !password || !phoneNumber || !divisionId) {
       throw new Error("Please fill out all required fields.");
     }
     if (password.length < 8) {
@@ -188,10 +187,10 @@ const handlers = {
 
       const insertRes = await client.query(
         `INSERT INTO sm_open_players
-          (first_name, last_name, email, password_hash, gender, phone_number, division_id, champ_status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          (first_name, last_name, email, password_hash, phone_number, division_id, champ_status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
          RETURNING player_id, first_name, last_name, email, division_id, champ_status`,
-        [firstName, lastName, email, passwordHash, gender, phoneNumber, divisionId, champStatus]
+        [firstName, lastName, email, passwordHash, phoneNumber, divisionId, champStatus]
       );
 
       await client.query("COMMIT");
