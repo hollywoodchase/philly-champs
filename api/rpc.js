@@ -185,13 +185,19 @@ const handlers = {
 
       const passwordHash = hashPassword(password);
 
-      const insertRes = await client.query(
-        `INSERT INTO sm_open_players
-          (first_name, last_name, email, password_hash, phone_number, division_id)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING player_id, first_name, last_name, email, division_id, seed_number`,
-        [firstName, lastName, email, passwordHash, phoneNumber, divisionId]
-      );
+      const defaultPhoto = "https://bulma.io/images/placeholders/128x128.png";
+const photoUrl =
+  typeof formData?.photoUrl === "string" && formData.photoUrl.trim()
+    ? formData.photoUrl.trim()
+    : defaultPhoto;
+
+const insertRes = await client.query(
+  `INSERT INTO sm_open_players
+    (first_name, last_name, email, password_hash, phone_number, division_id, photo_url)
+   VALUES ($1, $2, $3, $4, $5, $6, $7)
+   RETURNING player_id, first_name, last_name, email, division_id, seed_number, photo_url`,
+  [firstName, lastName, email, passwordHash, phoneNumber, divisionId, photoUrl]
+);
 
       await client.query("COMMIT");
 
