@@ -537,22 +537,45 @@
               </a>
               <div class="navbar-dropdown is-right">
                 <a
+                  id="nav-profile-link"
                   class="navbar-item"
-                  onclick="window.showPage('all-ladders-page')"
+                  style="display: none"
+                  onclick="
+                    closeProfileDropdown();
+                    window.showPage('profile-page');
+                  "
                 >
                   <span class="icon is-small mr-2" style="color: #ffd700"
-                    ><i class="fas fa-list-ol"></i
+                    ><i class="fas fa-id-card"></i
                   ></span>
-                  All Philly Ladders
+                  View Profile
                 </a>
                 <a
+                  id="nav-login-link"
                   class="navbar-item"
-                  onclick="window.showPage('my-ladders-page')"
+                  onclick="
+                    closeProfileDropdown();
+                    openLoginModal();
+                  "
                 >
                   <span class="icon is-small mr-2" style="color: #ffd700"
-                    ><i class="fas fa-user-check"></i
+                    ><i class="fas fa-sign-in-alt"></i
                   ></span>
-                  My Ladders
+                  Log In
+                </a>
+                <a
+                  id="nav-logout-link"
+                  class="navbar-item has-text-danger-light"
+                  style="display: none"
+                  onclick="
+                    closeProfileDropdown();
+                    logout();
+                  "
+                >
+                  <span class="icon is-small mr-2"
+                    ><i class="fas fa-sign-out-alt"></i
+                  ></span>
+                  Logout
                 </a>
               </div>
             </div>
@@ -1934,27 +1957,28 @@
           .getPlayerProfile();
       }
 
-      const resolvedClientId =
-        clientId ||
-        "907755702812-6kfunctjs3vdukgh5tjt3bn69v2fihaa.apps.googleusercontent.com";
-
-      const btnEl = document.getElementById("google-signin-btn");
-      if (btnEl) {
-        google.accounts.id.renderButton(btnEl, {
-          theme: "outline",
-          size: "medium",
-          shape: "pill",
-        });
-      }
-
       window.__CURRENT_PLAYER__ = null;
+
+      const PUBLIC_PAGES = [
+        "champions-page",
+        "sm-open-signup-page",
+        "sm-open-prizes-page",
+      ];
 
       function updateAuthUI(player) {
         window.__CURRENT_PLAYER__ = player || null;
         const loginLink = document.getElementById("nav-login-link");
         const logoutLink = document.getElementById("nav-logout-link");
+        const profileLink = document.getElementById("nav-profile-link");
+        const submitNavBtn = document.getElementById(
+          "nav-action-btn-container",
+        );
+
         if (loginLink) loginLink.style.display = player ? "none" : "flex";
         if (logoutLink) logoutLink.style.display = player ? "flex" : "none";
+        if (profileLink) profileLink.style.display = player ? "flex" : "none";
+        if (submitNavBtn)
+          submitNavBtn.style.display = player ? "block" : "none";
       }
 
       function openLoginModal() {
@@ -2031,15 +2055,6 @@
           .logoutPlayer();
       };
 
-      window.onload = function () {
-        showPage("champions-page");
-        google.script.run
-          .withSuccessHandler(function (res) {
-            updateAuthUI(res?.isLoggedIn ? res.player : null);
-          })
-          .checkSession();
-      };
-
       function showSmModal(title, messageHtml, badgeText) {
         document.getElementById("smSuccessTitle").innerText = title;
         document.getElementById("smSuccessText").innerHTML = messageHtml;
@@ -2049,162 +2064,15 @@
 
       function closeSmSuccessModal() {
         document.getElementById("smSuccessModal").classList.remove("is-active");
-        window.showPage("champions-page");
+        window.showPage("sm-open-signup-page");
       }
 
-      // Redirects to Google's account chooser/logout flow in the top frame if possible,
-      // or reloads the app view cleanly.
-      const logoutUrl = "https://accounts.google.com/Logout";
-      try {
-        window.top.location.href = logoutUrl;
-      } catch (e) {
-        window.open(logoutUrl, "_blank", "noopener,noreferrer");
-        location.reload();
-      }
-
-      function selectAutocompletePlayer(name) {
-        clearTimeout(autocompleteTimer);
-        latestSearchRequestId++;
-        const searchInput = document.getElementById("player-search-input");
-        const dropdown = document.getElementById("autocomplete-results");
-        if (searchInput) searchInput.value = name;
-        if (dropdown) dropdown.style.display = "none";
-        searchPlayer();
-      }
-      function submitLeagueSignup() {
-        const select = document.getElementById("joinLeagueSelect");
-        const leagueId = select.value;
-        if (!leagueId) {
-          alert("Please select a league from the list.");
+      window.showPage = function (pageId) {
+        if (!PUBLIC_PAGES.includes(pageId) && !window.__CURRENT_PLAYER__) {
+          openLoginModal();
           return;
         }
-        const btn = document.querySelector("#joinLeagueModal .is-success");
-        btn.classList.add("is-loading");
-        google.script.run
-          .withFailureHandler(function (err) {
-            btn.classList.remove("is-loading");
-            alert("Error: " + err.message);
-          })
-          .withSuccessHandler(function (message) {
-            btn.classList.remove("is-loading");
-            alert(message);
-            closeJoinModal();
-            if (typeof loadMyProfile === "function") {
-              loadMyProfile();
-            }
-          })
-          .joinLeagueAction(leagueId);
-      }
-      function renderMyProfilePage(data) {
-        const p = data.profile;
-        const history = data.history;
-        document.getElementById("profile-image").src = p.photo;
-        document.getElementById("prof-name").innerText = p.name;
-        document.getElementById("prof-wins").innerText = p.wins;
-        document.getElementById("prof-losses").innerText = p.losses;
-        const tableBody = document.getElementById("prof-matches-body");
-        if (history && history.length > 0) {
-          tableBody.innerHTML = history
-            .map((m) => {
-              const isWinner = m.winner === p.name;
-              const resultText = isWinner ? "WIN" : "LOSS";
-              return `
-                <tr>
-                  <td>${m.opponent}</td>
-                  <td><span class="tag ${isWinner ? "is-success" : "is-danger"} is-light">${resultText}</span></td>
-                  <td>${m.score}</td>
-                  <td>${m.date}</td>
-                </tr>
-              `;
-            })
-            .join("");
-        } else {
-          tableBody.innerHTML =
-            '<tr><td colspan="4" class="has-text-centered">No matches played yet.</td></tr>';
-        }
-      }
-      function renderAllLadders(groupedData) {
-        const container = document.getElementById("all-ladders-container");
-        if (!container) return;
 
-        let gridHtml = '<div class="ladder-grid">';
-        for (var leagueName in groupedData) {
-          var players = groupedData[leagueName];
-          var escapedName = leagueName.replace(/'/g, "\\'");
-          gridHtml += `
-             <button class="ladder-card-btn" onclick="showFullLadderModal('${escapedName}')">
-               <div class="is-flex is-justify-content-space-between is-align-items-center">
-                 <h3 class="title is-5 mb-1">${leagueName}</h3>
-                 <span class="icon has-text-info arrow-icon"><i class="fas fa-arrow-right"></i></span>
-               </div>
-               <p class="has-text-grey is-size-6 mb-0">${players.length} Players Enrolled</p>
-             </button>
-           `;
-        }
-        gridHtml += "</div>";
-        container.innerHTML = gridHtml;
-      }
-      function showFullLadderModal(leagueName) {
-        const detailContainer = document.getElementById(
-          "ladder-detail-container",
-        );
-        if (!detailContainer) return;
-
-        detailContainer.innerHTML = `
-           <div class="box has-text-centered p-6" style="background: rgba(255, 255, 255, 0.9);">
-             <i class="fas fa-spinner fa-pulse fa-3x has-text-info mb-3"></i>
-             <p class="is-size-5 has-text-weight-semibold">Loading standings for ${leagueName}...</p>
-           </div>
-         `;
-        detailContainer.scrollIntoView({ behavior: "smooth" });
-
-        google.script.run
-          .withSuccessHandler(function (groupedData) {
-            var players = groupedData[leagueName] || [];
-            detailContainer.innerHTML = `<h3 class="title is-4 mt-5 mb-3">Standings: ${leagueName}</h3>`;
-            renderLeaguePanel(detailContainer, leagueName, players);
-            const safeId = leagueName
-              .replace(/'/g, "")
-              .replace(/\s+/g, "-")
-              .toLowerCase();
-            const content = document.getElementById(safeId);
-            const icon = document.getElementById("icon-" + safeId);
-            if (content) content.classList.add("is-active");
-            if (icon) icon.classList.add("is-flipped");
-          })
-          .getLeaderboardData();
-      }
-      function renderMyLadders(groupedData) {
-        const container = document.getElementById("my-ladders-container");
-        if (!container) return;
-        google.script.run
-          .withSuccessHandler(function (userData) {
-            const joinedLeagues = userData.profile.joinedLeagues || [];
-            container.innerHTML = "";
-            let foundAny = false;
-            for (var leagueName in groupedData) {
-              var players = groupedData[leagueName];
-              var leagueId = players[0].league_id;
-              var isUserInThisLeague = joinedLeagues.some(
-                (id) => Number(id) === Number(leagueId),
-              );
-              if (isUserInThisLeague) {
-                foundAny = true;
-                renderLeaguePanel(container, leagueName, players);
-              }
-            }
-            if (!foundAny) {
-              container.innerHTML =
-                '<div class="notification is-warning">You are not enrolled in any ladders yet.</div>';
-            }
-          })
-          .getPlayerProfile();
-      }
-      // Change your existing function declaration from:
-      // function showPage(pageId) { ... }
-
-      // To this:
-      window.showPage = function (pageId) {
         const pages = document.querySelectorAll(".page-content");
         pages.forEach((p) => (p.style.display = "none"));
         const activePage = document.getElementById(pageId);
@@ -2213,75 +2081,71 @@
           window.scrollTo(0, 0);
         }
 
-        if (pageId === "champions-page") {
-          if (typeof loadChampions === "function") loadChampions();
+        if (
+          pageId === "champions-page" &&
+          typeof loadChampions === "function"
+        ) {
+          loadChampions();
         }
-        // if (pageId === "standings-page") {
-        //   google.script.run
-        //     .withSuccessHandler(renderLeaderboard)
-        //     .getLeaderboardData();
-        // }
-        if (pageId === "all-ladders-page") {
-          document.getElementById("all-ladders-container").innerHTML =
-            '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
-          google.script.run
-            .withSuccessHandler(renderAllLadders)
-            .getLeaderboardData();
-        }
-        if (pageId === "my-ladders-page") {
-          document.getElementById("my-ladders-container").innerHTML =
-            '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
-          google.script.run
-            .withSuccessHandler(renderMyLadders)
-            .getLeaderboardData();
-        }
-        if (pageId === "profile-page") {
+        if (pageId === "profile-page" && typeof loadMyProfile === "function") {
           loadMyProfile();
         }
-        // Inside your window.showPage function, add this check:
         if (pageId === "sm-open-signup-page") {
           document.getElementById("sm-form-view").style.display = "none";
           document.getElementById("sm-roster-view").style.display = "none";
 
-          google.script.run
-            .withSuccessHandler(function (res) {
-              if (res.isRegistered) {
-                // Render Roster View
-                document.getElementById("sm-user-division-title").innerText =
-                  res.divisionName + " Roster";
-                document.getElementById("sm-user-status-tag").innerText =
-                  res.champStatus;
-                document.getElementById("sm-roster-count").innerText =
-                  res.roster.length;
+          if (!window.__CURRENT_PLAYER__) {
+            document.getElementById("sm-form-view").style.display = "block";
+          } else {
+            google.script.run
+              .withSuccessHandler(function (res) {
+                if (res && res.isRegistered) {
+                  document.getElementById("sm-user-division-title").innerText =
+                    res.divisionName + " Roster";
+                  document.getElementById("sm-user-status-tag").innerText =
+                    res.champStatus;
+                  document.getElementById("sm-roster-count").innerText =
+                    res.roster.length;
 
-                let rosterHtml = "";
-                res.roster.forEach((player, idx) => {
-                  rosterHtml += `
-                    <tr>
-                      <td><strong>#${idx + 1}</strong></td>
-                      <td>
-                        <div class="is-flex is-align-items-center" style="gap: 0.75rem;">
-                          <img src="${player.photo}" style="width: 360px; max-width: 36px; height: 36px; border-radius: 50%; object-fit: cover;">
-                          <span>${player.name}</span>
-                        </div>
-                      </td>
-                      <td class="has-text-right">
-                        <span class="tag ${player.status === "Reigning Champion" ? "is-warning" : "is-info"} is-light has-text-weight-bold">${player.status}</span>
-                      </td>
-                    </tr>
-                  `;
-                });
-                document.getElementById("sm-roster-table-body").innerHTML =
-                  rosterHtml;
-                document.getElementById("sm-roster-view").style.display =
-                  "block";
-              } else {
-                // Render Signup Form View
-                document.getElementById("sm-form-view").style.display = "block";
-              }
-            })
-            .getTournamentRegistrationStatus();
+                  let rosterHtml = "";
+                  res.roster.forEach((player, idx) => {
+                    rosterHtml += `
+                <tr>
+                  <td><strong>#${idx + 1}</strong></td>
+                  <td>
+                    <div class="is-flex is-align-items-center" style="gap: 0.75rem;">
+                      <img src="${player.photo}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover;">
+                      <span>${player.name}</span>
+                    </div>
+                  </td>
+                  <td class="has-text-right">
+                    <span class="tag ${player.status === "Reigning Champion" ? "is-warning" : "is-info"} is-light has-text-weight-bold">${player.status}</span>
+                  </td>
+                </tr>
+              `;
+                  });
+                  document.getElementById("sm-roster-table-body").innerHTML =
+                    rosterHtml;
+                  document.getElementById("sm-roster-view").style.display =
+                    "block";
+                } else {
+                  document.getElementById("sm-form-view").style.display =
+                    "block";
+                }
+              })
+              .getTournamentRegistrationStatus();
+          }
         }
+      };
+
+      window.onload = function () {
+        updateAuthUI(null);
+        showPage("champions-page");
+        google.script.run
+          .withSuccessHandler(function (res) {
+            updateAuthUI(res && res.isLoggedIn ? res.player : null);
+          })
+          .checkSession();
       };
 
       function loadChampions() {
@@ -2500,6 +2364,10 @@
           .classList.remove("is-active");
       }
       function openModal() {
+        if (!window.__CURRENT_PLAYER__) {
+          openLoginModal();
+          return;
+        }
         document.getElementById("matchModal").classList.add("is-active");
         const divSelect = document.getElementById("smMatchDivisionSelect");
         const oppSelect = document.getElementById("oppSelect");
