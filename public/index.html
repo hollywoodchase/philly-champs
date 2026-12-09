@@ -672,7 +672,6 @@
         </div>
       </div>
     </nav>
-```[cite: 15]
     <div style="height: 4.75rem"></div>
     <div class="container">
       <!-- Strawberry Mansion Open Registration Page -->
@@ -2028,49 +2027,64 @@
         window.showPage("sm-open-signup-page");
       }
 
+     
       window.showPage = function (pageId) {
-        if (!PUBLIC_PAGES.includes(pageId) && !window.__CURRENT_PLAYER__) {
-          openLoginModal();
-          return;
-        }
+  if (!PUBLIC_PAGES.includes(pageId) && !window.__CURRENT_PLAYER__) {
+    openLoginModal();
+    return;
+  }
 
-        const pages = document.querySelectorAll(".page-content");
-        pages.forEach((p) => (p.style.display = "none"));
-        const activePage = document.getElementById(pageId);
-        if (activePage) {
-          activePage.style.display = "block";
-          window.scrollTo(0, 0);
-        }
+  const pages = document.querySelectorAll(".page-content");
+  pages.forEach((p) => (p.style.display = "none"));
+  const activePage = document.getElementById(pageId);
+  if (activePage) {
+    activePage.style.display = "block";
+    window.scrollTo(0, 0);
+  }
 
-        if (
-          pageId === "champions-page" &&
-          typeof loadChampions === "function"
-        ) {
-          loadChampions();
-        }
-        if (pageId === "profile-page" && typeof loadMyProfile === "function") {
-          loadMyProfile();
-        }
-        if (pageId === "sm-open-signup-page") {
-          document.getElementById("sm-form-view").style.display = "none";
-          document.getElementById("sm-roster-view").style.display = "none";
+  if (pageId === "champions-page" && typeof loadChampions === "function") {
+    loadChampions();
+  }
+  if (pageId === "all-ladders-page") {
+    document.getElementById("all-ladders-container").innerHTML =
+      '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
+    google.script.run
+      .withSuccessHandler(renderAllLadders)
+      .getLeaderboardData();
+  }
+  if (pageId === "my-ladders-page") {
+    document.getElementById("my-ladders-container").innerHTML =
+      '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
+    google.script.run
+      .withSuccessHandler(renderMyLadders)
+      .getLeaderboardData();
+  }
+  if (pageId === "profile-page" && typeof loadMyProfile === "function") {
+    loadMyProfile();
+  }
+  if (pageId === "sm-open-signup-page") {
+    document.getElementById("sm-form-view").style.display = "none";
+    document.getElementById("sm-roster-view").style.display = "none";
 
-          if (!window.__CURRENT_PLAYER__) {
-            document.getElementById("sm-form-view").style.display = "block";
-          } else {
-            google.script.run
-              .withSuccessHandler(function (res) {
-                if (res && res.isRegistered) {
-                  document.getElementById("sm-user-division-title").innerText =
-                    res.divisionName + " Roster";
-                  document.getElementById("sm-user-status-tag").innerText =
-                    res.champStatus;
-                  document.getElementById("sm-roster-count").innerText =
-                    res.roster.length;
+    if (!window.__CURRENT_PLAYER__) {
+      document.getElementById("sm-form-view").style.display = "block";
+    } else {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.isRegistered) {
+            document.getElementById("sm-user-division-title").innerText =
+              res.divisionName + " Roster";
+            document.getElementById("sm-user-status-tag").innerText =
+              "Challenger";
+            document.getElementById("sm-roster-count").innerText =
+              res.roster.length;
 
-                  let rosterHtml = "";
-                  res.roster.forEach((player, idx) => {
-                    rosterHtml += `
+            let rosterHtml = "";
+            res.roster.forEach((player, idx) => {
+              const seedLabel = player.seed
+                ? `Seed #${player.seed}`
+                : `#${idx + 1}`;
+              rosterHtml += `
                 <tr>
                   <td><strong>#${idx + 1}</strong></td>
                   <td>
@@ -2080,24 +2094,22 @@
                     </div>
                   </td>
                   <td class="has-text-right">
-                    <span class="tag ${player.status === "Reigning Champion" ? "is-warning" : "is-info"} is-light has-text-weight-bold">${player.status}</span>
+                    <span class="tag is-info is-light has-text-weight-bold">${seedLabel}</span>
                   </td>
                 </tr>
               `;
-                  });
-                  document.getElementById("sm-roster-table-body").innerHTML =
-                    rosterHtml;
-                  document.getElementById("sm-roster-view").style.display =
-                    "block";
-                } else {
-                  document.getElementById("sm-form-view").style.display =
-                    "block";
-                }
-              })
-              .getTournamentRegistrationStatus();
+            });
+            document.getElementById("sm-roster-table-body").innerHTML =
+              rosterHtml;
+            document.getElementById("sm-roster-view").style.display = "block";
+          } else {
+            document.getElementById("sm-form-view").style.display = "block";
           }
-        }
-      };
+        })
+        .getTournamentRegistrationStatus();
+    }
+  }
+};
 
       window.onload = function () {
         updateAuthUI(null);

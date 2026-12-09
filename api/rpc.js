@@ -89,7 +89,7 @@ const handlers = {
       return { isLoggedIn: false, player: null };
     }
     const { rows } = await pool.query(
-      `SELECT player_id, first_name, last_name, email, division_id, champ_status, photo_url
+      `SELECT player_id, first_name, last_name, email, division_id, seed_number, photo_url
        FROM sm_open_players
        WHERE player_id = $1`,
       [user.playerId]
@@ -105,7 +105,7 @@ const handlers = {
         name: `${p.first_name} ${p.last_name}`.trim(),
         email: p.email,
         divisionId: p.division_id,
-        champStatus: p.champ_status,
+        seedNumber: p.seed_number,
         photo: p.photo_url || "https://bulma.io/images/placeholders/128x128.png",
       },
     };
@@ -119,7 +119,7 @@ const handlers = {
     }
 
     const { rows } = await pool.query(
-      `SELECT player_id, first_name, last_name, email, password_hash, division_id, champ_status
+      `SELECT player_id, first_name, last_name, email, password_hash, division_id, seed_number
        FROM sm_open_players
        WHERE LOWER(email) = $1`,
       [cleanEmail]
@@ -138,7 +138,7 @@ const handlers = {
         name: `${player.first_name} ${player.last_name}`.trim(),
         email: player.email,
         divisionId: player.division_id,
-        champStatus: player.champ_status,
+        seedNumber: player.seed_number,
       },
     };
   },
@@ -184,14 +184,13 @@ const handlers = {
       }
 
       const passwordHash = hashPassword(password);
-      const champStatus = "Challenger";
 
       const insertRes = await client.query(
         `INSERT INTO sm_open_players
-          (first_name, last_name, email, password_hash, phone_number, division_id, champ_status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         RETURNING player_id, first_name, last_name, email, division_id, champ_status`,
-        [firstName, lastName, email, passwordHash, phoneNumber, divisionId, champStatus]
+          (first_name, last_name, email, password_hash, phone_number, division_id)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING player_id, first_name, last_name, email, division_id, seed_number`,
+        [firstName, lastName, email, passwordHash, phoneNumber, divisionId]
       );
 
       await client.query("COMMIT");
@@ -200,13 +199,13 @@ const handlers = {
       setSessionCookie(res, { playerId: created.player_id, email: created.email });
 
       return {
-        message: `Successfully registered for the Strawberry Mansion Open! Status: ${champStatus}`,
+        message: "Successfully registered for the Strawberry Mansion Open! Status: Challenger",
         player: {
           id: created.player_id,
           name: `${created.first_name} ${created.last_name}`.trim(),
           email: created.email,
           divisionId: created.division_id,
-          champStatus: created.champ_status,
+          seedNumber: created.seed_number,
         },
       };
     } catch (err) {
@@ -221,7 +220,7 @@ const handlers = {
     if (!user?.playerId) return { isRegistered: false };
 
     const regRes = await pool.query(
-      `SELECT p.division_id, d.division_name, p.champ_status, p.seed_number
+      `SELECT p.division_id, d.division_name, p.seed_number
        FROM sm_open_players p
        JOIN tournament_divisions d ON p.division_id = d.id
        WHERE p.player_id = $1`,
@@ -232,12 +231,11 @@ const handlers = {
     const {
       division_id: divisionId,
       division_name: divisionName,
-      champ_status: champStatus,
       seed_number: seedNumber,
     } = regRes.rows[0];
 
     const rosterRes = await pool.query(
-      `SELECT first_name, last_name, photo_url, champ_status, seed_number
+      `SELECT first_name, last_name, photo_url, seed_number
        FROM sm_open_players
        WHERE division_id = $1
        ORDER BY registered_at ASC`,
@@ -247,7 +245,6 @@ const handlers = {
     const roster = rosterRes.rows.map((r) => ({
       name: `${r.first_name || ""} ${r.last_name || ""}`.trim(),
       photo: r.photo_url || "https://bulma.io/images/placeholders/128x128.png",
-      status: r.champ_status,
       seed: r.seed_number,
     }));
 
@@ -255,7 +252,6 @@ const handlers = {
       isRegistered: true,
       divisionId,
       divisionName,
-      champStatus,
       seedNumber,
       roster,
     };
@@ -314,34 +310,14 @@ const handlers = {
       throw new Error("Winner and opponent cannot be the same player.");
     }
 
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
+    await pool.query(
+      `INSERT INTO sm_open_matches
+        (division_id, round_name, winner_id, loser_id, score, description)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [divisionId, roundName, winnerId, loserId, score, description || null]
+    );
 
-      await client.query(
-        `INSERT INTO sm_open_matches
-          (division_id, round_name, winner_id, loser_id, score, description)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [divisionId, roundName, winnerId, loserId, score, description || null]
-      );
-
-      await client.query(
-        "UPDATE sm_open_players SET wins = wins + 1 WHERE player_id = $1",
-        [winnerId]
-      );
-      await client.query(
-        "UPDATE sm_open_players SET losses = losses + 1 WHERE player_id = $1",
-        [loserId]
-      );
-
-      await client.query("COMMIT");
-      return "Strawberry Mansion Open match score recorded!";
-    } catch (err) {
-      await client.query("ROLLBACK");
-      throw err;
-    } finally {
-      client.release();
-    }
+    return "Strawberry Mansion Open match score recorded!";
   },
 };
 
