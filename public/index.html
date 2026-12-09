@@ -2061,13 +2061,10 @@
       };
 
       window.logout = function () {
-        google.script.run
-          .withSuccessHandler(function () {
-            updateAuthUI(null);
-            window.showPage("champions-page");
-          })
-          .logoutPlayer();
-      };
+  updateAuthUI(null);
+  window.showPage("champions-page");
+  google.script.run.logoutPlayer();
+};
 
       function showSmModal(title, messageHtml, badgeText) {
         document.getElementById("smSuccessTitle").innerText = title;
