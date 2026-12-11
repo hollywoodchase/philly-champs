@@ -1984,7 +1984,43 @@
           .withSuccessHandler(renderMyProfilePage)
           .getPlayerProfile();
       }
+function renderMyProfilePage(data) {
+  const p = data?.profile || {};
+  const history = data?.history || [];
 
+  const imgEl = document.getElementById("profile-image");
+  if (imgEl) {
+    imgEl.src = p.photo || "https://bulma.io/images/placeholders/128x128.png";
+  }
+
+  document.getElementById("prof-name").innerText = p.name || "Player";
+  document.getElementById("prof-email").innerText = p.division
+    ? `${p.email} • ${p.division}`
+    : p.email || "";
+  document.getElementById("prof-wins").innerText = p.wins ?? 0;
+  document.getElementById("prof-losses").innerText = p.losses ?? 0;
+
+  const tableBody = document.getElementById("prof-matches-body");
+  if (history.length > 0) {
+    tableBody.innerHTML = history
+      .map((m) => {
+        const isWinner = m.winner === p.name;
+        const resultText = isWinner ? "WIN" : "LOSS";
+        return `
+          <tr>
+            <td>${m.opponent}</td>
+            <td><span class="tag ${isWinner ? "is-success" : "is-danger"} is-light">${resultText}</span></td>
+            <td>${m.score}</td>
+            <td>${m.date}</td>
+          </tr>
+        `;
+      })
+      .join("");
+  } else {
+    tableBody.innerHTML =
+      '<tr><td colspan="4" class="has-text-centered has-text-grey">No matches played yet.</td></tr>';
+  }
+}
       window.__CURRENT_PLAYER__ = null;
 
       const PUBLIC_PAGES = [
@@ -2041,43 +2077,7 @@
           .loginPlayer(formObj.email.value, formObj.password.value);
       }
 
-      window.handleTournamentSignup = function (formObj) {
-        const btn = document.getElementById("smSignupBtn");
-        if (btn) btn.classList.add("is-loading");
-
-        const divisionSelect = document.getElementById("smDivisionSelect");
-        const divisionName =
-          divisionSelect.options[divisionSelect.selectedIndex].text;
-
-        const payload = {
-          firstName: formObj.firstName.value,
-          lastName: formObj.lastName.value,
-          email: formObj.email.value,
-          password: formObj.password.value,
-          phoneNumber: formObj.phoneNumber.value,
-          divisionId: formObj.divisionId.value,
-        };
-
-        google.script.run
-          .withFailureHandler(function (err) {
-            if (btn) btn.classList.remove("is-loading");
-            showSmModal("Registration Error", err.message, "Action Required");
-          })
-          .withSuccessHandler(function (res) {
-            if (btn) btn.classList.remove("is-loading");
-            formObj.reset();
-            updateAuthUI(res.player);
-            showSmModal(
-              "You\u2019re In!",
-              "Your account is set up and your spot in the <strong>" +
-                divisionName +
-                "</strong> 16-player draw is reserved for April 10, 2027.",
-              "Seed Status: Challenger",
-            );
-          })
-          .registerForStrawberryMansionOpen(payload);
-      };
-
+     
       window.logout = function () {
         updateAuthUI(null);
         window.showPage("champions-page");

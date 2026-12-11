@@ -85,6 +85,77 @@ function clearSessionCookie(res) {
 
 // --- RPC Handlers ---
 const handlers = {
+  async getPlayerProfile(_, user) {
+    if (!user?.playerId) {
+      throw new Error("You must be logged in to view your profile.");
+    }
+
+    const playerRes = await pool.query(
+      `SELECT p.player_id, p.first_name, p.last_name, p.email, p.photo_url,
+              d.division_name
+       FROM sm_open_players p
+       LEFT JOIN tournament_divisions d ON p.division_id = d.id
+       WHERE p.player_id = $1`,
+      [user.playerId],
+    );
+
+    const p = playerRes.rows[0];
+    if (!p) {
+      throw new Error("Player profile not found.");
+    }
+
+    const matchesRes = await pool.query(
+      `SELECT m.match_id, m.round_name, m.score, m.submitted_at,
+              w.player_id AS winner_id, w.first_name AS w_first, w.last_name AS w_last,
+              l.player_id AS loser_id, l.first_name AS l_first, l.last_name AS l_last
+       FROM sm_open_matches m
+       JOIN sm_open_players w ON m.winner_id = w.player_id
+       JOIN sm_open_players l ON m.loser_id = l.player_id
+       WHERE m.winner_id = $1 OR m.loser_id = $1
+       ORDER BY m.submitted_at DESC NULLS LAST, m.match_id DESC`,
+      [user.playerId],
+    );
+
+    const fullName = `${p.first_name || ""} ${p.last_name || ""}`.trim();
+    let wins = 0;
+    let losses = 0;
+
+    const history = matchesRes.rows.map((m) => {
+      const didWin = Number(m.winner_id) === Number(user.playerId);
+      if (didWin) wins++;
+      else losses++;
+
+      const opponentName = didWin
+        ? `${m.l_first || ""} ${m.l_last || ""}`.trim()
+        : `${m.w_first || ""} ${m.w_last || ""}`.trim();
+
+      return {
+        winner: didWin ? fullName : opponentName,
+        opponent: opponentName,
+        score: m.score || "",
+        date: m.submitted_at
+          ? new Date(m.submitted_at).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : m.round_name || "SM Open '27",
+      };
+    });
+
+    return {
+      profile: {
+        name: fullName,
+        email: p.email || "",
+        division: p.division_name || "",
+        photo:
+          p.photo_url || "https://bulma.io/images/placeholders/128x128.png",
+        wins,
+        losses,
+      },
+      history,
+    };
+  },
   async checkSession(_, user) {
     if (!user?.playerId) {
       return { isLoggedIn: false, player: null };
@@ -203,7 +274,7 @@ const handlers = {
       const passwordHash = hashPassword(password);
 
       const defaultPhoto = "https://bulma.io/images/placeholders/128x128.png";
-      const photoUrl =
+      let photoUrl =
         typeof formData?.photoUrl === "string" && formData.photoUrl.trim()
           ? formData.photoUrl.trim()
           : defaultPhoto;
