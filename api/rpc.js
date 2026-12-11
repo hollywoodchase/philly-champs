@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { Pool } from "pg";
+import { put } from "@vercel/blob";
 
 const dbUrl = new URL(process.env.DATABASE_URL);
 dbUrl.searchParams.delete("sslmode");
@@ -71,14 +72,14 @@ function setSessionCookie(res, payloadObj) {
   const maxAge = 60 * 60 * 24 * 30; // 30 days
   res.setHeader(
     "Set-Cookie",
-    `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`
+    `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`,
   );
 }
 
 function clearSessionCookie(res) {
   res.setHeader(
     "Set-Cookie",
-    `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+    `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
   );
 }
 
@@ -92,7 +93,7 @@ const handlers = {
       `SELECT player_id, first_name, last_name, email, division_id, seed_number, photo_url
        FROM sm_open_players
        WHERE player_id = $1`,
-      [user.playerId]
+      [user.playerId],
     );
     if (!rows[0]) {
       return { isLoggedIn: false, player: null };
@@ -106,13 +107,16 @@ const handlers = {
         email: p.email,
         divisionId: p.division_id,
         seedNumber: p.seed_number,
-        photo: p.photo_url || "https://bulma.io/images/placeholders/128x128.png",
+        photo:
+          p.photo_url || "https://bulma.io/images/placeholders/128x128.png",
       },
     };
   },
 
   async loginPlayer([email, password], _, res) {
-    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
     const cleanPass = String(password || "");
     if (!cleanEmail || !cleanPass) {
       throw new Error("Please enter both your email and password.");
@@ -122,7 +126,7 @@ const handlers = {
       `SELECT player_id, first_name, last_name, email, password_hash, division_id, seed_number
        FROM sm_open_players
        WHERE LOWER(email) = $1`,
-      [cleanEmail]
+      [cleanEmail],
     );
 
     const player = rows[0];
@@ -151,12 +155,21 @@ const handlers = {
   async registerForStrawberryMansionOpen([formData], _, res) {
     const firstName = String(formData?.firstName || "").trim();
     const lastName = String(formData?.lastName || "").trim();
-    const email = String(formData?.email || "").trim().toLowerCase();
+    const email = String(formData?.email || "")
+      .trim()
+      .toLowerCase();
     const password = String(formData?.password || "");
     const phoneNumber = String(formData?.phoneNumber || "").trim();
     const divisionId = parseInt(formData?.divisionId, 10);
 
-    if (!firstName || !lastName || !email || !password || !phoneNumber || !divisionId) {
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !password ||
+      !phoneNumber ||
+      !divisionId
+    ) {
       throw new Error("Please fill out all required fields.");
     }
     if (password.length < 8) {
@@ -169,43 +182,84 @@ const handlers = {
 
       const existing = await client.query(
         "SELECT 1 FROM sm_open_players WHERE LOWER(email) = $1",
-        [email]
+        [email],
       );
       if (existing.rows.length > 0) {
-        throw new Error("An account with this email is already registered. Please log in instead.");
+        throw new Error(
+          "An account with this email is already registered. Please log in instead.",
+        );
       }
 
       const countRes = await client.query(
         "SELECT COUNT(*)::int AS total FROM sm_open_players WHERE division_id = $1",
-        [divisionId]
+        [divisionId],
       );
       if ((countRes.rows[0]?.total || 0) >= 16) {
-        throw new Error("This division has reached its full 16-player capacity!");
+        throw new Error(
+          "This division has reached its full 16-player capacity!",
+        );
       }
 
       const passwordHash = hashPassword(password);
 
       const defaultPhoto = "https://bulma.io/images/placeholders/128x128.png";
-const photoUrl =
-  typeof formData?.photoUrl === "string" && formData.photoUrl.trim()
-    ? formData.photoUrl.trim()
-    : defaultPhoto;
+      const photoUrl =
+        typeof formData?.photoUrl === "string" && formData.photoUrl.trim()
+          ? formData.photoUrl.trim()
+          : defaultPhoto;
 
-const insertRes = await client.query(
-  `INSERT INTO sm_open_players
+      if (
+        typeof formData?.photoUrl === "string" &&
+        formData.photoUrl.startsWith("data:image/")
+      ) {
+        const match = formData.photoUrl.match(
+          /^data:(image\/\w+);base64,(.+)$/,
+        );
+        if (match) {
+          const contentType = match[1];
+          const ext = contentType.split("/")[1] || "jpg";
+          const buffer = Buffer.from(match[2], "base64");
+          const safeEmail = email.replace(/[^a-z0-9]/gi, "_");
+
+          const blob = await put(
+            `avatars/${safeEmail}-${Date.now()}.${ext}`,
+            buffer,
+            {
+              access: "public",
+              contentType,
+            },
+          );
+          photoUrl = blob.url;
+        }
+      }
+
+      const insertRes = await client.query(
+        `INSERT INTO sm_open_players
     (first_name, last_name, email, password_hash, phone_number, division_id, photo_url)
    VALUES ($1, $2, $3, $4, $5, $6, $7)
    RETURNING player_id, first_name, last_name, email, division_id, seed_number, photo_url`,
-  [firstName, lastName, email, passwordHash, phoneNumber, divisionId, photoUrl]
-);
+        [
+          firstName,
+          lastName,
+          email,
+          passwordHash,
+          phoneNumber,
+          divisionId,
+          photoUrl,
+        ],
+      );
 
       await client.query("COMMIT");
 
       const created = insertRes.rows[0];
-      setSessionCookie(res, { playerId: created.player_id, email: created.email });
+      setSessionCookie(res, {
+        playerId: created.player_id,
+        email: created.email,
+      });
 
       return {
-        message: "Successfully registered for the Strawberry Mansion Open! Status: Challenger",
+        message:
+          "Successfully registered for the Strawberry Mansion Open! Status: Challenger",
         player: {
           id: created.player_id,
           name: `${created.first_name} ${created.last_name}`.trim(),
@@ -230,7 +284,7 @@ const insertRes = await client.query(
        FROM sm_open_players p
        JOIN tournament_divisions d ON p.division_id = d.id
        WHERE p.player_id = $1`,
-      [user.playerId]
+      [user.playerId],
     );
     if (!regRes.rows[0]) return { isRegistered: false };
 
@@ -245,7 +299,7 @@ const insertRes = await client.query(
        FROM sm_open_players
        WHERE division_id = $1
        ORDER BY registered_at ASC`,
-      [divisionId]
+      [divisionId],
     );
 
     const roster = rosterRes.rows.map((r) => ({
@@ -269,7 +323,7 @@ const insertRes = await client.query(
     const divRes = await pool.query(
       `SELECT id, division_name
        FROM tournament_divisions
-       ORDER BY id ASC`
+       ORDER BY id ASC`,
     );
     const divisions = divRes.rows.map((d) => ({
       id: d.id,
@@ -285,7 +339,7 @@ const insertRes = await client.query(
          FROM sm_open_players
          WHERE division_id = $1 AND player_id != $2
          ORDER BY first_name ASC, last_name ASC`,
-        [parsedDivId, currentUserId]
+        [parsedDivId, currentUserId],
       );
     }
 
@@ -320,7 +374,7 @@ const insertRes = await client.query(
       `INSERT INTO sm_open_matches
         (division_id, round_name, winner_id, loser_id, score, description)
        VALUES ($1, $2, $3, $4, $5, $6)`,
-      [divisionId, roundName, winnerId, loserId, score, description || null]
+      [divisionId, roundName, winnerId, loserId, score, description || null],
     );
 
     return "Strawberry Mansion Open match score recorded!";
@@ -343,6 +397,8 @@ export default async function handler(req, res) {
     return res.status(200).json({ data });
   } catch (err) {
     console.error("RPC error:", err);
-    return res.status(500).json({ error: err.message || "Internal server error" });
+    return res
+      .status(500)
+      .json({ error: err.message || "Internal server error" });
   }
 }
