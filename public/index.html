@@ -1518,38 +1518,70 @@
         </div>
       </div>
       <div id="profile-page" class="page-content" style="display: none">
-        <h1 class="title">My Profile</h1>
-        <div class="columns">
-          <div class="column is-one-third">
-            <div class="box has-text-centered">
-              <figure class="image is-128x128 is-inline-block">
-                <img id="profile-image" class="is-rounded" src="" />
+        <h1 class="title mb-5" style="color: #004c54">My Profile</h1>
+        <div class="columns is-variable is-5">
+          <div class="column is-4-desktop is-5-tablet">
+            <div
+              class="box has-text-centered p-5"
+              style="border-top: 5px solid #ffd700; border-radius: 12px"
+            >
+              <figure
+                class="image is-128x128"
+                style="margin: 0 auto 1.25rem auto"
+              >
+                <img
+                  id="profile-image"
+                  class="is-rounded"
+                  src=""
+                  alt="Profile Photo"
+                  style="
+                    width: 128px;
+                    height: 128px;
+                    object-fit: cover;
+                    border: 3px solid #004c54;
+                  "
+                />
               </figure>
-              <h2 class="title is-4" id="prof-name">Loading...</h2>
-              <p id="prof-email" class="subtitle is-6"></p>
-              <div class="tags has-addons is-centered">
-                <span class="tag is-success"
-                  >Wins: <b id="prof-wins">0</b></span
+              <h2 class="title is-4 mb-2" id="prof-name" style="color: #00363d">
+                Loading...
+              </h2>
+              <p id="prof-email" class="subtitle is-6 has-text-grey mb-4"></p>
+              <div class="tags has-addons is-centered mt-2">
+                <span class="tag is-success is-medium"
+                  >Wins:&nbsp;<b id="prof-wins">0</b></span
                 >
-                <span class="tag is-danger"
-                  >Losses: <b id="prof-losses">0</b></span
+                <span class="tag is-danger is-medium"
+                  >Losses:&nbsp;<b id="prof-losses">0</b></span
                 >
               </div>
             </div>
           </div>
           <div class="column">
-            <h3 class="subtitle">My Recent Matches</h3>
-            <table class="table is-fullwidth">
-              <thead>
-                <tr>
-                  <th>Opponent</th>
-                  <th>Result</th>
-                  <th>Score</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody id="prof-matches-body"></tbody>
-            </table>
+            <div
+              class="box p-5"
+              style="
+                border-top: 5px solid #004c54;
+                border-radius: 12px;
+                height: 100%;
+              "
+            >
+              <h3 class="title is-5 mb-4" style="color: #004c54">
+                My Recent Matches
+              </h3>
+              <div class="table-container">
+                <table class="table is-fullwidth is-striped is-hoverable">
+                  <thead>
+                    <tr>
+                      <th>Opponent</th>
+                      <th>Result</th>
+                      <th>Score</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="prof-matches-body"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
