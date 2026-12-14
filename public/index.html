@@ -34,9 +34,9 @@
       }
       .draw-bracket-grid {
         display: grid;
-        grid-template-columns: repeat(4, minmax(215px, 1fr));
+        grid-template-columns: repeat(var(--cols, 4), minmax(215px, 1fr));
         gap: 1.5rem;
-        min-width: 920px;
+        min-width: calc(var(--cols, 4) * 225px);
         align-items: stretch;
       }
       .draw-round-col {
@@ -1470,7 +1470,7 @@
                 class="fas fa-spinner fa-pulse fa-2x"
                 style="color: #ffd700"
               ></i>
-              <p class="mt-2">Building 16-player draw...</p>
+              <p class="mt-2">Building Tournament draw...</p>
             </div>
           </div>
         </div>
@@ -2074,8 +2074,30 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
-      function getDivisionDrawOrder(divisionId, roster) {
-        const storageKey = `sm_open_draw_v1_div_${divisionId}`;
+      function getBracketSize(playerCount) {
+        if (playerCount <= 2) return 2;
+        if (playerCount <= 4) return 4;
+        if (playerCount <= 8) return 8;
+        return 16;
+      }
+
+      function getRoundTitles(bracketSize) {
+        const all = [
+          "Round of 16",
+          "Quarter-Finals",
+          "Semi-Finals",
+          "Championship Final",
+        ];
+        const numRounds = Math.log2(bracketSize);
+        return all.slice(all.length - numRounds);
+      }
+
+      function getDivisionDrawSlots(divisionId, roster) {
+        const count = roster.length;
+        if (count < 2) return [];
+
+        const bracketSize = getBracketSize(count);
+        const storageKey = `sm_open_draw_v2_div_${divisionId}`;
         const rosterNames = roster.map((p) => p.name);
         let savedOrder = null;
 
@@ -2102,29 +2124,161 @@
         }
 
         const byName = new Map(roster.map((p) => [p.name, p]));
-        const slots = orderedNames.map((name) => byName.get(name));
-        while (slots.length < 16) {
-          slots.push({
-            name: "Open Spot (TBD)",
-            photo: null,
-            seed: null,
-            isTbd: true,
-          });
+        const players = orderedNames.map((name) => byName.get(name));
+
+        // Distribute BYEs evenly across the top matches: (bracketSize - count) matches get 1 player + BYE
+        const numMatches = bracketSize / 2;
+        const numByes = bracketSize - count;
+        const slots = [];
+        let pIdx = 0;
+
+        for (let m = 0; m < numMatches; m++) {
+          slots.push(players[pIdx++]);
+          if (m < numByes) {
+            slots.push({ name: "BYE", isBye: true });
+          } else {
+            slots.push(players[pIdx++]);
+          }
         }
-        return slots.slice(0, 16);
+
+        return slots;
       }
 
       function reshuffleTournamentDraw(divisionId) {
-        localStorage.removeItem(`sm_open_draw_v1_div_${divisionId}`);
+        localStorage.removeItem(`sm_open_draw_v2_div_${divisionId}`);
         loadTournamentDraw();
       }
 
+      function renderTournamentDraw(res) {
+        const roster = res.roster || [];
+        const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
+
+        document.getElementById("draw-division-heading").innerText =
+          `${res.divisionName.toUpperCase()} — TOURNAMENT DRAW`;
+        document.getElementById("draw-player-subtitle").innerHTML =
+          `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; ${roster.length} Player${roster.length === 1 ? "" : "s"} Entered`;
+
+        if (roster.length < 2) {
+          document.getElementById("sm-draw-bracket-container").innerHTML = `
+      <div class="has-text-centered p-6">
+        <span class="icon is-large mb-2" style="color: #ffd700"><i class="fas fa-users fa-2x"></i></span>
+        <p class="title is-4 has-text-white mb-2">Waiting for Opponents</p>
+        <p class="has-text-light mb-0">At least 2 players are needed to generate the ${res.divisionName} bracket. You’re locked in!</p>
+      </div>`;
+          return;
+        }
+
+        const bracketSize = getBracketSize(roster.length);
+        const roundTitles = getRoundTitles(bracketSize);
+        const firstRoundSlots = getDivisionDrawSlots(res.divisionId, roster);
+
+        const renderSlot = (player, drawPos) => {
+          if (!player) {
+            return `<div class="draw-slot"><span class="draw-tbd">TBD</span></div>`;
+          }
+          if (player.isBye) {
+            return `
+        <div class="draw-slot" style="background: #f8fafc;">
+          <span class="draw-tbd">BYE (Auto-Advance)</span>
+        </div>`;
+          }
+          if (player.isTbd) {
+            return `
+        <div class="draw-slot">
+          <span class="draw-tbd">${player.name}</span>
+        </div>`;
+          }
+
+          const isMe = player.name.toLowerCase() === currentName.toLowerCase();
+          const seedBadge = player.seed ? `#${player.seed}` : `#${drawPos}`;
+          return `
+      <div class="draw-slot ${isMe ? "is-me" : ""}">
+        <div class="draw-slot-player">
+          <span class="draw-seed">${seedBadge}</span>
+          <img src="${player.photo}" alt="${player.name}" />
+          <span class="player-name">${player.name}${isMe ? " (You)" : ""}</span>
+        </div>
+        ${isMe ? '<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30">YOU</span>' : ""}
+      </div>`;
+        };
+
+        // Build all rounds dynamically from Round 1 up to the Championship Final
+        let columnsHtml = "";
+        let prevRoundWinners = [];
+
+        roundTitles.forEach((title, rIdx) => {
+          const isFirstRound = rIdx === 0;
+          const isFinalRound = rIdx === roundTitles.length - 1;
+          const matchCount = bracketSize / Math.pow(2, rIdx + 1);
+          const nextRoundWinners = [];
+          let matchesHtml = "";
+
+          for (let m = 0; m < matchCount; m++) {
+            let p1, p2;
+            if (isFirstRound) {
+              p1 = firstRoundSlots[m * 2];
+              p2 = firstRoundSlots[m * 2 + 1];
+            } else {
+              p1 = prevRoundWinners[m * 2];
+              p2 = prevRoundWinners[m * 2 + 1];
+            }
+
+            // If opponent has a BYE in Round 1, p1 automatically advances to Round 2
+            if (isFirstRound && p2?.isBye) {
+              nextRoundWinners.push(p1);
+            } else {
+              nextRoundWinners.push({
+                isTbd: true,
+                name: `${title.replace(/s$/, "")} ${m + 1} Winner`,
+              });
+            }
+
+            const isMyMatch =
+              p1?.name?.toLowerCase() === currentName.toLowerCase() ||
+              p2?.name?.toLowerCase() === currentName.toLowerCase();
+
+            matchesHtml += `
+        <div class="draw-match-card ${isMyMatch ? "is-user-match" : ""}" ${isFinalRound ? 'style="border-left: 5px solid #ffd700;"' : ""}>
+          ${renderSlot(p1, m * 2 + 1)}
+          ${renderSlot(p2, m * 2 + 2)}
+        </div>`;
+          }
+
+          prevRoundWinners = nextRoundWinners;
+
+          const headerLabel = isFinalRound
+            ? `<i class="fas fa-trophy mr-1"></i> ${title}`
+            : title;
+
+          columnsHtml += `
+      <div class="draw-round-col">
+        <div class="draw-round-header">${headerLabel}</div>
+        <div class="draw-matches-stack">${matchesHtml}</div>
+      </div>`;
+        });
+
+        document.getElementById("sm-draw-bracket-container").innerHTML = `
+    <div class="draw-bracket-grid" style="--cols: ${roundTitles.length};">
+      ${columnsHtml}
+    </div>
+    <div class="has-text-right mt-4">
+      <button
+        class="button is-small is-rounded"
+        onclick="reshuffleTournamentDraw(${res.divisionId})"
+        style="background: rgba(255,215,0,0.15); color: #ffd700; border: 1px solid rgba(255,215,0,0.45);"
+      >
+        <span class="icon is-small"><i class="fas fa-random"></i></span>
+        <span>Randomize Draw Order</span>
+      </button>
+    </div>
+  `;
+      }
       function loadTournamentDraw() {
         const container = document.getElementById("sm-draw-bracket-container");
         if (!container) return;
 
         container.innerHTML =
-          '<div class="has-text-centered p-6"><i class="fas fa-spinner fa-pulse fa-2x" style="color: #ffd700"></i><p class="mt-2">Building 16-player draw...</p></div>';
+          '<div class="has-text-centered p-6"><i class="fas fa-spinner fa-pulse fa-2x" style="color: #ffd700"></i><p class="mt-2">Building Tournament draw...</p></div>';
 
         google.script.run
           .withFailureHandler((err) => {
@@ -2144,109 +2298,6 @@
           .getTournamentRegistrationStatus();
       }
 
-      function renderTournamentDraw(res) {
-        const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
-        const slots = getDivisionDrawOrder(res.divisionId, res.roster || []);
-
-        document.getElementById("draw-division-heading").innerText =
-          `${res.divisionName.toUpperCase()} — 16-PLAYER DRAW`;
-        document.getElementById("draw-player-subtitle").innerHTML =
-          `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; ${res.roster.length} / 16 Entered`;
-
-        const renderSlot = (player, drawPos) => {
-          if (!player || player.isTbd) {
-            return `
-        <div class="draw-slot">
-          <span class="draw-tbd">${player?.name || "Winner"}</span>
-        </div>`;
-          }
-          const isMe = player.name.toLowerCase() === currentName.toLowerCase();
-          const seedBadge = player.seed ? `#${player.seed}` : `#${drawPos}`;
-          return `
-      <div class="draw-slot ${isMe ? "is-me" : ""}">
-        <div class="draw-slot-player">
-          <span class="draw-seed">${seedBadge}</span>
-          <img src="${player.photo}" alt="${player.name}" />
-          <span class="player-name">${player.name}${isMe ? " (You)" : ""}</span>
-        </div>
-        ${isMe ? '<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30">YOU</span>' : ""}
-      </div>`;
-        };
-
-        // Round of 16 (8 matches)
-        let r16Html = "";
-        for (let m = 0; m < 8; m++) {
-          const p1 = slots[m * 2];
-          const p2 = slots[m * 2 + 1];
-          const isMyMatch =
-            p1?.name?.toLowerCase() === currentName.toLowerCase() ||
-            p2?.name?.toLowerCase() === currentName.toLowerCase();
-
-          r16Html += `
-      <div class="draw-match-card ${isMyMatch ? "is-user-match" : ""}">
-        ${renderSlot(p1, m * 2 + 1)}
-        ${renderSlot(p2, m * 2 + 2)}
-      </div>`;
-        }
-
-        // Quarter-Finals (4 matches)
-        let qfHtml = "";
-        for (let m = 0; m < 4; m++) {
-          qfHtml += `
-      <div class="draw-match-card">
-        ${renderSlot({ isTbd: true, name: `Winner Match ${m * 2 + 1}` })}
-        ${renderSlot({ isTbd: true, name: `Winner Match ${m * 2 + 2}` })}
-      </div>`;
-        }
-
-        // Semi-Finals (2 matches)
-        let sfHtml = "";
-        for (let m = 0; m < 2; m++) {
-          sfHtml += `
-      <div class="draw-match-card">
-        ${renderSlot({ isTbd: true, name: `QF ${m * 2 + 1} Winner` })}
-        ${renderSlot({ isTbd: true, name: `QF ${m * 2 + 2} Winner` })}
-      </div>`;
-        }
-
-        // Championship Final (1 match)
-        const finalHtml = `
-    <div class="draw-match-card" style="border-left: 5px solid #ffd700;">
-      ${renderSlot({ isTbd: true, name: "Semi-Final 1 Winner" })}
-      ${renderSlot({ isTbd: true, name: "Semi-Final 2 Winner" })}
-    </div>`;
-
-        document.getElementById("sm-draw-bracket-container").innerHTML = `
-    <div class="draw-bracket-grid">
-      <div class="draw-round-col">
-        <div class="draw-round-header">Round of 16</div>
-        <div class="draw-matches-stack">${r16Html}</div>
-      </div>
-      <div class="draw-round-col">
-        <div class="draw-round-header">Quarter-Finals</div>
-        <div class="draw-matches-stack">${qfHtml}</div>
-      </div>
-      <div class="draw-round-col">
-        <div class="draw-round-header">Semi-Finals</div>
-        <div class="draw-matches-stack">${sfHtml}</div>
-      </div>
-      <div class="draw-round-col">
-        <div class="draw-round-header"><i class="fas fa-trophy mr-1"></i> Championship Final</div>
-        <div class="draw-matches-stack">${finalHtml}</div>
-      </div>
-    </div>
-    <div class="has-text-right mt-4">
-      <button
-        class="button is-small is-rounded"
-        onclick="reshuffleTournamentDraw(${res.divisionId})"
-        style="background: rgba(255,215,0,0.15); color: #ffd700; border: 1px solid rgba(255,215,0,0.45);"
-      >
-        <span class="icon is-small"><i class="fas fa-random"></i></span>
-        <span>Randomize Draw Order</span>
-      </button>
-    </div>
-  `;
-      }
       let selectedPhotoDataUrl = null;
 
       function handlePhotoFileChange(input) {
@@ -2525,7 +2576,7 @@
               "You\u2019re In!",
               "Your account is set up and your spot in the <strong>" +
                 divisionName +
-                "</strong> 16-player draw is reserved for April 10, 2027.",
+                "</strong> Tournament draw is reserved for April 10, 2027.",
             );
           })
           .registerForStrawberryMansionOpen(payload);
@@ -2665,7 +2716,7 @@
                 <div class="has-text-centered my-2" style="background: rgba(255, 255, 255, 0.88); padding: 1.5rem 1rem; border-radius: 8px; border: 2px dashed #FFD700;">
                   <span class="icon is-large mb-1" style="color: #004C54;"><i class="fas fa-crown fa-2x"></i></span>
                   <p class="title is-5 mb-1" style="color: #004C54;">To Be Crowned</p>
-                  <p class="is-size-7 has-text-grey-dark">16-Player Draw • Spot Open</p>
+                  <p class="is-size-7 has-text-grey-dark">Tournament Draw • Spot Open</p>
                 </div>
 
                 <div class="is-flex is-justify-content-space-between is-align-items-center mt-4" style="gap: 0.5rem;">
@@ -2852,29 +2903,62 @@
           .getElementById("joinLeagueModal")
           .classList.remove("is-active");
       }
-      function getDrawOpponentName(divisionId) {
+      function getDrawMatchupInfo(divisionId) {
         const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
         if (!divisionId || !currentName) return null;
 
         try {
           const order = JSON.parse(
-            localStorage.getItem(`sm_open_draw_v1_div_${divisionId}`) || "null",
+            localStorage.getItem(`sm_open_draw_v2_div_${divisionId}`) || "null",
           );
-          if (!Array.isArray(order)) return null;
+          if (!Array.isArray(order) || order.length < 2) return null;
 
-          const myIndex = order.findIndex(
+          const bracketSize = getBracketSize(order.length);
+          const numMatches = bracketSize / 2;
+          const numByes = bracketSize - order.length;
+          const roundMap = {
+            2: "Final",
+            4: "Semi-Final",
+            8: "Quarter-Final",
+            16: "Round of 16",
+          };
+
+          const slots = [];
+          let pIdx = 0;
+          for (let m = 0; m < numMatches; m++) {
+            slots.push(order[pIdx++]);
+            slots.push(m < numByes ? "__BYE__" : order[pIdx++]);
+          }
+
+          const myIndex = slots.findIndex(
             (n) => n && n.toLowerCase() === currentName.toLowerCase(),
           );
           if (myIndex === -1) return null;
 
-          // Even index pairs with index + 1; odd index pairs with index - 1
           const oppIndex = myIndex % 2 === 0 ? myIndex + 1 : myIndex - 1;
-          return order[oppIndex] || null;
+          const oppName = slots[oppIndex];
+
+          // If user got a Round 1 BYE, advance their default round by 1
+          if (oppName === "__BYE__") {
+            const nextRoundMap = {
+              4: "Final",
+              8: "Semi-Final",
+              16: "Quarter-Final",
+            };
+            return {
+              roundName: nextRoundMap[bracketSize] || "Final",
+              opponentName: null,
+            };
+          }
+
+          return {
+            roundName: roundMap[bracketSize] || "Round of 16",
+            opponentName: oppName,
+          };
         } catch {
           return null;
         }
       }
-
       function openModal() {
         if (!window.__CURRENT_PLAYER__) {
           openLoginModal();
@@ -2923,11 +3007,15 @@
                     .map((p) => `<option value="${p.id}">${p.name}</option>`)
                     .join("");
 
-                // Pre-select their Round of 16 draw opponent if found
-                const drawOppName = getDrawOpponentName(userDivId);
-                if (drawOppName) {
+                const matchup = getDrawMatchupInfo(userDivId);
+                if (roundSelect) {
+                  roundSelect.value = matchup?.roundName || "Round of 16";
+                }
+                if (matchup?.opponentName) {
                   const matchedPlayer = data.players.find(
-                    (p) => p.name.toLowerCase() === drawOppName.toLowerCase(),
+                    (p) =>
+                      p.name.toLowerCase() ===
+                      matchup.opponentName.toLowerCase(),
                   );
                   if (matchedPlayer) {
                     oppSelect.value = String(matchedPlayer.id);
