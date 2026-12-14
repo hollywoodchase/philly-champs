@@ -2856,17 +2856,50 @@
           .getElementById("joinLeagueModal")
           .classList.remove("is-active");
       }
+      function getDrawOpponentName(divisionId) {
+        const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
+        if (!divisionId || !currentName) return null;
+
+        try {
+          const order = JSON.parse(
+            localStorage.getItem(`sm_open_draw_v1_div_${divisionId}`) || "null",
+          );
+          if (!Array.isArray(order)) return null;
+
+          const myIndex = order.findIndex(
+            (n) => n && n.toLowerCase() === currentName.toLowerCase(),
+          );
+          if (myIndex === -1) return null;
+
+          // Even index pairs with index + 1; odd index pairs with index - 1
+          const oppIndex = myIndex % 2 === 0 ? myIndex + 1 : myIndex - 1;
+          return order[oppIndex] || null;
+        } catch {
+          return null;
+        }
+      }
+
       function openModal() {
         if (!window.__CURRENT_PLAYER__) {
           openLoginModal();
           return;
         }
         document.getElementById("matchModal").classList.add("is-active");
+
         const divSelect = document.getElementById("smMatchDivisionSelect");
+        const roundSelect = document.getElementById("smRoundSelect");
         const oppSelect = document.getElementById("oppSelect");
+        const userDivId = window.__CURRENT_PLAYER__.divisionId
+          ? String(window.__CURRENT_PLAYER__.divisionId)
+          : "";
+
+        if (roundSelect && !roundSelect.value) {
+          roundSelect.value = "Round of 16";
+        }
         if (oppSelect) {
-          oppSelect.innerHTML =
-            '<option value="">Select a Division First...</option>';
+          oppSelect.innerHTML = userDivId
+            ? '<option value="">Loading division players...</option>'
+            : '<option value="">Select a Division First...</option>';
         }
 
         google.script.run
@@ -2880,9 +2913,37 @@
                 data.divisions
                   .map((d) => `<option value="${d.id}">${d.name}</option>`)
                   .join("");
+
+              if (userDivId) {
+                divSelect.value = userDivId;
+              }
+            }
+
+            if (oppSelect && userDivId) {
+              if (data.players && data.players.length > 0) {
+                oppSelect.innerHTML =
+                  '<option value="">Select Opponent...</option>' +
+                  data.players
+                    .map((p) => `<option value="${p.id}">${p.name}</option>`)
+                    .join("");
+
+                // Pre-select their Round of 16 draw opponent if found
+                const drawOppName = getDrawOpponentName(userDivId);
+                if (drawOppName) {
+                  const matchedPlayer = data.players.find(
+                    (p) => p.name.toLowerCase() === drawOppName.toLowerCase(),
+                  );
+                  if (matchedPlayer) {
+                    oppSelect.value = String(matchedPlayer.id);
+                  }
+                }
+              } else {
+                oppSelect.innerHTML =
+                  '<option value="">No other registered players in this division</option>';
+              }
             }
           })
-          .getSmOpenMatchFormData("");
+          .getSmOpenMatchFormData(userDivId);
       }
       document.addEventListener("DOMContentLoaded", function () {
         const divSelect = document.getElementById("smMatchDivisionSelect");
