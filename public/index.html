@@ -17,6 +17,115 @@
       rel="stylesheet"
     />
     <style>
+      /* Tournament Draw Bracket Styling */
+      .draw-poster {
+        background: linear-gradient(
+          135deg,
+          #00262b 0%,
+          #004c54 60%,
+          #002b30 100%
+        );
+        border: 2px solid #ffd700;
+        border-radius: 16px;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+        color: #ffffff;
+        overflow-x: auto;
+      }
+      .draw-bracket-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(215px, 1fr));
+        gap: 1.5rem;
+        min-width: 920px;
+        align-items: stretch;
+      }
+      .draw-round-col {
+        display: flex;
+        flex-direction: column;
+      }
+      .draw-round-header {
+        text-align: center;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: #ffd700;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 215, 0, 0.35);
+        border-radius: 999px;
+        padding: 0.4rem 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .draw-matches-stack {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        gap: 0.85rem;
+      }
+      .draw-match-card {
+        background: rgba(255, 255, 255, 0.96);
+        color: #1f2937;
+        border-radius: 10px;
+        border-left: 4px solid #cbd5e1;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+      }
+      .draw-match-card.is-user-match {
+        border-left: 5px solid #ffd700;
+        box-shadow:
+          0 0 0 2px #ffd700,
+          0 8px 20px rgba(255, 215, 0, 0.25);
+      }
+      .draw-slot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.84rem;
+        border-bottom: 1px solid #e5e7eb;
+        gap: 0.45rem;
+      }
+      .draw-slot:last-child {
+        border-bottom: none;
+      }
+      .draw-slot.is-me {
+        background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+        color: #002b30;
+        font-weight: 800;
+      }
+      .draw-slot-player {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
+      }
+      .draw-slot-player span.player-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .draw-slot img {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+      .draw-seed {
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #004c54;
+        background: #e6f4f1;
+        border-radius: 4px;
+        padding: 0.1rem 0.35rem;
+        flex-shrink: 0;
+      }
+      .draw-tbd {
+        color: #6b7280;
+        font-style: italic;
+        font-size: 0.8rem;
+      }
       @media screen and (max-width: 1023px) {
         .philly-navbar .navbar-menu.is-active {
           background-color: #002b30 !important;
@@ -578,6 +687,20 @@
             >
               <img src="/images/sm-open-logo.jpg" alt="SM Open" />
               <span>SM Open ’27</span>
+            </a>
+
+            <div class="nav-divider-line is-hidden-touch"></div>
+
+            <a
+              id="nav-draw-link"
+              class="navbar-item philly-nav-link"
+              style="display: none"
+              onclick="window.showPage('sm-open-draw-page')"
+            >
+              <span class="icon is-small mr-1" style="color: #ffd700"
+                ><i class="fas fa-sitemap"></i
+              ></span>
+              <span>My Draw</span>
             </a>
 
             <div class="nav-divider-line is-hidden-touch"></div>
@@ -1299,6 +1422,64 @@
         </div>
       </div>
 
+      <!-- Strawberry Mansion Open Tournament Draw Page -->
+      <div id="sm-open-draw-page" class="page-content" style="display: none">
+        <div class="draw-poster mb-5">
+          <!-- Tournament Poster Header -->
+          <div class="has-text-centered mb-5">
+            <div
+              class="is-flex is-justify-content-center is-align-items-center mb-3"
+              style="gap: 1rem"
+            >
+              <img
+                src="/images/sm-open-logo.jpg"
+                alt="Strawberry Mansion Open"
+                style="
+                  width: 84px;
+                  height: 84px;
+                  border-radius: 14px;
+                  border: 2px solid #ffd700;
+                  object-fit: cover;
+                  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+                "
+              />
+              <div class="has-text-left">
+                <span
+                  class="tag is-warning has-text-weight-bold mb-1"
+                  style="color: #002b30"
+                >
+                  OFFICIAL TOURNAMENT DRAW • APRIL 10, 2027
+                </span>
+                <h1
+                  id="draw-division-heading"
+                  class="title is-2 saira-champ-title has-text-white mb-0"
+                >
+                  STRAWBERRY MANSION OPEN
+                </h1>
+                <p
+                  id="draw-player-subtitle"
+                  class="is-size-6 mb-0"
+                  style="color: #ffe875; font-weight: 600"
+                >
+                  Loading your bracket...
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bracket Container -->
+          <div id="sm-draw-bracket-container">
+            <div class="has-text-centered p-6">
+              <i
+                class="fas fa-spinner fa-pulse fa-2x"
+                style="color: #ffd700"
+              ></i>
+              <p class="mt-2">Building 16-player draw...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Redesigned Champions / Home Page -->
       <div id="champions-page" class="page-content" style="display: none">
         <!-- Strawberry Mansion Open Hero Showcase -->
@@ -1897,6 +2078,179 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      function getDivisionDrawOrder(divisionId, roster) {
+        const storageKey = `sm_open_draw_v1_div_${divisionId}`;
+        const rosterNames = roster.map((p) => p.name);
+        let savedOrder = null;
+
+        try {
+          savedOrder = JSON.parse(localStorage.getItem(storageKey) || "null");
+        } catch {}
+
+        const isSameRoster =
+          Array.isArray(savedOrder) &&
+          savedOrder.length === rosterNames.length &&
+          rosterNames.every((name) => savedOrder.includes(name));
+
+        let orderedNames = savedOrder;
+        if (!isSameRoster) {
+          orderedNames = [...rosterNames];
+          for (let i = orderedNames.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [orderedNames[i], orderedNames[j]] = [
+              orderedNames[j],
+              orderedNames[i],
+            ];
+          }
+          localStorage.setItem(storageKey, JSON.stringify(orderedNames));
+        }
+
+        const byName = new Map(roster.map((p) => [p.name, p]));
+        const slots = orderedNames.map((name) => byName.get(name));
+        while (slots.length < 16) {
+          slots.push({
+            name: "Open Spot (TBD)",
+            photo: null,
+            seed: null,
+            isTbd: true,
+          });
+        }
+        return slots.slice(0, 16);
+      }
+
+      function reshuffleTournamentDraw(divisionId) {
+        localStorage.removeItem(`sm_open_draw_v1_div_${divisionId}`);
+        loadTournamentDraw();
+      }
+
+      function loadTournamentDraw() {
+        const container = document.getElementById("sm-draw-bracket-container");
+        if (!container) return;
+
+        container.innerHTML =
+          '<div class="has-text-centered p-6"><i class="fas fa-spinner fa-pulse fa-2x" style="color: #ffd700"></i><p class="mt-2">Building 16-player draw...</p></div>';
+
+        google.script.run
+          .withFailureHandler((err) => {
+            container.innerHTML = `<div class="notification is-danger">${err.message}</div>`;
+          })
+          .withSuccessHandler((res) => {
+            if (!res || !res.isRegistered) {
+              container.innerHTML = `
+          <div class="has-text-centered p-5">
+            <p class="title is-4 has-text-white mb-3">You aren’t registered for a division yet.</p>
+            <button class="button philly-cta-btn" onclick="window.showPage('sm-open-signup-page')">Register Now</button>
+          </div>`;
+              return;
+            }
+            renderTournamentDraw(res);
+          })
+          .getTournamentRegistrationStatus();
+      }
+
+      function renderTournamentDraw(res) {
+        const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
+        const slots = getDivisionDrawOrder(res.divisionId, res.roster || []);
+
+        document.getElementById("draw-division-heading").innerText =
+          `${res.divisionName.toUpperCase()} — 16-PLAYER DRAW`;
+        document.getElementById("draw-player-subtitle").innerHTML =
+          `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; ${res.roster.length} / 16 Entered`;
+
+        const renderSlot = (player, drawPos) => {
+          if (!player || player.isTbd) {
+            return `
+        <div class="draw-slot">
+          <span class="draw-tbd">${player?.name || "Winner"}</span>
+        </div>`;
+          }
+          const isMe = player.name.toLowerCase() === currentName.toLowerCase();
+          const seedBadge = player.seed ? `#${player.seed}` : `#${drawPos}`;
+          return `
+      <div class="draw-slot ${isMe ? "is-me" : ""}">
+        <div class="draw-slot-player">
+          <span class="draw-seed">${seedBadge}</span>
+          <img src="${player.photo}" alt="${player.name}" />
+          <span class="player-name">${player.name}${isMe ? " (You)" : ""}</span>
+        </div>
+        ${isMe ? '<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30">YOU</span>' : ""}
+      </div>`;
+        };
+
+        // Round of 16 (8 matches)
+        let r16Html = "";
+        for (let m = 0; m < 8; m++) {
+          const p1 = slots[m * 2];
+          const p2 = slots[m * 2 + 1];
+          const isMyMatch =
+            p1?.name?.toLowerCase() === currentName.toLowerCase() ||
+            p2?.name?.toLowerCase() === currentName.toLowerCase();
+
+          r16Html += `
+      <div class="draw-match-card ${isMyMatch ? "is-user-match" : ""}">
+        ${renderSlot(p1, m * 2 + 1)}
+        ${renderSlot(p2, m * 2 + 2)}
+      </div>`;
+        }
+
+        // Quarter-Finals (4 matches)
+        let qfHtml = "";
+        for (let m = 0; m < 4; m++) {
+          qfHtml += `
+      <div class="draw-match-card">
+        ${renderSlot({ isTbd: true, name: `Winner Match ${m * 2 + 1}` })}
+        ${renderSlot({ isTbd: true, name: `Winner Match ${m * 2 + 2}` })}
+      </div>`;
+        }
+
+        // Semi-Finals (2 matches)
+        let sfHtml = "";
+        for (let m = 0; m < 2; m++) {
+          sfHtml += `
+      <div class="draw-match-card">
+        ${renderSlot({ isTbd: true, name: `QF ${m * 2 + 1} Winner` })}
+        ${renderSlot({ isTbd: true, name: `QF ${m * 2 + 2} Winner` })}
+      </div>`;
+        }
+
+        // Championship Final (1 match)
+        const finalHtml = `
+    <div class="draw-match-card" style="border-left: 5px solid #ffd700;">
+      ${renderSlot({ isTbd: true, name: "Semi-Final 1 Winner" })}
+      ${renderSlot({ isTbd: true, name: "Semi-Final 2 Winner" })}
+    </div>`;
+
+        document.getElementById("sm-draw-bracket-container").innerHTML = `
+    <div class="draw-bracket-grid">
+      <div class="draw-round-col">
+        <div class="draw-round-header">Round of 16</div>
+        <div class="draw-matches-stack">${r16Html}</div>
+      </div>
+      <div class="draw-round-col">
+        <div class="draw-round-header">Quarter-Finals</div>
+        <div class="draw-matches-stack">${qfHtml}</div>
+      </div>
+      <div class="draw-round-col">
+        <div class="draw-round-header">Semi-Finals</div>
+        <div class="draw-matches-stack">${sfHtml}</div>
+      </div>
+      <div class="draw-round-col">
+        <div class="draw-round-header"><i class="fas fa-trophy mr-1"></i> Championship Final</div>
+        <div class="draw-matches-stack">${finalHtml}</div>
+      </div>
+    </div>
+    <div class="has-text-right mt-4">
+      <button
+        class="button is-small is-rounded"
+        onclick="reshuffleTournamentDraw(${res.divisionId})"
+        style="background: rgba(255,215,0,0.15); color: #ffd700; border: 1px solid rgba(255,215,0,0.45);"
+      >
+        <span class="icon is-small"><i class="fas fa-random"></i></span>
+        <span>Randomize Draw Order</span>
+      </button>
+    </div>
+  `;
+      }
       let selectedPhotoDataUrl = null;
 
       function handlePhotoFileChange(input) {
@@ -2028,29 +2382,30 @@
           .withSuccessHandler(renderMyProfilePage)
           .getPlayerProfile();
       }
-function renderMyProfilePage(data) {
-  const p = data?.profile || {};
-  const history = data?.history || [];
+      function renderMyProfilePage(data) {
+        const p = data?.profile || {};
+        const history = data?.history || [];
 
-  const imgEl = document.getElementById("profile-image");
-  if (imgEl) {
-    imgEl.src = p.photo || "https://bulma.io/images/placeholders/128x128.png";
-  }
+        const imgEl = document.getElementById("profile-image");
+        if (imgEl) {
+          imgEl.src =
+            p.photo || "https://bulma.io/images/placeholders/128x128.png";
+        }
 
-  document.getElementById("prof-name").innerText = p.name || "Player";
-  document.getElementById("prof-email").innerText = p.division
-    ? `${p.email} • ${p.division}`
-    : p.email || "";
-  document.getElementById("prof-wins").innerText = p.wins ?? 0;
-  document.getElementById("prof-losses").innerText = p.losses ?? 0;
+        document.getElementById("prof-name").innerText = p.name || "Player";
+        document.getElementById("prof-email").innerText = p.division
+          ? `${p.email} • ${p.division}`
+          : p.email || "";
+        document.getElementById("prof-wins").innerText = p.wins ?? 0;
+        document.getElementById("prof-losses").innerText = p.losses ?? 0;
 
-  const tableBody = document.getElementById("prof-matches-body");
-  if (history.length > 0) {
-    tableBody.innerHTML = history
-      .map((m) => {
-        const isWinner = m.winner === p.name;
-        const resultText = isWinner ? "WIN" : "LOSS";
-        return `
+        const tableBody = document.getElementById("prof-matches-body");
+        if (history.length > 0) {
+          tableBody.innerHTML = history
+            .map((m) => {
+              const isWinner = m.winner === p.name;
+              const resultText = isWinner ? "WIN" : "LOSS";
+              return `
           <tr>
             <td>${m.opponent}</td>
             <td><span class="tag ${isWinner ? "is-success" : "is-danger"} is-light">${resultText}</span></td>
@@ -2058,13 +2413,13 @@ function renderMyProfilePage(data) {
             <td>${m.date}</td>
           </tr>
         `;
-      })
-      .join("");
-  } else {
-    tableBody.innerHTML =
-      '<tr><td colspan="4" class="has-text-centered has-text-grey">No matches played yet.</td></tr>';
-  }
-}
+            })
+            .join("");
+        } else {
+          tableBody.innerHTML =
+            '<tr><td colspan="4" class="has-text-centered has-text-grey">No matches played yet.</td></tr>';
+        }
+      }
       window.__CURRENT_PLAYER__ = null;
 
       const PUBLIC_PAGES = [
@@ -2093,6 +2448,8 @@ function renderMyProfilePage(data) {
         if (logoutLink) logoutLink.style.display = isLoggedIn ? "flex" : "none";
         if (submitNavBtn)
           submitNavBtn.style.display = isLoggedIn ? "block" : "none";
+        const drawLink = document.getElementById("nav-draw-link");
+        if (drawLink) drawLink.style.display = isLoggedIn ? "flex" : "none";
       }
       function openLoginModal() {
         document.getElementById("loginModal").classList.add("is-active");
@@ -2121,7 +2478,6 @@ function renderMyProfilePage(data) {
           .loginPlayer(formObj.email.value, formObj.password.value);
       }
 
-     
       window.logout = function () {
         updateAuthUI(null);
         window.showPage("champions-page");
@@ -2129,55 +2485,55 @@ function renderMyProfilePage(data) {
       };
 
       function showSmModal(title, messageHtml, badgeText = "") {
-  document.getElementById("smSuccessTitle").innerText = title;
-  document.getElementById("smSuccessText").innerHTML = messageHtml;
-  const badgeEl = document.getElementById("smStatusBadge");
-  if (badgeEl) {
-    badgeEl.innerText = badgeText;
-    badgeEl.style.display = badgeText ? "inline-block" : "none";
-  }
-  document.getElementById("smSuccessModal").classList.add("is-active");
-}
+        document.getElementById("smSuccessTitle").innerText = title;
+        document.getElementById("smSuccessText").innerHTML = messageHtml;
+        const badgeEl = document.getElementById("smStatusBadge");
+        if (badgeEl) {
+          badgeEl.innerText = badgeText;
+          badgeEl.style.display = badgeText ? "inline-block" : "none";
+        }
+        document.getElementById("smSuccessModal").classList.add("is-active");
+      }
 
-window.handleTournamentSignup = function (formObj) {
-  const btn = document.getElementById("smSignupBtn");
-  if (btn) btn.classList.add("is-loading");
+      window.handleTournamentSignup = function (formObj) {
+        const btn = document.getElementById("smSignupBtn");
+        if (btn) btn.classList.add("is-loading");
 
-  const divisionSelect = document.getElementById("smDivisionSelect");
-  const divisionName =
-    divisionSelect.options[divisionSelect.selectedIndex].text;
+        const divisionSelect = document.getElementById("smDivisionSelect");
+        const divisionName =
+          divisionSelect.options[divisionSelect.selectedIndex].text;
 
-  const payload = {
-    firstName: formObj.firstName.value,
-    lastName: formObj.lastName.value,
-    email: formObj.email.value,
-    password: formObj.password.value,
-    phoneNumber: formObj.phoneNumber.value,
-    divisionId: formObj.divisionId.value,
-    photoUrl: selectedPhotoDataUrl || null,
-  };
+        const payload = {
+          firstName: formObj.firstName.value,
+          lastName: formObj.lastName.value,
+          email: formObj.email.value,
+          password: formObj.password.value,
+          phoneNumber: formObj.phoneNumber.value,
+          divisionId: formObj.divisionId.value,
+          photoUrl: selectedPhotoDataUrl || null,
+        };
 
-  google.script.run
-    .withFailureHandler(function (err) {
-      if (btn) btn.classList.remove("is-loading");
-      showSmModal("Registration Error", err.message, "Action Required");
-    })
-    .withSuccessHandler(function (res) {
-      if (btn) btn.classList.remove("is-loading");
-      formObj.reset();
-      selectedPhotoDataUrl = null;
-      const fileNameEl = document.getElementById("smPhotoFileName");
-      if (fileNameEl) fileNameEl.textContent = "No file selected";
-      updateAuthUI(res.player);
-      showSmModal(
-        "You\u2019re In!",
-        "Your account is set up and your spot in the <strong>" +
-          divisionName +
-          "</strong> 16-player draw is reserved for April 10, 2027."
-      );
-    })
-    .registerForStrawberryMansionOpen(payload);
-};
+        google.script.run
+          .withFailureHandler(function (err) {
+            if (btn) btn.classList.remove("is-loading");
+            showSmModal("Registration Error", err.message, "Action Required");
+          })
+          .withSuccessHandler(function (res) {
+            if (btn) btn.classList.remove("is-loading");
+            formObj.reset();
+            selectedPhotoDataUrl = null;
+            const fileNameEl = document.getElementById("smPhotoFileName");
+            if (fileNameEl) fileNameEl.textContent = "No file selected";
+            updateAuthUI(res.player);
+            showSmModal(
+              "You\u2019re In!",
+              "Your account is set up and your spot in the <strong>" +
+                divisionName +
+                "</strong> 16-player draw is reserved for April 10, 2027.",
+            );
+          })
+          .registerForStrawberryMansionOpen(payload);
+      };
 
       function closeSmSuccessModal() {
         document.getElementById("smSuccessModal").classList.remove("is-active");
@@ -2220,6 +2576,9 @@ window.handleTournamentSignup = function (formObj) {
         }
         if (pageId === "profile-page" && typeof loadMyProfile === "function") {
           loadMyProfile();
+        }
+        if (pageId === "sm-open-draw-page") {
+          loadTournamentDraw();
         }
         if (pageId === "sm-open-signup-page") {
           document.getElementById("sm-form-view").style.display = "none";
