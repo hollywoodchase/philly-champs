@@ -2086,6 +2086,11 @@
                   >6-4, 6-0</strong
                 >
               </p>
+              <p
+                id="smScoreValidationMsg"
+                class="help is-danger mt-1"
+                style="display: none; font-weight: 600"
+              ></p>
             </div>
 
             <div class="field">
@@ -2306,6 +2311,128 @@
         syncTennisScore();
       }
 
+      function isValidStandardSet(a, b) {
+        if (Number.isNaN(a) || Number.isNaN(b) || a === b) return false;
+        const winner = Math.max(a, b);
+        const loser = Math.min(a, b);
+        if (winner === 6) return loser >= 0 && loser <= 4;
+        if (winner === 7) return loser === 5 || loser === 6;
+        return false;
+      }
+
+      function validateTennisScore() {
+        const s1YouVal = document.getElementById("s1You")?.value ?? "";
+        const s1OppVal = document.getElementById("s1Opp")?.value ?? "";
+        const s2YouVal = document.getElementById("s2You")?.value ?? "";
+        const s2OppVal = document.getElementById("s2Opp")?.value ?? "";
+        const set3Visible =
+          document.getElementById("set3Box")?.style.display !== "none";
+        const s3YouVal = set3Visible
+          ? (document.getElementById("s3You")?.value ?? "")
+          : "";
+        const s3OppVal = set3Visible
+          ? (document.getElementById("s3Opp")?.value ?? "")
+          : "";
+
+        if (
+          s1YouVal === "" ||
+          s1OppVal === "" ||
+          s2YouVal === "" ||
+          s2OppVal === ""
+        ) {
+          return {
+            valid: false,
+            message:
+              "Enter both Set 1 and Set 2 scores for you and your opponent.",
+          };
+        }
+
+        const sets = [
+          { you: Number(s1YouVal), opp: Number(s1OppVal), isThird: false },
+          { you: Number(s2YouVal), opp: Number(s2OppVal), isThird: false },
+        ];
+
+        for (let i = 0; i < sets.length; i++) {
+          const { you, opp } = sets[i];
+          if (!isValidStandardSet(you, opp)) {
+            return {
+              valid: false,
+              message: `Set ${i + 1} (${you}-${opp}) must have a winning set score of 6 or 7 (e.g., 6-4, 7-5, or 7-6).`,
+            };
+          }
+        }
+
+        let yourSets = sets.filter((s) => s.you > s.opp).length;
+        let oppSets = sets.filter((s) => s.opp > s.you).length;
+
+        if (yourSets === 1 && oppSets === 1) {
+          if (!set3Visible || s3YouVal === "" || s3OppVal === "") {
+            return {
+              valid: false,
+              message:
+                "Sets are split 1-1. Click 'Add 3rd Set / Tiebreak' and enter the deciding set score.",
+            };
+          }
+
+          const s3You = Number(s3YouVal);
+          const s3Opp = Number(s3OppVal);
+          const isMatchTiebreak = s3You >= 10 || s3Opp >= 10;
+
+          if (isMatchTiebreak) {
+            if (s3You === s3Opp) {
+              return {
+                valid: false,
+                message: "Third-set tiebreaker cannot end in a tie.",
+              };
+            }
+            if (s3You > s3Opp) {
+              if (s3You < 10) {
+                return {
+                  valid: false,
+                  message:
+                    "Third-set tiebreaker winning score must be 10 or greater.",
+                };
+              }
+              yourSets++;
+            } else {
+              if (s3Opp < 10) {
+                return {
+                  valid: false,
+                  message:
+                    "Third-set tiebreaker winning score must be 10 or greater.",
+                };
+              }
+              oppSets++;
+            }
+          } else {
+            if (!isValidStandardSet(s3You, s3Opp)) {
+              return {
+                valid: false,
+                message: `Set 3 (${s3You}-${s3Opp}) must have a winning score of 6 or 7, or be a 10+ point tiebreaker.`,
+              };
+            }
+            if (s3You > s3Opp) yourSets++;
+            else oppSets++;
+          }
+        } else if (set3Visible && (s3YouVal !== "" || s3OppVal !== "")) {
+          return {
+            valid: false,
+            message:
+              "Match is already decided in 2 sets—remove the extra 3rd set score or clear it.",
+          };
+        }
+
+        if (yourSets < 2) {
+          return {
+            valid: false,
+            message:
+              "You must win at least 2 sets to submit a match win. Losing scores cannot be submitted.",
+          };
+        }
+
+        return { valid: true, message: "" };
+      }
+
       function syncTennisScore() {
         const sets = [];
         const s1You = document.getElementById("s1You")?.value;
@@ -2329,10 +2456,30 @@
         const formatted = sets.join(", ");
         const hiddenInput = document.getElementById("smFormattedScore");
         const previewEl = document.getElementById("smScorePreview");
+        const msgEl = document.getElementById("smScoreValidationMsg");
+
         if (hiddenInput) hiddenInput.value = formatted;
         if (previewEl) previewEl.textContent = formatted || "Select set scores";
-      }
 
+        const check = validateTennisScore();
+        if (msgEl) {
+          // Only show live error once at least one set selection has been touched
+          const anySelected = Boolean(
+            s1You ||
+            s1Opp ||
+            s2You ||
+            s2Opp ||
+            (set3Visible && (s3You || s3Opp)),
+          );
+          if (anySelected && !check.valid) {
+            msgEl.textContent = check.message;
+            msgEl.style.display = "block";
+          } else {
+            msgEl.textContent = "";
+            msgEl.style.display = "none";
+          }
+        }
+      }
       function resetTennisScorePicker() {
         const ids = ["s1You", "s1Opp", "s2You", "s2Opp", "s3You", "s3Opp"];
         ids.forEach((id) => {
@@ -3483,6 +3630,23 @@
       function handleFormSubmit(formObject) {
         if (typeof syncTennisScore === "function") {
           syncTennisScore();
+          if (!formObject.divisionId.value || !formObject.loserId.value) {
+            alert(
+              "No active opponent is scheduled for your current round yet.",
+            );
+            return;
+          }
+
+          const scoreCheck = validateTennisScore();
+          if (!scoreCheck.valid) {
+            const msgEl = document.getElementById("smScoreValidationMsg");
+            if (msgEl) {
+              msgEl.textContent = scoreCheck.message;
+              msgEl.style.display = "block";
+            }
+            alert(scoreCheck.message);
+            return;
+          }
         }
         if (!formObject.divisionId.value || !formObject.loserId.value) {
           alert("No active opponent is scheduled for your current round yet.");
