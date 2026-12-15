@@ -3191,25 +3191,6 @@
       ];
 
       function updateAuthUI(player) {
-        // Inside updateAuthUI(player):
-        const heroEntryBadge = document.getElementById("hero-entry-badge");
-        const heroLoggedOut = document.getElementById(
-          "hero-logged-out-actions",
-        );
-        const heroLoggedIn = document.getElementById("hero-logged-in-actions");
-
-        if (heroEntryBadge)
-          heroEntryBadge.style.display = isLoggedIn ? "none" : "inline-flex";
-        if (heroLoggedOut)
-          heroLoggedOut.style.display = isLoggedIn ? "none" : "flex";
-        if (heroLoggedIn)
-          heroLoggedIn.style.display = isLoggedIn ? "flex" : "none";
-
-        if (
-          document.getElementById("champions-page")?.style.display === "block"
-        ) {
-          loadChampions();
-        }
         window.__CURRENT_PLAYER__ = player || null;
         const isLoggedIn = Boolean(player);
 
@@ -3236,8 +3217,26 @@
         }
         const drawLink = document.getElementById("nav-draw-link");
         if (drawLink) drawLink.style.display = isLoggedIn ? "flex" : "none";
-      }
 
+        const heroEntryBadge = document.getElementById("hero-entry-badge");
+        const heroLoggedOut = document.getElementById(
+          "hero-logged-out-actions",
+        );
+        const heroLoggedIn = document.getElementById("hero-logged-in-actions");
+
+        if (heroEntryBadge)
+          heroEntryBadge.style.display = isLoggedIn ? "none" : "inline-flex";
+        if (heroLoggedOut)
+          heroLoggedOut.style.display = isLoggedIn ? "none" : "flex";
+        if (heroLoggedIn)
+          heroLoggedIn.style.display = isLoggedIn ? "flex" : "none";
+
+        if (
+          document.getElementById("champions-page")?.style.display === "block"
+        ) {
+          loadChampions();
+        }
+      }
       function refreshSubmitScoreButtonVisibility(regRes = null) {
         const submitNavBtn = document.getElementById(
           "nav-action-btn-container",
