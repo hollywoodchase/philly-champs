@@ -17,6 +17,9 @@
       rel="stylesheet"
     />
     <style>
+      #victoryFireworksModal strong {
+        color: #ffd700;
+      }
       /* Tournament Draw Bracket Styling */
       .draw-poster {
         background: linear-gradient(
@@ -2393,7 +2396,7 @@
             >
               What Your Win Means
             </p>
-            <div id="victoryDetailsBody" class="is-size-6 has-text-light"></div>
+            <div id="victoryDetailsBody" class="is-size-6 has-text-white"></div>
           </div>
 
           <button
@@ -3970,9 +3973,9 @@
             headline: "TOURNAMENT CHAMPION!",
             subhead: `Defeated ${defeatedName} (${score}) in the Championship Final`,
             detailsHtml: `
-        <p class="mb-2"><i class="fas fa-crown mr-2" style="color:#ffd700"></i><strong>You won the ${regRes.divisionName} title!</strong></p>
-        <p class="mb-2"><i class="fas fa-trophy mr-2" style="color:#ffd700"></i>You’ve earned the official <strong>SM Open Trophy</strong> and the <strong>#1 Ladder Spot</strong>.</p>
-        <p class="mb-0"><i class="fas fa-tshirt mr-2" style="color:#ffd700"></i>Claim your official <strong>2027 Finalist</strong> shirt at the tournament desk.</p>
+        <p class="mb-2"><i class="fas fa-crown mr-2" style="color:#ffd700"></i><strong style="color:#ffd700">You won the ${regRes.divisionName} title!</strong></p>
+        <p class="mb-2"><i class="fas fa-trophy mr-2" style="color:#ffd700"></i>You’ve earned the official <strong style="color:#ffd700">SM Open Trophy</strong> and the <strong style="color:#ffd700">#1 Ladder Spot</strong>.</p>
+        <p class="mb-0"><i class="fas fa-tshirt mr-2" style="color:#ffd700"></i>Claim your official <strong style="color:#ffd700">2027 Finalist</strong> shirt at the tournament desk.</p>
       `,
           };
         }
@@ -4034,17 +4037,16 @@
             : "YOU’RE MOVING ON!",
           subhead: `Defeated ${defeatedName} (${score}) in the ${wonRound}`,
           detailsHtml: `
-      <p class="mb-2"><i class="fas fa-arrow-circle-right mr-2" style="color:#ffd700"></i>You are now in the <strong style="color:#ffd700">${nextRoundTitle || "next round"}</strong> of ${regRes.divisionName}.</p>
+      <p class="mb-2"><i class="fas fa-arrow-circle-right mr-2" style="color:#ffd700"></i>You are now in the <strong style="color:#ffd700">${nextRoundTitle || "next round"}</strong> of <strong style="color:#ffd700">${regRes.divisionName}</strong>.</p>
       <p class="mb-2"><i class="fas fa-user-friends mr-2" style="color:#ffd700"></i>${nextOpponentHtml}</p>
       ${
         isEnteringFinal
-          ? `<p class="mb-0"><i class="fas fa-baseball-ball mr-2" style="color:#ffd700"></i><strong>Finalist Perk Unlocked:</strong> Your Championship Final will be played with ball people, plus you’ve earned an official Finalist t-shirt!</p>`
+          ? `<p class="mb-0"><i class="fas fa-baseball-ball mr-2" style="color:#ffd700"></i><strong style="color:#ffd700">Finalist Perk Unlocked:</strong> Your Championship Final will be played with ball people, plus you’ve earned an official Finalist t-shirt!</p>`
           : `<p class="mb-0"><i class="fas fa-bolt mr-2" style="color:#ffd700"></i>Your bracket has been updated automatically.</p>`
       }
     `,
         };
       }
-
       function showVictoryFireworks(
         regRes,
         currentName,
