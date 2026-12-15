@@ -2483,6 +2483,7 @@
           const matchCount = bracketSize / Math.pow(2, rIdx + 1);
           const nextRoundWinners = [];
           const matchCards = [];
+          let lastWinnerPlayer = null;
 
           for (let m = 0; m < matchCount; m++) {
             const p1 = isFirstRound
@@ -2524,6 +2525,7 @@
             }
 
             if (winnerPlayer) {
+              lastWinnerPlayer = winnerPlayer;
               nextRoundWinners.push(winnerPlayer);
             } else {
               nextRoundWinners.push({
@@ -2548,13 +2550,12 @@
             title,
             isFinalRound,
             matchCards,
-            champion: isFinalRound ? winnerPlayer || nextRoundWinners[0] : null,
+            champion: isFinalRound ? lastWinnerPlayer : null,
           });
         });
 
         return { rounds, bracketSize };
       }
-
       function renderTournamentDraw(res) {
         const roster = res.roster || [];
         const matches = res.matches || [];
