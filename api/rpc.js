@@ -350,6 +350,43 @@ const handlers = {
   async getTournamentRegistrationStatus(_, user) {
     if (!user?.playerId) return { isRegistered: false };
 
+    const matchesRes = await pool.query(
+      `SELECT m.match_id, m.round_name, m.winner_id, m.loser_id, m.score,
+              w.first_name AS w_first, w.last_name AS w_last, w.photo_url AS w_photo, w.seed_number AS w_seed,
+              l.first_name AS l_first, l.last_name AS l_last, l.photo_url AS l_photo, l.seed_number AS l_seed
+       FROM sm_open_matches m
+       JOIN sm_open_players w ON m.winner_id = w.player_id
+       JOIN sm_open_players l ON m.loser_id = l.player_id
+       WHERE m.division_id = $1
+       ORDER BY m.match_id ASC`,
+      [divisionId],
+    );
+
+    const matches = matchesRes.rows.map((m) => ({
+      id: m.match_id,
+      roundName: m.round_name,
+      winnerId: m.winner_id,
+      loserId: m.loser_id,
+      winnerName: `${m.w_first || ""} ${m.w_last || ""}`.trim(),
+      loserName: `${m.l_first || ""} ${m.l_last || ""}`.trim(),
+      winnerPhoto:
+        m.w_photo || "https://bulma.io/images/placeholders/128x128.png",
+      loserPhoto:
+        m.l_photo || "https://bulma.io/images/placeholders/128x128.png",
+      winnerSeed: m.w_seed,
+      loserSeed: m.l_seed,
+      score: m.score || "",
+    }));
+
+    return {
+      isRegistered: true,
+      divisionId,
+      divisionName,
+      seedNumber,
+      roster,
+      matches,
+    };
+
     const regRes = await pool.query(
       `SELECT p.division_id, d.division_name, p.seed_number
        FROM sm_open_players p

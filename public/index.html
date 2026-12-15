@@ -1905,13 +1905,193 @@
             </div>
 
             <div class="field">
-              <label class="label">Score</label>
+              <div
+                class="is-flex is-justify-content-space-between is-align-items-center mb-2"
+              >
+                <label class="label mb-0">Match Score (You vs. Opponent)</label>
+                <button
+                  type="button"
+                  id="toggleSet3Btn"
+                  class="button is-small is-light is-rounded"
+                  onclick="toggleThirdSet()"
+                >
+                  <span class="icon is-small"><i class="fas fa-plus"></i></span>
+                  <span>Add 3rd Set / Tiebreak</span>
+                </button>
+              </div>
+
+              <!-- Set 1 -->
+              <div
+                class="box p-3 mb-2"
+                style="background: #f9fbfc; border: 1px solid #e2e8f0"
+              >
+                <div class="columns is-mobile is-vcentered is-variable is-2">
+                  <div class="column is-3">
+                    <span
+                      class="is-size-7 has-text-weight-bold"
+                      style="color: #004c54"
+                      >SET 1</span
+                    >
+                  </div>
+                  <div class="column">
+                    <label class="is-size-7 has-text-grey">Your Games</label>
+                    <div class="select is-small is-fullwidth">
+                      <select id="s1You" onchange="syncTennisScore()">
+                        <option value="">-</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6" selected>6</option>
+                        <option value="7">7</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="column">
+                    <label class="is-size-7 has-text-grey">Opp Games</label>
+                    <div class="select is-small is-fullwidth">
+                      <select id="s1Opp" onchange="syncTennisScore()">
+                        <option value="">-</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4" selected>4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Set 2 -->
+              <div
+                class="box p-3 mb-2"
+                style="background: #f9fbfc; border: 1px solid #e2e8f0"
+              >
+                <div class="columns is-mobile is-vcentered is-variable is-2">
+                  <div class="column is-3">
+                    <span
+                      class="is-size-7 has-text-weight-bold"
+                      style="color: #004c54"
+                      >SET 2</span
+                    >
+                  </div>
+                  <div class="column">
+                    <label class="is-size-7 has-text-grey">Your Games</label>
+                    <div class="select is-small is-fullwidth">
+                      <select id="s2You" onchange="syncTennisScore()">
+                        <option value="">-</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6" selected>6</option>
+                        <option value="7">7</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="column">
+                    <label class="is-size-7 has-text-grey">Opp Games</label>
+                    <div class="select is-small is-fullwidth">
+                      <select id="s2Opp" onchange="syncTennisScore()">
+                        <option value="">-</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Set 3 / 10-Point Match Tiebreak -->
+              <div
+                id="set3Box"
+                class="box p-3 mb-2"
+                style="
+                  display: none;
+                  background: #fffbeb;
+                  border: 1px solid #f6e05e;
+                "
+              >
+                <div class="columns is-mobile is-vcentered is-variable is-2">
+                  <div class="column is-3">
+                    <span
+                      class="is-size-7 has-text-weight-bold"
+                      style="color: #002b30"
+                      >SET 3 / TB</span
+                    >
+                  </div>
+                  <div class="column">
+                    <label class="is-size-7 has-text-grey">Your Score</label>
+                    <div class="select is-small is-fullwidth">
+                      <select id="s3You" onchange="syncTennisScore()">
+                        <option value="">-</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10" selected>10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="column">
+                    <label class="is-size-7 has-text-grey">Opp Score</label>
+                    <div class="select is-small is-fullwidth">
+                      <select id="s3Opp" onchange="syncTennisScore()">
+                        <option value="">-</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7" selected>7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <input
-                class="input"
+                type="hidden"
                 name="score"
-                placeholder="e.g. 6-4, 6-3 or 6-4, 4-6, 10-7"
+                id="smFormattedScore"
+                value="6-4, 6-0"
                 required
               />
+              <p class="help">
+                Formatted score:
+                <strong id="smScorePreview" style="color: #004c54"
+                  >6-4, 6-0</strong
+                >
+              </p>
             </div>
 
             <div class="field">
@@ -2118,6 +2298,70 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      function toggleThirdSet() {
+        const box = document.getElementById("set3Box");
+        const btn = document.getElementById("toggleSet3Btn");
+        if (!box) return;
+        const isHidden = box.style.display === "none";
+        box.style.display = isHidden ? "block" : "none";
+        if (btn) {
+          btn.innerHTML = isHidden
+            ? '<span class="icon is-small"><i class="fas fa-minus"></i></span><span>Remove 3rd Set</span>'
+            : '<span class="icon is-small"><i class="fas fa-plus"></i></span><span>Add 3rd Set / Tiebreak</span>';
+        }
+        syncTennisScore();
+      }
+
+      function syncTennisScore() {
+        const sets = [];
+        const s1You = document.getElementById("s1You")?.value;
+        const s1Opp = document.getElementById("s1Opp")?.value;
+        const s2You = document.getElementById("s2You")?.value;
+        const s2Opp = document.getElementById("s2Opp")?.value;
+        const set3Visible =
+          document.getElementById("set3Box")?.style.display !== "none";
+        const s3You = set3Visible
+          ? document.getElementById("s3You")?.value
+          : "";
+        const s3Opp = set3Visible
+          ? document.getElementById("s3Opp")?.value
+          : "";
+
+        if (s1You !== "" && s1Opp !== "") sets.push(`${s1You}-${s1Opp}`);
+        if (s2You !== "" && s2Opp !== "") sets.push(`${s2You}-${s2Opp}`);
+        if (set3Visible && s3You !== "" && s3Opp !== "")
+          sets.push(`${s3You}-${s3Opp}`);
+
+        const formatted = sets.join(", ");
+        const hiddenInput = document.getElementById("smFormattedScore");
+        const previewEl = document.getElementById("smScorePreview");
+        if (hiddenInput) hiddenInput.value = formatted;
+        if (previewEl) previewEl.textContent = formatted || "Select set scores";
+      }
+
+      function resetTennisScorePicker() {
+        const s1You = document.getElementById("s1You");
+        const s1Opp = document.getElementById("s1Opp");
+        const s2You = document.getElementById("s2You");
+        const s2Opp = document.getElementById("s2Opp");
+        const s3You = document.getElementById("s3You");
+        const s3Opp = document.getElementById("s3Opp");
+        const set3Box = document.getElementById("set3Box");
+        const btn = document.getElementById("toggleSet3Btn");
+
+        if (s1You) s1You.value = "6";
+        if (s1Opp) s1Opp.value = "4";
+        if (s2You) s2You.value = "6";
+        if (s2Opp) s2Opp.value = "0";
+        if (s3You) s3You.value = "10";
+        if (s3Opp) s3Opp.value = "7";
+        if (set3Box) set3Box.style.display = "none";
+        if (btn) {
+          btn.innerHTML =
+            '<span class="icon is-small"><i class="fas fa-plus"></i></span><span>Add 3rd Set / Tiebreak</span>';
+        }
+        syncTennisScore();
+      }
       function getBracketSize(playerCount) {
         if (playerCount <= 2) return 2;
         if (playerCount <= 4) return 4;
@@ -2193,8 +2437,127 @@
         loadTournamentDraw();
       }
 
+      const ROUND_TITLE_TO_DB = {
+        "Round of 16": "Round of 16",
+        "Quarter-Finals": "Quarter-Final",
+        "Semi-Finals": "Semi-Final",
+        "Championship Final": "Final",
+      };
+
+      function buildBracketRounds(divisionId, roster, matches = []) {
+        const count = roster.length;
+        if (count < 2) return { rounds: [], bracketSize: 0 };
+
+        const bracketSize = getBracketSize(count);
+        const roundTitles = getRoundTitles(bracketSize);
+        const firstRoundSlots = getDivisionDrawSlots(divisionId, roster);
+        const rosterByName = new Map(
+          roster.map((p) => [p.name.toLowerCase(), p]),
+        );
+
+        const findRecordedMatch = (roundTitle, p1Name, p2Name) => {
+          const dbRoundName = ROUND_TITLE_TO_DB[roundTitle] || roundTitle;
+          const a = (p1Name || "").toLowerCase();
+          const b = (p2Name || "").toLowerCase();
+          if (!a || !b) return null;
+
+          return (
+            matches.find((m) => {
+              const sameRound =
+                (m.roundName || "").toLowerCase() === dbRoundName.toLowerCase();
+              const w = (m.winnerName || "").toLowerCase();
+              const l = (m.loserName || "").toLowerCase();
+              return (
+                sameRound && ((w === a && l === b) || (w === b && l === a))
+              );
+            }) || null
+          );
+        };
+
+        const rounds = [];
+        let prevRoundWinners = [];
+
+        roundTitles.forEach((title, rIdx) => {
+          const isFirstRound = rIdx === 0;
+          const isFinalRound = rIdx === roundTitles.length - 1;
+          const matchCount = bracketSize / Math.pow(2, rIdx + 1);
+          const nextRoundWinners = [];
+          const matchCards = [];
+
+          for (let m = 0; m < matchCount; m++) {
+            const p1 = isFirstRound
+              ? firstRoundSlots[m * 2]
+              : prevRoundWinners[m * 2];
+            const p2 = isFirstRound
+              ? firstRoundSlots[m * 2 + 1]
+              : prevRoundWinners[m * 2 + 1];
+
+            let winnerPlayer = null;
+            let recordedScore = null;
+            let isByeAutoAdvance = false;
+
+            if (isFirstRound && p2?.isBye && p1 && !p1.isBye && !p1.isTbd) {
+              winnerPlayer = p1;
+              isByeAutoAdvance = true;
+            } else if (
+              p1 &&
+              p2 &&
+              !p1.isBye &&
+              !p2.isBye &&
+              !p1.isTbd &&
+              !p2.isTbd
+            ) {
+              const recorded = findRecordedMatch(title, p1.name, p2.name);
+              if (recorded) {
+                recordedScore = recorded.score;
+                const foundRoster = rosterByName.get(
+                  (recorded.winnerName || "").toLowerCase(),
+                );
+                winnerPlayer = foundRoster || {
+                  name: recorded.winnerName,
+                  photo:
+                    recorded.winnerPhoto ||
+                    "https://bulma.io/images/placeholders/128x128.png",
+                  seed: recorded.winnerSeed,
+                };
+              }
+            }
+
+            if (winnerPlayer) {
+              nextRoundWinners.push(winnerPlayer);
+            } else {
+              nextRoundWinners.push({
+                isTbd: true,
+                name: `${title.replace(/s$/, "")} ${m + 1} Winner`,
+              });
+            }
+
+            matchCards.push({
+              p1,
+              p2,
+              winnerName: winnerPlayer?.name || null,
+              score: recordedScore,
+              isByeAutoAdvance,
+              isFinalRound,
+              slotIndexBase: m * 2,
+            });
+          }
+
+          prevRoundWinners = nextRoundWinners;
+          rounds.push({
+            title,
+            isFinalRound,
+            matchCards,
+            champion: isFinalRound ? winnerPlayer || nextRoundWinners[0] : null,
+          });
+        });
+
+        return { rounds, bracketSize };
+      }
+
       function renderTournamentDraw(res) {
         const roster = res.roster || [];
+        const matches = res.matches || [];
         const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
 
         document.getElementById("draw-division-heading").innerText =
@@ -2212,11 +2575,9 @@
           return;
         }
 
-        const bracketSize = getBracketSize(roster.length);
-        const roundTitles = getRoundTitles(bracketSize);
-        const firstRoundSlots = getDivisionDrawSlots(res.divisionId, roster);
+        const { rounds } = buildBracketRounds(res.divisionId, roster, matches);
 
-        const renderSlot = (player, drawPos) => {
+        const renderSlot = (player, drawPos, winnerName) => {
           if (!player) {
             return `<div class="draw-slot"><span class="draw-tbd">TBD</span></div>`;
           }
@@ -2234,75 +2595,62 @@
           }
 
           const isMe = player.name.toLowerCase() === currentName.toLowerCase();
+          const isWinner =
+            winnerName &&
+            player.name.toLowerCase() === winnerName.toLowerCase();
           const seedBadge = player.seed ? `#${player.seed}` : `#${drawPos}`;
+
           return `
-      <div class="draw-slot ${isMe ? "is-me" : ""}">
+      <div class="draw-slot ${isMe ? "is-me" : ""}" style="${isWinner ? "border-left: 3px solid #16a34a;" : ""}">
         <div class="draw-slot-player">
           <span class="draw-seed">${seedBadge}</span>
           <img src="${player.photo}" alt="${player.name}" />
           <span class="player-name">${player.name}${isMe ? " (You)" : ""}</span>
         </div>
-        ${isMe ? '<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30">YOU</span>' : ""}
+        <div class="is-flex is-align-items-center" style="gap: 0.25rem;">
+          ${isWinner ? '<span class="tag is-success is-light is-small has-text-weight-bold">W</span>' : ""}
+          ${isMe ? '<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30">YOU</span>' : ""}
+        </div>
       </div>`;
         };
 
-        // Build all rounds dynamically from Round 1 up to the Championship Final
-        let columnsHtml = "";
-        let prevRoundWinners = [];
+        const columnsHtml = rounds
+          .map((round) => {
+            const matchesHtml = round.matchCards
+              .map((mc) => {
+                const isMyMatch =
+                  mc.p1?.name?.toLowerCase() === currentName.toLowerCase() ||
+                  mc.p2?.name?.toLowerCase() === currentName.toLowerCase();
 
-        roundTitles.forEach((title, rIdx) => {
-          const isFirstRound = rIdx === 0;
-          const isFinalRound = rIdx === roundTitles.length - 1;
-          const matchCount = bracketSize / Math.pow(2, rIdx + 1);
-          const nextRoundWinners = [];
-          let matchesHtml = "";
+                const scoreFooter = mc.score
+                  ? `<div style="background:#f0fdf4; color:#166534; font-size:0.75rem; font-weight:700; padding:0.25rem 0.7rem; border-top:1px solid #dcfce7;">Final Score: ${mc.score}</div>`
+                  : mc.isByeAutoAdvance
+                    ? `<div style="background:#f8fafc; color:#475569; font-size:0.72rem; font-weight:600; padding:0.22rem 0.7rem; border-top:1px solid #e2e8f0;">Advances via BYE</div>`
+                    : "";
 
-          for (let m = 0; m < matchCount; m++) {
-            let p1, p2;
-            if (isFirstRound) {
-              p1 = firstRoundSlots[m * 2];
-              p2 = firstRoundSlots[m * 2 + 1];
-            } else {
-              p1 = prevRoundWinners[m * 2];
-              p2 = prevRoundWinners[m * 2 + 1];
-            }
+                return `
+            <div class="draw-match-card ${isMyMatch ? "is-user-match" : ""}" ${round.isFinalRound ? 'style="border-left: 5px solid #ffd700;"' : ""}>
+              ${renderSlot(mc.p1, mc.slotIndexBase + 1, mc.winnerName)}
+              ${renderSlot(mc.p2, mc.slotIndexBase + 2, mc.winnerName)}
+              ${scoreFooter}
+            </div>`;
+              })
+              .join("");
 
-            // If opponent has a BYE in Round 1, p1 automatically advances to Round 2
-            if (isFirstRound && p2?.isBye) {
-              nextRoundWinners.push(p1);
-            } else {
-              nextRoundWinners.push({
-                isTbd: true,
-                name: `${title.replace(/s$/, "")} ${m + 1} Winner`,
-              });
-            }
+            const headerLabel = round.isFinalRound
+              ? `<i class="fas fa-trophy mr-1"></i> ${round.title}`
+              : round.title;
 
-            const isMyMatch =
-              p1?.name?.toLowerCase() === currentName.toLowerCase() ||
-              p2?.name?.toLowerCase() === currentName.toLowerCase();
-
-            matchesHtml += `
-        <div class="draw-match-card ${isMyMatch ? "is-user-match" : ""}" ${isFinalRound ? 'style="border-left: 5px solid #ffd700;"' : ""}>
-          ${renderSlot(p1, m * 2 + 1)}
-          ${renderSlot(p2, m * 2 + 2)}
+            return `
+        <div class="draw-round-col">
+          <div class="draw-round-header">${headerLabel}</div>
+          <div class="draw-matches-stack">${matchesHtml}</div>
         </div>`;
-          }
-
-          prevRoundWinners = nextRoundWinners;
-
-          const headerLabel = isFinalRound
-            ? `<i class="fas fa-trophy mr-1"></i> ${title}`
-            : title;
-
-          columnsHtml += `
-      <div class="draw-round-col">
-        <div class="draw-round-header">${headerLabel}</div>
-        <div class="draw-matches-stack">${matchesHtml}</div>
-      </div>`;
-        });
+          })
+          .join("");
 
         document.getElementById("sm-draw-bracket-container").innerHTML = `
-    <div class="draw-bracket-grid" style="--cols: ${roundTitles.length};">
+    <div class="draw-bracket-grid" style="--cols: ${rounds.length};">
       ${columnsHtml}
     </div>
     <div class="has-text-right mt-4">
@@ -2317,6 +2665,7 @@
     </div>
   `;
       }
+
       function loadTournamentDraw() {
         const container = document.getElementById("sm-draw-bracket-container");
         if (!container) return;
@@ -2947,128 +3296,6 @@
           .getElementById("joinLeagueModal")
           .classList.remove("is-active");
       }
-      function getDrawMatchupInfo(divisionId) {
-        const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
-        if (!divisionId || !currentName) return null;
-
-        try {
-          const order = JSON.parse(
-            localStorage.getItem(`sm_open_draw_v2_div_${divisionId}`) || "null",
-          );
-          if (!Array.isArray(order) || order.length < 2) return null;
-
-          const bracketSize = getBracketSize(order.length);
-          const numMatches = bracketSize / 2;
-          const numByes = bracketSize - order.length;
-          const roundMap = {
-            2: "Final",
-            4: "Semi-Final",
-            8: "Quarter-Final",
-            16: "Round of 16",
-          };
-
-          const slots = [];
-          let pIdx = 0;
-          for (let m = 0; m < numMatches; m++) {
-            slots.push(order[pIdx++]);
-            slots.push(m < numByes ? "__BYE__" : order[pIdx++]);
-          }
-
-          const myIndex = slots.findIndex(
-            (n) => n && n.toLowerCase() === currentName.toLowerCase(),
-          );
-          if (myIndex === -1) return null;
-
-          const oppIndex = myIndex % 2 === 0 ? myIndex + 1 : myIndex - 1;
-          const oppName = slots[oppIndex];
-
-          // If user got a Round 1 BYE, advance their default round by 1
-          if (oppName === "__BYE__") {
-            const nextRoundMap = {
-              4: "Final",
-              8: "Semi-Final",
-              16: "Quarter-Final",
-            };
-            return {
-              roundName: nextRoundMap[bracketSize] || "Final",
-              opponentName: null,
-            };
-          }
-
-          return {
-            roundName: roundMap[bracketSize] || "Round of 16",
-            opponentName: oppName,
-          };
-        } catch {
-          return null;
-        }
-      }
-      function openModal() {
-        if (!window.__CURRENT_PLAYER__) {
-          openLoginModal();
-          return;
-        }
-        document.getElementById("matchModal").classList.add("is-active");
-
-        const divDisplay = document.getElementById("smMatchDivisionDisplay");
-        const divHidden = document.getElementById("smMatchDivisionSelect");
-        const roundInput = document.getElementById("smRoundSelect");
-        const oppDisplay = document.getElementById("oppDisplay");
-        const oppHidden = document.getElementById("oppSelect");
-        const submitBtn = document.getElementById("submitBtn");
-
-        const userDivId = window.__CURRENT_PLAYER__.divisionId
-          ? String(window.__CURRENT_PLAYER__.divisionId)
-          : "";
-
-        if (divDisplay) divDisplay.value = "Loading...";
-        if (divHidden) divHidden.value = userDivId;
-        if (roundInput) roundInput.value = "Loading...";
-        if (oppDisplay) oppDisplay.value = "Loading...";
-        if (oppHidden) oppHidden.value = "";
-        if (submitBtn) submitBtn.disabled = true;
-
-        google.script.run
-          .withFailureHandler((err) => {
-            console.error("Modal load error:", err.message);
-            if (oppDisplay) oppDisplay.value = "Error loading match info";
-          })
-          .withSuccessHandler(function (data) {
-            const matchedDiv = (data.divisions || []).find(
-              (d) => String(d.id) === userDivId,
-            );
-            if (divDisplay) {
-              divDisplay.value = matchedDiv
-                ? matchedDiv.name
-                : "Unassigned Division";
-            }
-
-            const matchup = getDrawMatchupInfo(userDivId);
-            if (roundInput) {
-              roundInput.value = matchup?.roundName || "Round of 16";
-            }
-
-            if (matchup?.opponentName && Array.isArray(data.players)) {
-              const matchedPlayer = data.players.find(
-                (p) =>
-                  p.name.toLowerCase() === matchup.opponentName.toLowerCase(),
-              );
-              if (matchedPlayer) {
-                if (oppDisplay) oppDisplay.value = matchedPlayer.name;
-                if (oppHidden) oppHidden.value = String(matchedPlayer.id);
-                if (submitBtn) submitBtn.disabled = false;
-                return;
-              }
-            }
-
-            if (oppDisplay) {
-              oppDisplay.value = "Waiting for next round opponent (BYE / TBD)";
-            }
-            if (oppHidden) oppHidden.value = "";
-            if (submitBtn) submitBtn.disabled = true;
-          })
-          .getSmOpenMatchFormData(userDivId);
-      }
       function closeModal() {
         document.getElementById("matchModal").classList.remove("is-active");
       }
@@ -3134,9 +3361,146 @@
             </nav>`;
         mainDiv.insertAdjacentHTML("beforeend", leagueHtml);
       }
+      function findCurrentUserMatchup(res, currentName) {
+        const { rounds } = buildBracketRounds(
+          res.divisionId,
+          res.roster || [],
+          res.matches || [],
+        );
+        const meLower = (currentName || "").trim().toLowerCase();
+        if (!meLower || !rounds.length) return null;
+
+        for (const round of rounds) {
+          for (const mc of round.matchCards) {
+            const p1Lower = (mc.p1?.name || "").toLowerCase();
+            const p2Lower = (mc.p2?.name || "").toLowerCase();
+            if (p1Lower !== meLower && p2Lower !== meLower) continue;
+
+            if (mc.winnerName) {
+              if (mc.winnerName.toLowerCase() !== meLower) {
+                return { eliminated: true };
+              }
+              break;
+            }
+
+            const opponentName =
+              p1Lower === meLower ? mc.p2?.name : mc.p1?.name;
+            if (
+              !opponentName ||
+              opponentName === "BYE" ||
+              mc.p1?.isTbd ||
+              mc.p2?.isTbd
+            ) {
+              return {
+                roundName: ROUND_TITLE_TO_DB[round.title] || round.title,
+                opponentName: null,
+              };
+            }
+
+            return {
+              roundName: ROUND_TITLE_TO_DB[round.title] || round.title,
+              opponentName,
+            };
+          }
+        }
+
+        return { championReached: true };
+      }
+
+      function openModal() {
+        if (!window.__CURRENT_PLAYER__) {
+          openLoginModal();
+          return;
+        }
+        if (typeof resetTennisScorePicker === "function") {
+          resetTennisScorePicker();
+        }
+        document.getElementById("matchModal").classList.add("is-active");
+
+        const divDisplay = document.getElementById("smMatchDivisionDisplay");
+        const divHidden = document.getElementById("smMatchDivisionSelect");
+        const roundInput = document.getElementById("smRoundSelect");
+        const oppDisplay = document.getElementById("oppDisplay");
+        const oppHidden = document.getElementById("oppSelect");
+        const submitBtn = document.getElementById("submitBtn");
+
+        const currentName = window.__CURRENT_PLAYER__.name || "";
+        const userDivId = window.__CURRENT_PLAYER__.divisionId
+          ? String(window.__CURRENT_PLAYER__.divisionId)
+          : "";
+
+        if (divDisplay) divDisplay.value = "Loading...";
+        if (divHidden) divHidden.value = userDivId;
+        if (roundInput) roundInput.value = "Loading...";
+        if (oppDisplay) oppDisplay.value = "Loading...";
+        if (oppHidden) oppHidden.value = "";
+        if (submitBtn) submitBtn.disabled = true;
+
+        google.script.run
+          .withFailureHandler((err) => {
+            console.error("Modal load error:", err.message);
+            if (oppDisplay) oppDisplay.value = "Error loading match info";
+          })
+          .withSuccessHandler(function (regRes) {
+            if (!regRes || !regRes.isRegistered) {
+              if (divDisplay) divDisplay.value = "Not Registered";
+              if (roundInput) roundInput.value = "-";
+              if (oppDisplay) oppDisplay.value = "Register for SM Open first";
+              return;
+            }
+
+            if (divDisplay)
+              divDisplay.value = regRes.divisionName || "Division";
+            if (divHidden) divHidden.value = String(regRes.divisionId);
+
+            const matchup = findCurrentUserMatchup(regRes, currentName);
+            if (!matchup || matchup.eliminated || matchup.championReached) {
+              if (roundInput) roundInput.value = "-";
+              if (oppDisplay) {
+                oppDisplay.value = matchup?.eliminated
+                  ? "Tournament run completed"
+                  : "No pending opponent in draw";
+              }
+              return;
+            }
+
+            if (roundInput) roundInput.value = matchup.roundName;
+
+            if (!matchup.opponentName) {
+              if (oppDisplay)
+                oppDisplay.value = "Waiting for opponent in next round";
+              return;
+            }
+
+            google.script.run
+              .withSuccessHandler(function (formData) {
+                const matchedPlayer = (formData.players || []).find(
+                  (p) =>
+                    p.name.toLowerCase() === matchup.opponentName.toLowerCase(),
+                );
+                if (matchedPlayer) {
+                  if (oppDisplay) oppDisplay.value = matchedPlayer.name;
+                  if (oppHidden) oppHidden.value = String(matchedPlayer.id);
+                  if (submitBtn) submitBtn.disabled = false;
+                } else {
+                  if (oppDisplay) oppDisplay.value = matchup.opponentName;
+                }
+              })
+              .getSmOpenMatchFormData(String(regRes.divisionId));
+          })
+          .getTournamentRegistrationStatus();
+      }
+
       function handleFormSubmit(formObject) {
+        if (typeof syncTennisScore === "function") {
+          syncTennisScore();
+        }
         if (!formObject.divisionId.value || !formObject.loserId.value) {
           alert("No active opponent is scheduled for your current round yet.");
+          return;
+        }
+        if (!formObject.score.value) {
+          alert("Please enter set scores before submitting.");
           return;
         }
         const submitBtn = document.getElementById("submitBtn");
@@ -3155,12 +3519,14 @@
             if (submitBtn) submitBtn.classList.remove("is-loading");
             alert("Submission Error: " + err.message);
           })
-          .withSuccessHandler(function (response) {
+          .withSuccessHandler(function () {
             if (submitBtn) submitBtn.classList.remove("is-loading");
-            alert(response);
             closeModal();
             formObject.reset();
-            showPage("champions-page");
+            if (typeof resetTennisScorePicker === "function") {
+              resetTennisScorePicker();
+            }
+            showPage("sm-open-draw-page");
           })
           .submitMatchFromWeb(formData);
       }
