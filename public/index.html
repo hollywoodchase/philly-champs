@@ -1830,34 +1830,78 @@
           >
             <div class="field">
               <label class="label">Division</label>
-              <div class="select is-fullwidth">
-                <select name="divisionId" id="smMatchDivisionSelect" required>
-                  <option value="">Select Division...</option>
-                </select>
+              <div class="control has-icons-right">
+                <input
+                  class="input"
+                  type="text"
+                  id="smMatchDivisionDisplay"
+                  readonly
+                  style="
+                    background-color: #f4f7f8;
+                    color: #00363d;
+                    font-weight: 600;
+                    cursor: not-allowed;
+                  "
+                />
+                <input
+                  type="hidden"
+                  name="divisionId"
+                  id="smMatchDivisionSelect"
+                  required
+                />
+                <span class="icon is-small is-right"
+                  ><i class="fas fa-lock"></i
+                ></span>
               </div>
             </div>
 
             <div class="field">
               <label class="label">Round</label>
-              <div class="select is-fullwidth">
-                <select name="roundName" id="smRoundSelect" required>
-                  <option value="">Select Round...</option>
-                  <option value="Round of 16">Round of 16</option>
-                  <option value="Quarter-Final">Quarter-Final</option>
-                  <option value="Semi-Final">Semi-Final</option>
-                  <option value="Final">Final</option>
-                </select>
+              <div class="control has-icons-right">
+                <input
+                  class="input"
+                  type="text"
+                  name="roundName"
+                  id="smRoundSelect"
+                  readonly
+                  required
+                  style="
+                    background-color: #f4f7f8;
+                    color: #00363d;
+                    font-weight: 600;
+                    cursor: not-allowed;
+                  "
+                />
+                <span class="icon is-small is-right"
+                  ><i class="fas fa-lock"></i
+                ></span>
               </div>
             </div>
 
             <div class="field">
               <label class="label">Opponent (Defeated Player)</label>
-              <div class="select is-fullwidth">
-                <select name="loserId" id="oppSelect" required>
-                  <option value="">Select a Division First...</option>
-                </select>
+              <div class="control has-icons-right">
+                <input
+                  class="input"
+                  type="text"
+                  id="oppDisplay"
+                  readonly
+                  style="
+                    background-color: #f4f7f8;
+                    color: #00363d;
+                    font-weight: 600;
+                    cursor: not-allowed;
+                  "
+                />
+                <input type="hidden" name="loserId" id="oppSelect" required />
+                <span class="icon is-small is-right"
+                  ><i class="fas fa-lock"></i
+                ></span>
               </div>
-              <p class="help">You are recorded as the match winner.</p>
+              <p class="help">
+                Auto-matched from your current draw. You are recorded as the
+                match winner.
+              </p>
             </div>
 
             <div class="field">
@@ -2576,7 +2620,7 @@
               "You\u2019re In!",
               "Your account is set up and your spot in the <strong>" +
                 divisionName +
-                "</strong> Tournament draw is reserved for April 10, 2027.",
+                "</strong> tournament draw is reserved for April 10, 2027.",
             );
           })
           .registerForStrawberryMansionOpen(payload);
@@ -2966,107 +3010,65 @@
         }
         document.getElementById("matchModal").classList.add("is-active");
 
-        const divSelect = document.getElementById("smMatchDivisionSelect");
-        const roundSelect = document.getElementById("smRoundSelect");
-        const oppSelect = document.getElementById("oppSelect");
+        const divDisplay = document.getElementById("smMatchDivisionDisplay");
+        const divHidden = document.getElementById("smMatchDivisionSelect");
+        const roundInput = document.getElementById("smRoundSelect");
+        const oppDisplay = document.getElementById("oppDisplay");
+        const oppHidden = document.getElementById("oppSelect");
+        const submitBtn = document.getElementById("submitBtn");
+
         const userDivId = window.__CURRENT_PLAYER__.divisionId
           ? String(window.__CURRENT_PLAYER__.divisionId)
           : "";
 
-        if (roundSelect && !roundSelect.value) {
-          roundSelect.value = "Round of 16";
-        }
-        if (oppSelect) {
-          oppSelect.innerHTML = userDivId
-            ? '<option value="">Loading division players...</option>'
-            : '<option value="">Select a Division First...</option>';
-        }
+        if (divDisplay) divDisplay.value = "Loading...";
+        if (divHidden) divHidden.value = userDivId;
+        if (roundInput) roundInput.value = "Loading...";
+        if (oppDisplay) oppDisplay.value = "Loading...";
+        if (oppHidden) oppHidden.value = "";
+        if (submitBtn) submitBtn.disabled = true;
 
         google.script.run
-          .withFailureHandler((err) =>
-            console.error("Modal load error:", err.message),
-          )
+          .withFailureHandler((err) => {
+            console.error("Modal load error:", err.message);
+            if (oppDisplay) oppDisplay.value = "Error loading match info";
+          })
           .withSuccessHandler(function (data) {
-            if (divSelect && data.divisions) {
-              divSelect.innerHTML =
-                '<option value="">Select Division...</option>' +
-                data.divisions
-                  .map((d) => `<option value="${d.id}">${d.name}</option>`)
-                  .join("");
+            const matchedDiv = (data.divisions || []).find(
+              (d) => String(d.id) === userDivId,
+            );
+            if (divDisplay) {
+              divDisplay.value = matchedDiv
+                ? matchedDiv.name
+                : "Unassigned Division";
+            }
 
-              if (userDivId) {
-                divSelect.value = userDivId;
+            const matchup = getDrawMatchupInfo(userDivId);
+            if (roundInput) {
+              roundInput.value = matchup?.roundName || "Round of 16";
+            }
+
+            if (matchup?.opponentName && Array.isArray(data.players)) {
+              const matchedPlayer = data.players.find(
+                (p) =>
+                  p.name.toLowerCase() === matchup.opponentName.toLowerCase(),
+              );
+              if (matchedPlayer) {
+                if (oppDisplay) oppDisplay.value = matchedPlayer.name;
+                if (oppHidden) oppHidden.value = String(matchedPlayer.id);
+                if (submitBtn) submitBtn.disabled = false;
+                return;
               }
             }
 
-            if (oppSelect && userDivId) {
-              if (data.players && data.players.length > 0) {
-                oppSelect.innerHTML =
-                  '<option value="">Select Opponent...</option>' +
-                  data.players
-                    .map((p) => `<option value="${p.id}">${p.name}</option>`)
-                    .join("");
-
-                const matchup = getDrawMatchupInfo(userDivId);
-                if (roundSelect) {
-                  roundSelect.value = matchup?.roundName || "Round of 16";
-                }
-                if (matchup?.opponentName) {
-                  const matchedPlayer = data.players.find(
-                    (p) =>
-                      p.name.toLowerCase() ===
-                      matchup.opponentName.toLowerCase(),
-                  );
-                  if (matchedPlayer) {
-                    oppSelect.value = String(matchedPlayer.id);
-                  }
-                }
-              } else {
-                oppSelect.innerHTML =
-                  '<option value="">No other registered players in this division</option>';
-              }
+            if (oppDisplay) {
+              oppDisplay.value = "Waiting for next round opponent (BYE / TBD)";
             }
+            if (oppHidden) oppHidden.value = "";
+            if (submitBtn) submitBtn.disabled = true;
           })
           .getSmOpenMatchFormData(userDivId);
       }
-      document.addEventListener("DOMContentLoaded", function () {
-        const divSelect = document.getElementById("smMatchDivisionSelect");
-        if (divSelect) {
-          divSelect.addEventListener("change", function () {
-            const selectedDivision = this.value;
-            const oppSelect = document.getElementById("oppSelect");
-            if (!oppSelect) return;
-
-            if (!selectedDivision) {
-              oppSelect.innerHTML =
-                '<option value="">Select a Division First...</option>';
-              return;
-            }
-
-            oppSelect.innerHTML =
-              '<option value="">Loading division players...</option>';
-            google.script.run
-              .withFailureHandler((err) => {
-                alert("Error loading opponents: " + err.message);
-                oppSelect.innerHTML =
-                  '<option value="">Error loading opponents</option>';
-              })
-              .withSuccessHandler(function (data) {
-                if (data.players && data.players.length > 0) {
-                  oppSelect.innerHTML =
-                    '<option value="">Select Opponent...</option>' +
-                    data.players
-                      .map((p) => `<option value="${p.id}">${p.name}</option>`)
-                      .join("");
-                } else {
-                  oppSelect.innerHTML =
-                    '<option value="">No other registered players in this division</option>';
-                }
-              })
-              .getSmOpenMatchFormData(selectedDivision);
-          });
-        }
-      });
       function closeModal() {
         document.getElementById("matchModal").classList.remove("is-active");
       }
@@ -3133,6 +3135,10 @@
         mainDiv.insertAdjacentHTML("beforeend", leagueHtml);
       }
       function handleFormSubmit(formObject) {
+        if (!formObject.divisionId.value || !formObject.loserId.value) {
+          alert("No active opponent is scheduled for your current round yet.");
+          return;
+        }
         const submitBtn = document.getElementById("submitBtn");
         if (submitBtn) submitBtn.classList.add("is-loading");
 
