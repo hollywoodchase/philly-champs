@@ -2641,36 +2641,14 @@
         if (count < 2) return [];
 
         const bracketSize = getBracketSize(count);
-        const storageKey = `sm_open_draw_v2_div_${divisionId}`;
-        const rosterNames = roster.map((p) => p.name);
-        let savedOrder = null;
 
-        try {
-          savedOrder = JSON.parse(localStorage.getItem(storageKey) || "null");
-        } catch {}
+        // Use consistent DB order (seeded first, then registration order) so all browsers share the same draw
+        const players = [...roster].sort((a, b) => {
+          const seedA = a.seed ?? Number.MAX_SAFE_INTEGER;
+          const seedB = b.seed ?? Number.MAX_SAFE_INTEGER;
+          return seedA - seedB;
+        });
 
-        const isSameRoster =
-          Array.isArray(savedOrder) &&
-          savedOrder.length === rosterNames.length &&
-          rosterNames.every((name) => savedOrder.includes(name));
-
-        let orderedNames = savedOrder;
-        if (!isSameRoster) {
-          orderedNames = [...rosterNames];
-          for (let i = orderedNames.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [orderedNames[i], orderedNames[j]] = [
-              orderedNames[j],
-              orderedNames[i],
-            ];
-          }
-          localStorage.setItem(storageKey, JSON.stringify(orderedNames));
-        }
-
-        const byName = new Map(roster.map((p) => [p.name, p]));
-        const players = orderedNames.map((name) => byName.get(name));
-
-        // Distribute BYEs evenly across the top matches: (bracketSize - count) matches get 1 player + BYE
         const numMatches = bracketSize / 2;
         const numByes = bracketSize - count;
         const slots = [];
@@ -3646,13 +3624,27 @@
             </nav>`;
         mainDiv.insertAdjacentHTML("beforeend", leagueHtml);
       }
+
       function findCurrentUserMatchup(res, currentName) {
+        const meLower = (currentName || "").trim().toLowerCase();
+        const meId = Number(window.__CURRENT_PLAYER__?.id || 0);
+        const matches = res.matches || [];
+
+        // 1. Direct database check: if the user lost ANY recorded match in this division, they are eliminated
+        const lostMatch = matches.find(
+          (m) =>
+            (meId && Number(m.loserId) === meId) ||
+            (meLower && (m.loserName || "").trim().toLowerCase() === meLower),
+        );
+        if (lostMatch) {
+          return { eliminated: true };
+        }
+
         const { rounds } = buildBracketRounds(
           res.divisionId,
           res.roster || [],
-          res.matches || [],
+          matches,
         );
-        const meLower = (currentName || "").trim().toLowerCase();
         if (!meLower || !rounds.length) return null;
 
         for (const round of rounds) {
