@@ -1714,11 +1714,14 @@
           <!-- Hidden Center Buttons Revealed When Logo Splits -->
           <div class="arena-reveal-panel">
             <button
+              id="arenaPrimaryBtn"
               class="button arena-big-btn is-gold"
-              onclick="window.showPage('sm-open-draw-page')"
+              onclick="handleArenaPrimaryAction()"
             >
-              <span class="icon"><i class="fas fa-sitemap"></i></span>
-              <span>View My Tournament Draw</span>
+              <span class="icon"
+                ><i id="arenaPrimaryIcon" class="fas fa-user-plus"></i
+              ></span>
+              <span id="arenaPrimaryLabel">Register Now</span>
             </button>
 
             <button
@@ -2553,6 +2556,28 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      function syncArenaHomeCTA() {
+        const isLoggedIn = Boolean(window.__CURRENT_PLAYER__);
+        const labelEl = document.getElementById("arenaPrimaryLabel");
+        const iconEl = document.getElementById("arenaPrimaryIcon");
+
+        if (labelEl) {
+          labelEl.textContent = isLoggedIn
+            ? "View My Tournament Draw"
+            : "Register Now";
+        }
+        if (iconEl) {
+          iconEl.className = isLoggedIn ? "fas fa-sitemap" : "fas fa-user-plus";
+        }
+      }
+
+      function handleArenaPrimaryAction() {
+        if (window.__CURRENT_PLAYER__) {
+          window.showPage("sm-open-draw-page");
+        } else {
+          window.showPage("register-page");
+        }
+      }
       let arenaMuted = false;
       let siriusSynthTimer = null;
       let siriusAudioCtx = null;
