@@ -150,17 +150,39 @@
         clip-path: inset(50% 0 0 0);
       }
 
-      /* Glowing Horizontal Split Seam */
+      /* Full-Width Pulsing Horizontal Split Seam */
       .arena-split-seam {
         position: absolute;
         top: 50%;
-        left: -6%;
-        right: -6%;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, #ffd700, transparent);
-        box-shadow: 0 0 14px #ffd700;
-        transform: translateY(-50%);
-        transition: opacity 0.3s ease;
+        left: 50%;
+        width: 100vw;
+        height: 2.5px;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 215, 0, 0.15) 0%,
+          #ffd700 25%,
+          #fff3a1 50%,
+          #ffd700 75%,
+          rgba(255, 215, 0, 0.15) 100%
+        );
+        transform: translate(-50%, -50%);
+        animation: seamPulse 1.8s infinite ease-in-out;
+        transition: opacity 0.25s ease;
+        z-index: 6;
+      }
+
+      @keyframes seamPulse {
+        0%,
+        100% {
+          opacity: 0.45;
+          box-shadow: 0 0 8px rgba(255, 215, 0, 0.45);
+        }
+        50% {
+          opacity: 1;
+          box-shadow:
+            0 0 18px #ffd700,
+            0 0 32px rgba(255, 215, 0, 0.85);
+        }
       }
 
       .arena-tap-hint {
@@ -172,8 +194,9 @@
         letter-spacing: 2.2px;
         text-transform: uppercase;
         animation: arenaPulse 1.8s infinite ease-in-out;
-        transition: opacity 0.25s ease;
+        transition: opacity 0.2s ease;
       }
+
       @keyframes arenaPulse {
         0%,
         100% {
@@ -184,7 +207,7 @@
         }
       }
 
-      /* Opened State: Top & Bottom Halves Slide Apart */
+      /* Opened State: Top & Bottom Halves Slide Apart + Hide Seam & Hint */
       .arena-stage.is-opened .arena-logo-half.is-top {
         transform: translateY(-62%);
         opacity: 0.18;
@@ -195,7 +218,9 @@
       }
       .arena-stage.is-opened .arena-split-seam,
       .arena-stage.is-opened .arena-tap-hint {
-        opacity: 0;
+        animation: none !important;
+        opacity: 0 !important;
+        visibility: hidden;
       }
 
       /* Corner Mute / Unmute Button */
