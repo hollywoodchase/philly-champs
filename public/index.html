@@ -1944,7 +1944,7 @@
                         <option value="3">3</option>
                         <option value="4">4</option>
                         <option value="5">5</option>
-                        <option value="6" selected>6</option>
+                        <option value="6">6</option>
                         <option value="7">7</option>
                       </select>
                     </div>
@@ -1958,7 +1958,7 @@
                         <option value="1">1</option>
                         <option value="2">2</option>
                         <option value="3">3</option>
-                        <option value="4" selected>4</option>
+                        <option value="4">4</option>
                         <option value="5">5</option>
                         <option value="6">6</option>
                         <option value="7">7</option>
@@ -1992,7 +1992,7 @@
                         <option value="3">3</option>
                         <option value="4">4</option>
                         <option value="5">5</option>
-                        <option value="6" selected>6</option>
+                        <option value="6">6</option>
                         <option value="7">7</option>
                       </select>
                     </div>
@@ -2049,7 +2049,7 @@
                         <option value="7">7</option>
                         <option value="8">8</option>
                         <option value="9">9</option>
-                        <option value="10" selected>10</option>
+                        <option value="10">10</option>
                         <option value="11">11</option>
                         <option value="12">12</option>
                       </select>
@@ -2067,7 +2067,7 @@
                         <option value="4">4</option>
                         <option value="5">5</option>
                         <option value="6">6</option>
-                        <option value="7" selected>7</option>
+                        <option value="7">7</option>
                         <option value="8">8</option>
                         <option value="9">9</option>
                         <option value="10">10</option>
@@ -2340,21 +2340,14 @@
       }
 
       function resetTennisScorePicker() {
-        const s1You = document.getElementById("s1You");
-        const s1Opp = document.getElementById("s1Opp");
-        const s2You = document.getElementById("s2You");
-        const s2Opp = document.getElementById("s2Opp");
-        const s3You = document.getElementById("s3You");
-        const s3Opp = document.getElementById("s3Opp");
+        const ids = ["s1You", "s1Opp", "s2You", "s2Opp", "s3You", "s3Opp"];
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+
         const set3Box = document.getElementById("set3Box");
         const btn = document.getElementById("toggleSet3Btn");
-
-        if (s1You) s1You.value = "6";
-        if (s1Opp) s1Opp.value = "4";
-        if (s2You) s2You.value = "6";
-        if (s2Opp) s2Opp.value = "0";
-        if (s3You) s3You.value = "10";
-        if (s3Opp) s3Opp.value = "7";
         if (set3Box) set3Box.style.display = "none";
         if (btn) {
           btn.innerHTML =
@@ -2362,6 +2355,7 @@
         }
         syncTennisScore();
       }
+
       function getBracketSize(playerCount) {
         if (playerCount <= 2) return 2;
         if (playerCount <= 4) return 4;
