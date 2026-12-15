@@ -1057,7 +1057,7 @@
             class="tag is-warning is-medium has-text-weight-bold mb-3"
             style="color: #002b30"
           >
-            APRIL 10, 2027 • STRAWBERRY MANSION COURTS
+            KICKING OFF APRIL 10, 2027 • STRAWBERRY MANSION COURTS
           </span>
           <h1 class="title is-2 saira-champ-title has-text-white mb-2">
             WHAT YOU’RE PLAYING FOR
@@ -1354,8 +1354,9 @@
           </p>
           <div class="buttons is-centered" style="gap: 1rem">
             <button
+              id="prizesPrimaryBtn"
               class="button is-warning is-medium has-text-weight-bold"
-              onclick="window.showPage('sm-open-draw-page')"
+              onclick="handlePrizesPrimaryAction()"
               style="
                 background-color: #ffd700;
                 color: #002b30;
@@ -1365,8 +1366,10 @@
                 box-shadow: 0 6px 16px rgba(255, 215, 0, 0.35);
               "
             >
-              <span class="icon"><i class="fas fa-sitemap"></i></span>
-              <span>VIEW TOURNAMENT DRAW</span>
+              <span class="icon"
+                ><i id="prizesPrimaryIcon" class="fas fa-user-plus"></i
+              ></span>
+              <span id="prizesPrimaryLabel">REGISTER NOW</span>
             </button>
 
             <button
