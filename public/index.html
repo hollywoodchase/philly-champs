@@ -2808,6 +2808,7 @@
         return { rounds, bracketSize };
       }
       function renderTournamentDraw(res) {
+        refreshSubmitScoreButtonVisibility(res);
         const roster = res.roster || [];
         const matches = res.matches || [];
         const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
@@ -3128,11 +3129,53 @@
           registerLink.style.display = isLoggedIn ? "none" : "flex";
         if (loginLink) loginLink.style.display = isLoggedIn ? "none" : "flex";
         if (logoutLink) logoutLink.style.display = isLoggedIn ? "flex" : "none";
-        if (submitNavBtn)
-          submitNavBtn.style.display = isLoggedIn ? "block" : "none";
+        if (submitNavBtn) {
+          if (!isLoggedIn) {
+            submitNavBtn.style.display = "none";
+          } else {
+            refreshSubmitScoreButtonVisibility();
+          }
+        }
         const drawLink = document.getElementById("nav-draw-link");
         if (drawLink) drawLink.style.display = isLoggedIn ? "flex" : "none";
       }
+
+      function refreshSubmitScoreButtonVisibility(regRes = null) {
+        const submitNavBtn = document.getElementById(
+          "nav-action-btn-container",
+        );
+        const player = window.__CURRENT_PLAYER__;
+        if (!submitNavBtn) return;
+
+        if (!player) {
+          submitNavBtn.style.display = "none";
+          return;
+        }
+
+        const applyVisibility = (statusRes) => {
+          if (!statusRes || !statusRes.isRegistered) {
+            submitNavBtn.style.display = "none";
+            return;
+          }
+
+          const matchup = findCurrentUserMatchup(statusRes, player.name || "");
+          const canSubmit =
+            matchup && !matchup.eliminated && !matchup.championReached;
+          submitNavBtn.style.display = canSubmit ? "block" : "none";
+        };
+
+        if (regRes) {
+          applyVisibility(regRes);
+        } else {
+          google.script.run
+            .withFailureHandler(() => {
+              submitNavBtn.style.display = "none";
+            })
+            .withSuccessHandler(applyVisibility)
+            .getTournamentRegistrationStatus();
+        }
+      }
+
       function openLoginModal() {
         document.getElementById("loginModal").classList.add("is-active");
       }
