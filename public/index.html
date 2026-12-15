@@ -2688,11 +2688,6 @@
         return slots;
       }
 
-      function reshuffleTournamentDraw(divisionId) {
-        localStorage.removeItem(`sm_open_draw_v2_div_${divisionId}`);
-        loadTournamentDraw();
-      }
-
       const ROUND_TITLE_TO_DB = {
         "Round of 16": "Round of 16",
         "Quarter-Finals": "Quarter-Final",
@@ -2909,16 +2904,6 @@
         document.getElementById("sm-draw-bracket-container").innerHTML = `
     <div class="draw-bracket-grid" style="--cols: ${rounds.length};">
       ${columnsHtml}
-    </div>
-    <div class="has-text-right mt-4">
-      <button
-        class="button is-small is-rounded"
-        onclick="reshuffleTournamentDraw(${res.divisionId})"
-        style="background: rgba(255,215,0,0.15); color: #ffd700; border: 1px solid rgba(255,215,0,0.45);"
-      >
-        <span class="icon is-small"><i class="fas fa-random"></i></span>
-        <span>Randomize Draw Order</span>
-      </button>
     </div>
   `;
       }
