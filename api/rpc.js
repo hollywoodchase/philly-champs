@@ -350,6 +350,35 @@ const handlers = {
   async getTournamentRegistrationStatus(_, user) {
     if (!user?.playerId) return { isRegistered: false };
 
+    const regRes = await pool.query(
+      `SELECT p.division_id, d.division_name, p.seed_number
+       FROM sm_open_players p
+       JOIN tournament_divisions d ON p.division_id = d.id
+       WHERE p.player_id = $1`,
+      [user.playerId],
+    );
+    if (!regRes.rows[0]) return { isRegistered: false };
+
+    const {
+      division_id: divisionId,
+      division_name: divisionName,
+      seed_number: seedNumber,
+    } = regRes.rows[0];
+
+    const rosterRes = await pool.query(
+      `SELECT first_name, last_name, photo_url, seed_number
+       FROM sm_open_players
+       WHERE division_id = $1
+       ORDER BY registered_at ASC`,
+      [divisionId],
+    );
+
+    const roster = rosterRes.rows.map((r) => ({
+      name: `${r.first_name || ""} ${r.last_name || ""}`.trim(),
+      photo: r.photo_url || "https://bulma.io/images/placeholders/128x128.png",
+      seed: r.seed_number,
+    }));
+
     const matchesRes = await pool.query(
       `SELECT m.match_id, m.round_name, m.winner_id, m.loser_id, m.score,
               w.first_name AS w_first, w.last_name AS w_last, w.photo_url AS w_photo, w.seed_number AS w_seed,
@@ -385,43 +414,6 @@ const handlers = {
       seedNumber,
       roster,
       matches,
-    };
-
-    const regRes = await pool.query(
-      `SELECT p.division_id, d.division_name, p.seed_number
-       FROM sm_open_players p
-       JOIN tournament_divisions d ON p.division_id = d.id
-       WHERE p.player_id = $1`,
-      [user.playerId],
-    );
-    if (!regRes.rows[0]) return { isRegistered: false };
-
-    const {
-      division_id: divisionId,
-      division_name: divisionName,
-      seed_number: seedNumber,
-    } = regRes.rows[0];
-
-    const rosterRes = await pool.query(
-      `SELECT first_name, last_name, photo_url, seed_number
-       FROM sm_open_players
-       WHERE division_id = $1
-       ORDER BY registered_at ASC`,
-      [divisionId],
-    );
-
-    const roster = rosterRes.rows.map((r) => ({
-      name: `${r.first_name || ""} ${r.last_name || ""}`.trim(),
-      photo: r.photo_url || "https://bulma.io/images/placeholders/128x128.png",
-      seed: r.seed_number,
-    }));
-
-    return {
-      isRegistered: true,
-      divisionId,
-      divisionName,
-      seedNumber,
-      roster,
     };
   },
 
