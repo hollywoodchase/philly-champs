@@ -17,6 +17,209 @@
       rel="stylesheet"
     />
     <style>
+      /* Full-Screen Black Arena Home Stage */
+      body.is-arena-home {
+        background-color: #000000 !important;
+        padding: 0 !important;
+        overflow-x: hidden;
+      }
+      body.is-arena-home > .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+      }
+
+      .arena-stage {
+        position: relative;
+        width: 100%;
+        min-height: calc(100vh - 4.5rem);
+        background: radial-gradient(circle at center, #111618 0%, #000000 72%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 2rem 1rem;
+      }
+
+      /* Revealed Center Action Panel */
+      .arena-reveal-panel {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+        width: 100%;
+        max-width: 480px;
+        padding: 2rem 1.5rem;
+        opacity: 0;
+        transform: scale(0.92);
+        pointer-events: none;
+        transition:
+          opacity 0.55s ease 0.2s,
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+      }
+      .arena-stage.is-opened .arena-reveal-panel {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+      }
+
+      .arena-big-btn {
+        width: 100%;
+        padding: 1.25rem 1.75rem !important;
+        height: auto !important;
+        border-radius: 14px !important;
+        font-family: "Saira", sans-serif;
+        font-size: 1.2rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease !important;
+      }
+      .arena-big-btn:hover {
+        transform: translateY(-3px);
+      }
+      .arena-big-btn.is-gold {
+        background: linear-gradient(
+          135deg,
+          #ffd700 0%,
+          #f0c419 100%
+        ) !important;
+        color: #002b30 !important;
+        border: none !important;
+        box-shadow: 0 10px 28px rgba(255, 215, 0, 0.35);
+      }
+      .arena-big-btn.is-outline-gold {
+        background: rgba(0, 43, 48, 0.85) !important;
+        color: #ffd700 !important;
+        border: 2px solid #ffd700 !important;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      }
+
+      /* Horizontal Split Logo Overlay */
+      .arena-split-wrapper {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+      }
+      .arena-stage.is-opened .arena-split-wrapper {
+        pointer-events: none;
+      }
+
+      .arena-logo-box {
+        position: relative;
+        width: min(440px, 82vw);
+        aspect-ratio: 1 / 1;
+        transition: filter 0.3s ease;
+      }
+      .arena-split-wrapper:hover .arena-logo-box {
+        filter: drop-shadow(0 0 28px rgba(255, 215, 0, 0.45));
+      }
+
+      .arena-logo-half {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 20px;
+        transition:
+          transform 0.75s cubic-bezier(0.77, 0, 0.175, 1),
+          opacity 0.6s ease;
+      }
+      .arena-logo-half.is-top {
+        clip-path: inset(0 0 50% 0);
+      }
+      .arena-logo-half.is-bottom {
+        clip-path: inset(50% 0 0 0);
+      }
+
+      /* Glowing Horizontal Split Seam */
+      .arena-split-seam {
+        position: absolute;
+        top: 50%;
+        left: -6%;
+        right: -6%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #ffd700, transparent);
+        box-shadow: 0 0 14px #ffd700;
+        transform: translateY(-50%);
+        transition: opacity 0.3s ease;
+      }
+
+      .arena-tap-hint {
+        margin-top: 1.5rem;
+        color: #ffd700;
+        font-family: "Saira", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 2.2px;
+        text-transform: uppercase;
+        animation: arenaPulse 1.8s infinite ease-in-out;
+        transition: opacity 0.25s ease;
+      }
+      @keyframes arenaPulse {
+        0%,
+        100% {
+          opacity: 0.55;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Opened State: Top & Bottom Halves Slide Apart */
+      .arena-stage.is-opened .arena-logo-half.is-top {
+        transform: translateY(-62%);
+        opacity: 0.18;
+      }
+      .arena-stage.is-opened .arena-logo-half.is-bottom {
+        transform: translateY(62%);
+        opacity: 0.18;
+      }
+      .arena-stage.is-opened .arena-split-seam,
+      .arena-stage.is-opened .arena-tap-hint {
+        opacity: 0;
+      }
+
+      /* Corner Mute / Unmute Button */
+      .arena-mute-btn {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        z-index: 30;
+        background: rgba(15, 20, 22, 0.92) !important;
+        color: #ffd700 !important;
+        border: 1.5px solid rgba(255, 215, 0, 0.55) !important;
+        border-radius: 999px !important;
+        padding: 0.6rem 1.1rem !important;
+        height: auto !important;
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      }
+      .arena-mute-btn:hover {
+        border-color: #ffd700 !important;
+        background: #002b30 !important;
+      }
       #victoryFireworksModal strong {
         color: #ffd700;
       }
@@ -1479,141 +1682,21 @@
         </div>
       </div>
 
-      <!-- Redesigned Champions / Home Page -->
+      <!-- Full-Screen Arena Homepage -->
       <div id="champions-page" class="page-content" style="display: none">
-        <!-- Strawberry Mansion Open Hero Showcase -->
-        <div class="philly-hero has-text-centered">
-          <img
-            src="/images/sm-open-logo.jpg"
-            alt="Strawberry Mansion Open Logo"
-            style="
-              width: 260px;
-              max-width: 85%;
-              height: auto;
-              display: block;
-              margin: 0 auto 1.25rem auto;
-              border-radius: 12px;
-              box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
-            "
-          />
-
-          <!-- Kickoff Pill + $10 Entry Stamp (Stamp hidden when logged in) -->
-          <div
-            class="is-flex is-justify-content-center is-align-items-center is-flex-wrap-wrap mb-4"
-            style="gap: 1rem"
-          >
-            <span
-              class="tag is-warning is-medium has-text-weight-bold"
-              style="
-                color: #004c54;
-                border-radius: 999px;
-                padding: 0.5rem 1.15rem;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-              "
-            >
-              SATURDAY, APRIL 10, 2027 • STRAWBERRY MANSION COURTS
-            </span>
-
-            <div
-              id="hero-entry-badge"
-              title="$10 Entry Fee"
-              style="
-                display: inline-flex;
-                align-items: center;
-                filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
-                transform: rotate(-2deg);
-              "
-            >
-              <svg
-                width="192"
-                height="80"
-                viewBox="0 0 96 40"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                role="img"
-                aria-label="$10 Entry"
-              >
-                <path
-                  d="M8 1H88C91.866 1 95 4.13401 95 8V14.5C92.5147 14.5 90.5 16.5147 90.5 19C90.5 21.4853 92.5147 23.5 95 23.5V32C95 35.866 91.866 39 88 39H8C4.13401 39 1 35.866 1 32V23.5C3.48528 23.5 5.5 21.4853 5.5 19C5.5 16.5147 3.48528 14.5 1 14.5V8C1 4.13401 4.13401 1 8 1Z"
-                  fill="#002B30"
-                  stroke="#FFD700"
-                  stroke-width="2"
-                />
-                <rect
-                  x="7"
-                  y="5"
-                  width="82"
-                  height="30"
-                  rx="5"
-                  stroke="#FFD700"
-                  stroke-opacity="0.45"
-                  stroke-width="1"
-                  stroke-dasharray="3 2"
-                />
-                <text
-                  x="48"
-                  y="21"
-                  text-anchor="middle"
-                  fill="#FFD700"
-                  font-family="Saira, sans-serif"
-                  font-weight="900"
-                  font-size="18"
-                  letter-spacing="0.5"
-                >
-                  $10
-                </text>
-                <text
-                  x="48"
-                  y="31.5"
-                  text-anchor="middle"
-                  fill="#FFFFFF"
-                  font-family="sans-serif"
-                  font-weight="800"
-                  font-size="7.5"
-                  letter-spacing="1.4"
-                >
-                  ENTRY
-                </text>
-              </svg>
-            </div>
-          </div>
-
-          <h1
-            class="title is-1 saira-champ-title has-text-white has-text-weight-bold mb-3"
-            style="letter-spacing: 0.8px"
-          >
-            STRAWBERRY MANSION OPEN
-          </h1>
-          <p
-            class="subtitle is-5 has-text-light mb-5"
-            style="max-width: 680px; margin: 0 auto"
-          >
-            Six Men’s and Women’s single-elimination brackets in Philadelphia.
-            Ball crew for every championship final, official Finalist tees, and
-            winners claim the #1 ladder spot.
-          </p>
-
-          <!-- Logged-Out Hero Actions -->
-          <div
-            id="hero-logged-out-actions"
-            class="buttons is-centered mt-4"
-            style="margin-bottom: 0.75rem"
-          >
+        <div id="arenaStage" class="arena-stage">
+          <!-- Hidden Center Buttons Revealed When Logo Splits -->
+          <div class="arena-reveal-panel">
             <button
-              class="button is-warning is-large has-text-weight-bold"
-              onclick="window.showPage('sm-open-signup-page')"
-              style="
-                background-color: #ffd700;
-                color: #004c54;
-                border: none;
-                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-              "
+              class="button arena-big-btn is-gold"
+              onclick="window.showPage('sm-open-draw-page')"
             >
-              <span class="icon"><i class="fas fa-bolt"></i></span>
-              <span>Sign Up Now</span>
+              <span class="icon"><i class="fas fa-sitemap"></i></span>
+              <span>View My Tournament Draw</span>
             </button>
+
             <button
-              class="button is-light is-outlined is-medium has-text-weight-bold"
+              class="button arena-big-btn is-outline-gold"
               onclick="window.showPage('sm-open-prizes-page')"
             >
               <span class="icon"><i class="fas fa-trophy"></i></span>
@@ -1621,128 +1704,53 @@
             </button>
           </div>
 
-          <!-- Logged-In Hero Actions -->
+          <!-- Clickable Horizontally-Split SM Open Logo -->
           <div
-            id="hero-logged-in-actions"
-            class="buttons is-centered mt-4"
-            style="display: none; margin-bottom: 0.5rem"
+            id="arenaSplitTrigger"
+            class="arena-split-wrapper"
+            onclick="openArenaSplit()"
+            role="button"
+            tabindex="0"
+            aria-label="Open Strawberry Mansion Open Menu"
           >
-            <button
-              class="button is-warning is-medium has-text-weight-bold"
-              onclick="window.showPage('sm-open-draw-page')"
-              style="
-                background-color: #ffd700;
-                color: #002b30;
-                border: none;
-                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-              "
-            >
-              <span class="icon"><i class="fas fa-sitemap"></i></span>
-              <span>View My Tournament Draw</span>
-            </button>
-            <button
-              class="button is-light is-outlined is-medium has-text-weight-bold"
-              onclick="window.showPage('sm-open-signup-page')"
-            >
-              <span class="icon"><i class="fas fa-users"></i></span>
-              <span>View Division Roster</span>
-            </button>
+            <div class="arena-logo-box">
+              <img
+                src="/images/sm-open-logo.jpg"
+                alt="Strawberry Mansion Open"
+                class="arena-logo-half is-top"
+              />
+              <img
+                src="/images/sm-open-logo.jpg"
+                alt=""
+                aria-hidden="true"
+                class="arena-logo-half is-bottom"
+              />
+              <div class="arena-split-seam"></div>
+            </div>
+            <div class="arena-tap-hint">Click Logo to Enter</div>
           </div>
+
+          <!-- Corner Mute Button -->
+          <button
+            id="arenaMuteBtn"
+            type="button"
+            class="button arena-mute-btn"
+            onclick="toggleArenaAudio(event)"
+          >
+            <span class="icon is-small"
+              ><i id="arenaMuteIcon" class="fas fa-volume-up"></i
+            ></span>
+            <span id="arenaMuteLabel">Mute</span>
+          </button>
+
+          <!-- Bulls Lineup Intro Audio (put MP3 at /public/audio/bulls-intro.mp3) -->
+          <audio
+            id="bullsIntroAudio"
+            src="/audio/bulls-intro.mp3"
+            loop
+            preload="auto"
+          ></audio>
         </div>
-
-        <!-- Tournament Prizes & Perks Section -->
-        <h2 class="title is-3 mb-4 section-title" style="color: #00363d">
-          Prizes &amp; Finals Experience
-        </h2>
-        <div class="columns is-multiline mb-6">
-          <div class="column is-12-mobile is-4-desktop">
-            <div class="glory-card" style="border-top-color: #ffd700">
-              <div
-                class="is-flex is-justify-content-space-between is-align-items-center mb-2"
-              >
-                <span
-                  class="tag is-warning has-text-weight-bold"
-                  style="color: #002b30"
-                  >DIVISION CHAMPION</span
-                >
-                <i class="fas fa-trophy fa-lg" style="color: #d4af37"></i>
-              </div>
-              <h3 class="title is-5 mb-2" style="color: #00363d">
-                Official Trophy &amp; #1 Ladder Spot
-              </h3>
-              <p class="is-size-6 has-text-grey-dark mb-3">
-                Division winners take home the official
-                <strong>Strawberry Mansion Open Trophy</strong> and claim the
-                <strong>#1 spot</strong> on their Strawberry Mansion ladder.
-              </p>
-              <a
-                onclick="showTrophy('/images/sm-open-trophy.jpg')"
-                style="
-                  color: #004c54;
-                  font-weight: 700;
-                  font-size: 0.88rem;
-                  cursor: pointer;
-                "
-              >
-                <i class="fas fa-search-plus mr-1"></i> Preview the Trophy →
-              </a>
-            </div>
-          </div>
-
-          <div class="column is-12-mobile is-4-desktop">
-            <div class="glory-card" style="border-top-color: #004c54">
-              <div
-                class="is-flex is-justify-content-space-between is-align-items-center mb-2"
-              >
-                <span
-                  class="tag is-dark has-text-weight-bold"
-                  style="background-color: #004c54; color: #ffd700"
-                  >FINALS PERK</span
-                >
-                <i
-                  class="fas fa-baseball-ball fa-lg"
-                  style="color: #004c54"
-                ></i>
-              </div>
-              <h3 class="title is-5 mb-2" style="color: #00363d">
-                Championship Finals with Ball People
-              </h3>
-              <p class="is-size-6 has-text-grey-dark mb-0">
-                Reach the title match and play with a dedicated
-                <strong>ball crew on court</strong> for a pro-style championship
-                atmosphere.
-              </p>
-            </div>
-          </div>
-
-          <div class="column is-12-mobile is-4-desktop">
-            <div class="glory-card" style="border-top-color: #d4af37">
-              <div
-                class="is-flex is-justify-content-space-between is-align-items-center mb-2"
-              >
-                <span
-                  class="tag is-warning is-light has-text-weight-bold"
-                  style="color: #002b30"
-                  >ALL FINALISTS</span
-                >
-                <i class="fas fa-tshirt fa-lg" style="color: #004c54"></i>
-              </div>
-              <h3 class="title is-5 mb-2" style="color: #00363d">
-                Official 2027 Finalist T-Shirt
-              </h3>
-              <p class="is-size-6 has-text-grey-dark mb-0">
-                Every player who reaches their division’s championship match
-                earns an exclusive <strong>SM Open 2027 Finalist</strong> shirt.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Strawberry Mansion Open Divisions Grid -->
-        <h2 class="title is-3 mb-4 section-title" style="color: #00363d">
-          Tournament Divisions
-        </h2>
-        <div class="columns is-multiline" id="champions-list"></div>
       </div>
 
       <div id="standings-page" class="page-content">
@@ -2519,6 +2527,128 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      let arenaMuted = false;
+      let siriusSynthTimer = null;
+      let siriusAudioCtx = null;
+
+      function startSiriusSynthFallback() {
+        if (siriusSynthTimer || arenaMuted) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        siriusAudioCtx = siriusAudioCtx || new AudioCtx();
+        if (siriusAudioCtx.state === "suspended") {
+          siriusAudioCtx.resume();
+        }
+
+        // Classic "Sirius" 16th-note pulse pattern (A minor / F / G / E progression)
+        const bars = [
+          [
+            220, 330, 440, 330, 220, 330, 440, 330, 220, 330, 440, 330, 220,
+            330, 440, 330,
+          ],
+          [
+            174.61, 261.63, 349.23, 261.63, 174.61, 261.63, 349.23, 261.63,
+            174.61, 261.63, 349.23, 261.63, 174.61, 261.63, 349.23, 261.63,
+          ],
+          [
+            196.0, 293.66, 392.0, 293.66, 196.0, 293.66, 392.0, 293.66, 196.0,
+            293.66, 392.0, 293.66, 196.0, 293.66, 392.0, 293.66,
+          ],
+          [
+            164.81, 246.94, 329.63, 246.94, 164.81, 246.94, 329.63, 246.94,
+            164.81, 246.94, 329.63, 246.94, 164.81, 246.94, 329.63, 246.94,
+          ],
+        ];
+        let step = 0;
+
+        siriusSynthTimer = setInterval(() => {
+          if (
+            arenaMuted ||
+            document.getElementById("champions-page")?.style.display === "none"
+          )
+            return;
+          const bar = bars[Math.floor(step / 16) % bars.length];
+          const freq = bar[step % 16];
+          step++;
+
+          const now = siriusAudioCtx.currentTime;
+          const osc = siriusAudioCtx.createOscillator();
+          const gain = siriusAudioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+          osc.connect(gain);
+          gain.connect(siriusAudioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }, 145);
+      }
+
+      function stopSiriusSynthFallback() {
+        if (siriusSynthTimer) {
+          clearInterval(siriusSynthTimer);
+          siriusSynthTimer = null;
+        }
+      }
+
+      function startArenaMusic() {
+        if (arenaMuted) return;
+        const audioEl = document.getElementById("bullsIntroAudio");
+        if (audioEl) {
+          audioEl.muted = false;
+          audioEl.play().catch(() => {
+            // If MP3 isn't uploaded yet or autoplay waits for first click, use synth fallback
+            startSiriusSynthFallback();
+          });
+        } else {
+          startSiriusSynthFallback();
+        }
+      }
+
+      function stopArenaMusic() {
+        const audioEl = document.getElementById("bullsIntroAudio");
+        if (audioEl) {
+          audioEl.pause();
+        }
+        stopSiriusSynthFallback();
+      }
+
+      function syncMuteButtonUI() {
+        const icon = document.getElementById("arenaMuteIcon");
+        const label = document.getElementById("arenaMuteLabel");
+        if (icon) {
+          icon.className = arenaMuted
+            ? "fas fa-volume-mute"
+            : "fas fa-volume-up";
+        }
+        if (label) {
+          label.textContent = arenaMuted ? "Unmute" : "Mute";
+        }
+      }
+
+      function toggleArenaAudio(event) {
+        if (event) event.stopPropagation();
+        arenaMuted = !arenaMuted;
+        syncMuteButtonUI();
+
+        if (arenaMuted) {
+          stopArenaMusic();
+        } else {
+          startArenaMusic();
+        }
+      }
+
+      function openArenaSplit() {
+        const stage = document.getElementById("arenaStage");
+        if (stage) {
+          stage.classList.add("is-opened");
+        }
+        startArenaMusic();
+      }
       function toggleThirdSet() {
         const box = document.getElementById("set3Box");
         const btn = document.getElementById("toggleSet3Btn");
@@ -3373,6 +3503,17 @@
         const activePage = document.getElementById(pageId);
         if (activePage) {
           activePage.style.display = "block";
+          // Inside window.showPage(pageId), right after activePage.style.display = "block";
+          const isHome = pageId === "champions-page";
+          document.body.classList.toggle("is-arena-home", isHome);
+
+          if (isHome) {
+            const stage = document.getElementById("arenaStage");
+            if (stage) stage.classList.remove("is-opened");
+            startArenaMusic();
+          } else {
+            stopArenaMusic();
+          }
           window.scrollTo(0, 0);
         }
 
