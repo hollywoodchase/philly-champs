@@ -42,6 +42,22 @@
         justify-content: center;
         overflow: hidden;
         padding: 2rem 1rem;
+        animation: arenaFadeInFromBlack 1.1s ease-out forwards;
+      }
+
+      @keyframes arenaFadeInFromBlack {
+        0% {
+          opacity: 0;
+          background: #000000;
+        }
+        100% {
+          opacity: 1;
+          background: radial-gradient(
+            circle at center,
+            #111618 0%,
+            #000000 72%
+          );
+        }
       }
 
       /* Revealed Center Action Panel */
@@ -2559,6 +2575,45 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      let arenaUserUnlockedAudio = false;
+
+      function unlockArenaAudioOnFirstGesture() {
+        if (arenaUserUnlockedAudio) return;
+        arenaUserUnlockedAudio = true;
+
+        const audioEl = document.getElementById("bullsIntroAudio");
+        if (!arenaMuted && audioEl) {
+          audioEl.muted = false;
+          audioEl.play().catch(() => {});
+        }
+
+        if (
+          !arenaMuted &&
+          document.getElementById("champions-page")?.style.display !== "none"
+        ) {
+          startSiriusSynthFallback();
+        }
+      }
+
+      ["pointerdown", "keydown", "touchstart"].forEach((evtName) => {
+        window.addEventListener(evtName, unlockArenaAudioOnFirstGesture, {
+          once: true,
+          passive: true,
+        });
+      });
+
+      function startArenaMusic() {
+        if (arenaMuted) return;
+        const audioEl = document.getElementById("bullsIntroAudio");
+        if (!audioEl) return;
+
+        // Attempt unmuted playback first; if browser blocks autoplay, start muted so it's queued & ready
+        audioEl.muted = false;
+        audioEl.play().catch(() => {
+          audioEl.muted = true;
+          audioEl.play().catch(() => {});
+        });
+      }
       function syncArenaHomeCTA() {
         const isLoggedIn = Boolean(window.__CURRENT_PLAYER__);
 
@@ -2707,13 +2762,24 @@
 
       function toggleArenaAudio(event) {
         if (event) event.stopPropagation();
+        arenaUserUnlockedAudio = true;
         arenaMuted = !arenaMuted;
         syncMuteButtonUI();
 
+        const audioEl = document.getElementById("bullsIntroAudio");
         if (arenaMuted) {
-          stopArenaMusic();
+          if (audioEl) audioEl.muted = true;
+          stopSiriusSynthFallback();
         } else {
-          startArenaMusic();
+          if (audioEl) {
+            audioEl.muted = false;
+            audioEl.play().catch(() => {});
+          }
+          if (
+            document.getElementById("champions-page")?.style.display !== "none"
+          ) {
+            startSiriusSynthFallback();
+          }
         }
       }
 
