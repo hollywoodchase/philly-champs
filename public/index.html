@@ -2561,9 +2561,9 @@
     <script>
       function syncArenaHomeCTA() {
         const isLoggedIn = Boolean(window.__CURRENT_PLAYER__);
+
         const labelEl = document.getElementById("arenaPrimaryLabel");
         const iconEl = document.getElementById("arenaPrimaryIcon");
-
         if (labelEl) {
           labelEl.textContent = isLoggedIn
             ? "View My Tournament Draw"
@@ -2572,13 +2572,34 @@
         if (iconEl) {
           iconEl.className = isLoggedIn ? "fas fa-sitemap" : "fas fa-user-plus";
         }
+
+        const prizesLabelEl = document.getElementById("prizesPrimaryLabel");
+        const prizesIconEl = document.getElementById("prizesPrimaryIcon");
+        if (prizesLabelEl) {
+          prizesLabelEl.textContent = isLoggedIn
+            ? "VIEW TOURNAMENT DRAW"
+            : "REGISTER NOW";
+        }
+        if (prizesIconEl) {
+          prizesIconEl.className = isLoggedIn
+            ? "fas fa-sitemap"
+            : "fas fa-user-plus";
+        }
       }
 
       function handleArenaPrimaryAction() {
         if (window.__CURRENT_PLAYER__) {
           window.showPage("sm-open-draw-page");
         } else {
-          window.showPage("register-page");
+          window.showPage("sm-open-signup-page");
+        }
+      }
+
+      function handlePrizesPrimaryAction() {
+        if (window.__CURRENT_PLAYER__) {
+          window.showPage("sm-open-draw-page");
+        } else {
+          window.showPage("sm-open-signup-page");
         }
       }
       let arenaMuted = false;
@@ -3420,6 +3441,8 @@
         ) {
           loadChampions();
         }
+        // At the end of updateAuthUI(player):
+        syncArenaHomeCTA();
       }
       function refreshSubmitScoreButtonVisibility(regRes = null) {
         const submitNavBtn = document.getElementById(
