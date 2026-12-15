@@ -139,18 +139,12 @@
         height: 100%;
         object-fit: contain;
         border-radius: 20px;
+        z-index: 2;
         transition:
           transform 0.75s cubic-bezier(0.77, 0, 0.175, 1),
           opacity 0.6s ease;
       }
-      .arena-logo-half.is-top {
-        clip-path: inset(0 0 50% 0);
-      }
-      .arena-logo-half.is-bottom {
-        clip-path: inset(50% 0 0 0);
-      }
 
-      /* Full-Width Pulsing Horizontal Split Seam */
       .arena-split-seam {
         position: absolute;
         top: 50%;
@@ -168,7 +162,14 @@
         transform: translate(-50%, -50%);
         animation: seamPulse 1.8s infinite ease-in-out;
         transition: opacity 0.25s ease;
-        z-index: 6;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .arena-logo-half.is-top {
+        clip-path: inset(0 0 50% 0);
+      }
+      .arena-logo-half.is-bottom {
+        clip-path: inset(50% 0 0 0);
       }
 
       @keyframes seamPulse {
@@ -1351,35 +1352,35 @@
             Six Men’s and Women’s single-elimination brackets. Dedicated ball
             crew for the finals. Winners claim the #1 ladder spot.
           </p>
-          <div class="buttons is-centered" style="gap: 0.75rem">
+          <div class="buttons is-centered" style="gap: 1rem">
             <button
-              class="button philly-cta-btn"
-              onclick="window.showPage('sm-open-signup-page')"
+              class="button is-warning is-medium has-text-weight-bold"
+              onclick="window.showPage('sm-open-draw-page')"
               style="
-                padding: 0.75rem 1.65rem !important;
-                font-size: 0.9rem !important;
+                background-color: #ffd700;
+                color: #002b30;
+                border: none;
+                border-radius: 999px;
+                padding: 0 1.75rem;
+                box-shadow: 0 6px 16px rgba(255, 215, 0, 0.35);
               "
             >
-              <span class="icon"><i class="fas fa-bolt"></i></span>
-              <span>Sign Up for SM Open</span>
+              <span class="icon"><i class="fas fa-sitemap"></i></span>
+              <span>VIEW TOURNAMENT DRAW</span>
             </button>
+
             <button
-              class="button is-rounded"
+              class="button is-outlined is-medium has-text-weight-bold"
               onclick="window.showPage('champions-page')"
               style="
-                border: 1.5px solid #00363d;
                 color: #00363d;
-                background-color: transparent;
-                font-weight: 700;
-                font-size: 0.9rem;
-                padding: 0.75rem 1.5rem;
-                height: auto;
-                text-transform: uppercase;
-                letter-spacing: 0.6px;
+                border-color: #00363d;
+                border-radius: 999px;
+                padding: 0 1.75rem;
               "
             >
               <span class="icon"><i class="fas fa-arrow-left"></i></span>
-              <span>Back to Overview</span>
+              <span>BACK TO HOMEPAGE</span>
             </button>
           </div>
         </div>
