@@ -2310,6 +2310,108 @@
         </div>
       </div>
     </div>
+    <!-- Victory Fireworks Celebration Modal -->
+    <div id="victoryFireworksModal" class="modal">
+      <div
+        class="modal-background"
+        onclick="closeVictoryModal()"
+        style="
+          background-color: rgba(0, 22, 26, 0.88);
+          backdrop-filter: blur(4px);
+        "
+      ></div>
+      <canvas
+        id="victoryFireworksCanvas"
+        style="
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 41;
+        "
+      ></canvas>
+      <div class="modal-content" style="max-width: 500px; z-index: 42">
+        <div
+          class="box has-text-centered p-6"
+          style="
+            background: linear-gradient(145deg, #00262b 0%, #004c54 100%);
+            border: 2px solid #ffd700;
+            border-top: 6px solid #ffd700;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+          "
+        >
+          <span
+            id="victoryBadgeTag"
+            class="tag is-warning is-medium has-text-weight-bold mb-3"
+            style="color: #002b30; letter-spacing: 0.8px"
+          >
+            MATCH VICTORY RECORDED
+          </span>
+
+          <div
+            style="
+              font-size: 2.75rem;
+              color: #ffd700;
+              line-height: 1;
+              margin-bottom: 0.75rem;
+            "
+          >
+            <i id="victoryHeroIcon" class="fas fa-trophy"></i>
+          </div>
+
+          <h2
+            id="victoryHeadline"
+            class="title is-2 saira-champ-title has-text-white mb-2"
+          >
+            YOU’RE MOVING ON!
+          </h2>
+
+          <p
+            id="victorySubhead"
+            class="is-size-6 mb-4"
+            style="color: #ffe875; font-weight: 600"
+          ></p>
+
+          <div
+            class="p-4 mb-5 has-text-left"
+            style="
+              background: rgba(0, 0, 0, 0.32);
+              border: 1px solid rgba(255, 215, 0, 0.35);
+              border-radius: 12px;
+            "
+          >
+            <p
+              class="is-size-7 has-text-weight-bold mb-2"
+              style="
+                color: #ffd700;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+              "
+            >
+              What Your Win Means
+            </p>
+            <div id="victoryDetailsBody" class="is-size-6 has-text-light"></div>
+          </div>
+
+          <button
+            class="button is-medium is-fullwidth has-text-weight-bold"
+            onclick="closeVictoryModal()"
+            style="
+              background: linear-gradient(135deg, #ffd700 0%, #f0c419 100%);
+              color: #002b30;
+              border: none;
+              border-radius: 999px;
+            "
+          >
+            <span class="icon"><i class="fas fa-sitemap"></i></span>
+            <span>View Updated Tournament Draw</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
@@ -3646,34 +3748,29 @@
       function handleFormSubmit(formObject) {
         if (typeof syncTennisScore === "function") {
           syncTennisScore();
-          if (!formObject.divisionId.value || !formObject.loserId.value) {
-            alert(
-              "No active opponent is scheduled for your current round yet.",
-            );
-            return;
-          }
-
-          const scoreCheck = validateTennisScore();
-          if (!scoreCheck.valid) {
-            const msgEl = document.getElementById("smScoreValidationMsg");
-            if (msgEl) {
-              msgEl.textContent = scoreCheck.message;
-              msgEl.style.display = "block";
-            }
-            alert(scoreCheck.message);
-            return;
-          }
         }
         if (!formObject.divisionId.value || !formObject.loserId.value) {
           alert("No active opponent is scheduled for your current round yet.");
           return;
         }
-        if (!formObject.score.value) {
-          alert("Please enter set scores before submitting.");
+
+        const scoreCheck = validateTennisScore();
+        if (!scoreCheck.valid) {
+          const msgEl = document.getElementById("smScoreValidationMsg");
+          if (msgEl) {
+            msgEl.textContent = scoreCheck.message;
+            msgEl.style.display = "block";
+          }
+          alert(scoreCheck.message);
           return;
         }
+
         const submitBtn = document.getElementById("submitBtn");
         if (submitBtn) submitBtn.classList.add("is-loading");
+
+        const defeatedName =
+          document.getElementById("oppDisplay")?.value || "your opponent";
+        const currentName = window.__CURRENT_PLAYER__?.name || "";
 
         const formData = {
           divisionId: formObject.divisionId.value,
@@ -3689,15 +3786,300 @@
             alert("Submission Error: " + err.message);
           })
           .withSuccessHandler(function () {
-            if (submitBtn) submitBtn.classList.remove("is-loading");
-            closeModal();
-            formObject.reset();
-            if (typeof resetTennisScorePicker === "function") {
-              resetTennisScorePicker();
-            }
-            showPage("sm-open-draw-page");
+            google.script.run
+              .withFailureHandler(function () {
+                if (submitBtn) submitBtn.classList.remove("is-loading");
+                closeModal();
+                formObject.reset();
+                if (typeof resetTennisScorePicker === "function") {
+                  resetTennisScorePicker();
+                }
+                showPage("sm-open-draw-page");
+              })
+              .withSuccessHandler(function (updatedRegRes) {
+                if (submitBtn) submitBtn.classList.remove("is-loading");
+                closeModal();
+                formObject.reset();
+                if (typeof resetTennisScorePicker === "function") {
+                  resetTennisScorePicker();
+                }
+                showVictoryFireworks(
+                  updatedRegRes,
+                  currentName,
+                  defeatedName,
+                  formData.score,
+                  formData.roundName,
+                );
+              })
+              .getTournamentRegistrationStatus();
           })
           .submitMatchFromWeb(formData);
+      }
+
+      let victoryAnimFrameId = null;
+
+      function startFireworksCanvas() {
+        const canvas = document.getElementById("victoryFireworksCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+        resize();
+        window.addEventListener("resize", resize);
+
+        const colors = [
+          "#FFD700",
+          "#FFE875",
+          "#38BDF8",
+          "#34D399",
+          "#FB7185",
+          "#FFFFFF",
+        ];
+        const particles = [];
+        const rockets = [];
+
+        const launchRocket = () => {
+          rockets.push({
+            x: canvas.width * (0.15 + Math.random() * 0.7),
+            y: canvas.height + 10,
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: -(9 + Math.random() * 4.5),
+            targetY: canvas.height * (0.16 + Math.random() * 0.34),
+            color: colors[Math.floor(Math.random() * colors.length)],
+          });
+        };
+
+        const explode = (x, y, baseColor) => {
+          const count = 58;
+          for (let i = 0; i < count; i++) {
+            const angle =
+              (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+            const speed = 1.6 + Math.random() * 4.8;
+            particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 1,
+              decay: 0.013 + Math.random() * 0.012,
+              color: Math.random() < 0.7 ? baseColor : "#FFD700",
+              size: 2 + Math.random() * 2.2,
+            });
+          }
+        };
+
+        // Immediate celebratory bursts
+        launchRocket();
+        setTimeout(launchRocket, 180);
+        setTimeout(launchRocket, 360);
+
+        let frameCount = 0;
+        const tick = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          frameCount++;
+
+          if (frameCount % 26 === 0 && rockets.length < 5) {
+            launchRocket();
+          }
+
+          for (let i = rockets.length - 1; i >= 0; i--) {
+            const r = rockets[i];
+            r.x += r.vx;
+            r.y += r.vy;
+            r.vy += 0.14;
+
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = r.color;
+            ctx.fill();
+
+            if (r.vy >= 0 || r.y <= r.targetY) {
+              explode(r.x, r.y, r.color);
+              rockets.splice(i, 1);
+            }
+          }
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.055; // gentle gravity
+            p.vx *= 0.985;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+            ctx.restore();
+          }
+
+          victoryAnimFrameId = requestAnimationFrame(tick);
+        };
+
+        if (victoryAnimFrameId) cancelAnimationFrame(victoryAnimFrameId);
+        tick();
+      }
+
+      function stopFireworksCanvas() {
+        if (victoryAnimFrameId) {
+          cancelAnimationFrame(victoryAnimFrameId);
+          victoryAnimFrameId = null;
+        }
+        const canvas = document.getElementById("victoryFireworksCanvas");
+        if (canvas) {
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      function buildVictorySummary(
+        regRes,
+        currentName,
+        defeatedName,
+        score,
+        wonRound,
+      ) {
+        const { rounds } = buildBracketRounds(
+          regRes.divisionId,
+          regRes.roster || [],
+          regRes.matches || [],
+        );
+        const meLower = (currentName || "").trim().toLowerCase();
+
+        // Check if they just won the Championship Final
+        const finalRound = rounds[rounds.length - 1];
+        const wonFinal =
+          finalRound?.champion?.name &&
+          finalRound.champion.name.toLowerCase() === meLower;
+
+        if (wonFinal) {
+          return {
+            isChampion: true,
+            badge: `${regRes.divisionName.toUpperCase()} CHAMPION`,
+            headline: "TOURNAMENT CHAMPION!",
+            subhead: `Defeated ${defeatedName} (${score}) in the Championship Final`,
+            detailsHtml: `
+        <p class="mb-2"><i class="fas fa-crown mr-2" style="color:#ffd700"></i><strong>You won the ${regRes.divisionName} title!</strong></p>
+        <p class="mb-2"><i class="fas fa-trophy mr-2" style="color:#ffd700"></i>You’ve earned the official <strong>SM Open Trophy</strong> and the <strong>#1 Ladder Spot</strong>.</p>
+        <p class="mb-0"><i class="fas fa-tshirt mr-2" style="color:#ffd700"></i>Claim your official <strong>2027 Finalist</strong> shirt at the tournament desk.</p>
+      `,
+          };
+        }
+
+        // Find the user's next round in the updated bracket
+        let nextRoundTitle = null;
+        let nextOpponentHtml = "";
+
+        for (const round of rounds) {
+          for (const mc of round.matchCards) {
+            const p1Lower = (mc.p1?.name || "").toLowerCase();
+            const p2Lower = (mc.p2?.name || "").toLowerCase();
+            if (p1Lower !== meLower && p2Lower !== meLower) continue;
+            if (mc.winnerName) continue; // already completed round
+
+            nextRoundTitle = round.title;
+            const opp = p1Lower === meLower ? mc.p2 : mc.p1;
+
+            if (opp && !opp.isTbd && !opp.isBye) {
+              nextOpponentHtml = `Your next opponent is locked in: <strong style="color:#ffd700">${opp.name}</strong>.`;
+            } else {
+              // Look at the feeder match from the previous round to show who they might face
+              const prevRoundIdx =
+                rounds.findIndex((r) => r.title === round.title) - 1;
+              const feederIdx =
+                p1Lower === meLower ? mc.slotIndexBase + 1 : mc.slotIndexBase;
+              const feederMatch =
+                prevRoundIdx >= 0
+                  ? rounds[prevRoundIdx]?.matchCards?.[feederIdx]
+                  : null;
+
+              if (
+                feederMatch?.p1 &&
+                feederMatch?.p2 &&
+                !feederMatch.p1.isTbd &&
+                !feederMatch.p2.isTbd
+              ) {
+                nextOpponentHtml = `You’ll face the winner of <strong style="color:#ffd700">${feederMatch.p1.name}</strong> vs. <strong style="color:#ffd700">${feederMatch.p2.name}</strong>.`;
+              } else {
+                nextOpponentHtml = `Your next opponent will be decided from the opposite side of the draw.`;
+              }
+            }
+            break;
+          }
+          if (nextRoundTitle) break;
+        }
+
+        const isEnteringFinal =
+          nextRoundTitle &&
+          nextRoundTitle.toLowerCase().includes("final") &&
+          !nextRoundTitle.toLowerCase().includes("semi") &&
+          !nextRoundTitle.toLowerCase().includes("quarter");
+
+        return {
+          isChampion: false,
+          badge: `ADVANCED TO ${nextRoundTitle ? nextRoundTitle.toUpperCase() : "NEXT ROUND"}`,
+          headline: isEnteringFinal
+            ? "YOU’RE IN THE FINAL!"
+            : "YOU’RE MOVING ON!",
+          subhead: `Defeated ${defeatedName} (${score}) in the ${wonRound}`,
+          detailsHtml: `
+      <p class="mb-2"><i class="fas fa-arrow-circle-right mr-2" style="color:#ffd700"></i>You are now in the <strong>${nextRoundTitle || "next round"}</strong> of ${regRes.divisionName}.</p>
+      <p class="mb-2"><i class="fas fa-user-friends mr-2" style="color:#ffd700"></i>${nextOpponentHtml}</p>
+      ${
+        isEnteringFinal
+          ? `<p class="mb-0"><i class="fas fa-baseball-ball mr-2" style="color:#ffd700"></i><strong>Finalist Perk Unlocked:</strong> Your Championship Final will be played with ball people, plus you’ve earned an official Finalist t-shirt!</p>`
+          : `<p class="mb-0"><i class="fas fa-bolt mr-2" style="color:#ffd700"></i>Your bracket has been updated automatically.</p>`
+      }
+    `,
+        };
+      }
+
+      function showVictoryFireworks(
+        regRes,
+        currentName,
+        defeatedName,
+        score,
+        wonRound,
+      ) {
+        const summary = buildVictorySummary(
+          regRes,
+          currentName,
+          defeatedName,
+          score,
+          wonRound,
+        );
+
+        document.getElementById("victoryBadgeTag").innerText = summary.badge;
+        document.getElementById("victoryHeroIcon").className =
+          summary.isChampion ? "fas fa-crown" : "fas fa-trophy";
+        document.getElementById("victoryHeadline").innerText = summary.headline;
+        document.getElementById("victorySubhead").innerText = summary.subhead;
+        document.getElementById("victoryDetailsBody").innerHTML =
+          summary.detailsHtml;
+
+        document
+          .getElementById("victoryFireworksModal")
+          .classList.add("is-active");
+        startFireworksCanvas();
+      }
+
+      function closeVictoryModal() {
+        stopFireworksCanvas();
+        document
+          .getElementById("victoryFireworksModal")
+          .classList.remove("is-active");
+        showPage("sm-open-draw-page");
       }
     </script>
   </body>
