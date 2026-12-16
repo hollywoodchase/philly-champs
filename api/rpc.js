@@ -96,7 +96,9 @@ const handlers = {
     }
 
     if (!process.env.RESEND_API_KEY) {
-      throw new Error("Email service is not configured yet (missing RESEND_API_KEY).");
+      throw new Error(
+        "Email service is not configured yet (missing RESEND_API_KEY).",
+      );
     }
 
     const resp = await fetch("https://api.resend.com/emails", {
@@ -260,6 +262,13 @@ const handlers = {
   },
 
   async registerForStrawberryMansionOpen([formData], _, res) {
+    const ALLOWED_SHIRT_SIZES = new Set(["S", "M", "L", "XL", "XXL"]);
+    const wantShirt = Boolean(formData?.wantShirt);
+    const rawSize = String(formData?.shirtSize || "")
+      .trim()
+      .toUpperCase();
+    const shirtSize =
+      wantShirt && ALLOWED_SHIRT_SIZES.has(rawSize) ? rawSize : null;
     const firstName = String(formData?.firstName || "").trim();
     const lastName = String(formData?.lastName || "").trim();
     const email = String(formData?.email || "")
@@ -340,11 +349,20 @@ const handlers = {
         }
       }
 
-      const insertRes = await client.query(
-        `INSERT INTO sm_open_players
-    (first_name, last_name, email, password_hash, phone_number, division_id, photo_url)
-   VALUES ($1, $2, $3, $4, $5, $6, $7)
-   RETURNING player_id, first_name, last_name, email, division_id, seed_number, photo_url`,
+      const insertResult = await pool.query(
+        `INSERT INTO sm_open_players (
+     first_name,
+     last_name,
+     email,
+     password_hash,
+     phone_number,
+     division_id,
+     photo_url,
+     want_shirt,
+     shirt_size
+   )
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+   RETURNING id, first_name, last_name, email, division_id, want_shirt, shirt_size`,
         [
           firstName,
           lastName,
@@ -353,12 +371,14 @@ const handlers = {
           phoneNumber,
           divisionId,
           photoUrl,
+          wantShirt,
+          shirtSize,
         ],
       );
 
       await client.query("COMMIT");
 
-      const created = insertRes.rows[0];
+      const created = insertResult.rows[0];
       setSessionCookie(res, {
         playerId: created.player_id,
         email: created.email,
