@@ -2874,43 +2874,6 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
-      function unlockArenaAudioOnFirstGesture() {
-        if (arenaUserUnlockedAudio) return;
-        arenaUserUnlockedAudio = true;
-
-        const audioEl = document.getElementById("bullsIntroAudio");
-        if (!arenaMuted && audioEl) {
-          audioEl.muted = false;
-          audioEl.play().catch(() => {});
-        }
-
-        if (
-          !arenaMuted &&
-          document.getElementById("champions-page")?.style.display !== "none"
-        ) {
-          startSiriusSynthFallback();
-        }
-      }
-
-      ["pointerdown", "keydown", "touchstart"].forEach((evtName) => {
-        window.addEventListener(evtName, unlockArenaAudioOnFirstGesture, {
-          once: true,
-          passive: true,
-        });
-      });
-
-      function startArenaMusic() {
-        if (arenaMuted) return;
-        const audioEl = document.getElementById("bullsIntroAudio");
-        if (!audioEl) return;
-
-        // Attempt unmuted playback first; if browser blocks autoplay, start muted so it's queued & ready
-        audioEl.muted = false;
-        audioEl.play().catch(() => {
-          audioEl.muted = true;
-          audioEl.play().catch(() => {});
-        });
-      }
       function syncArenaHomeCTA() {
         const isLoggedIn = Boolean(window.__CURRENT_PLAYER__);
 
@@ -3978,6 +3941,7 @@
           return;
         }
 
+        const isHome = pageId === "champions-page";
         const footer = document.getElementById("phillyFooter");
         if (footer) footer.style.display = isHome ? "none" : "block";
 
@@ -3986,8 +3950,6 @@
         const activePage = document.getElementById(pageId);
         if (activePage) {
           activePage.style.display = "block";
-          // Inside window.showPage(pageId), right after activePage.style.display = "block";
-          const isHome = pageId === "champions-page";
           document.body.classList.toggle("is-arena-home", isHome);
 
           if (isHome) {
@@ -3999,84 +3961,7 @@
           }
           window.scrollTo(0, 0);
         }
-
-        if (
-          pageId === "champions-page" &&
-          typeof loadChampions === "function"
-        ) {
-          loadChampions();
-        }
-        if (pageId === "all-ladders-page") {
-          document.getElementById("all-ladders-container").innerHTML =
-            '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
-          google.script.run
-            .withSuccessHandler(renderAllLadders)
-            .getLeaderboardData();
-        }
-        if (pageId === "my-ladders-page") {
-          document.getElementById("my-ladders-container").innerHTML =
-            '<div class="has-text-centered p-5"><i class="fas fa-spinner fa-pulse fa-2x"></i></div>';
-          google.script.run
-            .withSuccessHandler(renderMyLadders)
-            .getLeaderboardData();
-        }
-        if (pageId === "profile-page" && typeof loadMyProfile === "function") {
-          loadMyProfile();
-        }
-        if (pageId === "sm-open-draw-page") {
-          loadTournamentDraw();
-        }
-        if (pageId === "sm-open-signup-page") {
-          document.getElementById("sm-form-view").style.display = "none";
-          document.getElementById("sm-roster-view").style.display = "none";
-
-          if (!window.__CURRENT_PLAYER__) {
-            document.getElementById("sm-form-view").style.display = "block";
-          } else {
-            google.script.run
-              .withSuccessHandler(function (res) {
-                if (res && res.isRegistered) {
-                  document.getElementById("sm-user-division-title").innerText =
-                    res.divisionName + " Roster";
-                  document.getElementById("sm-user-status-tag").innerText =
-                    "Challenger";
-                  document.getElementById("sm-roster-count").innerText =
-                    res.roster.length;
-
-                  let rosterHtml = "";
-                  res.roster.forEach((player, idx) => {
-                    const seedLabel = player.seed
-                      ? `Seed #${player.seed}`
-                      : `#${idx + 1}`;
-                    rosterHtml += `
-                <tr>
-                  <td><strong>#${idx + 1}</strong></td>
-                  <td>
-                    <div class="is-flex is-align-items-center" style="gap: 0.75rem;">
-                      <img src="${player.photo}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover;">
-                      <span>${player.name}</span>
-                    </div>
-                  </td>
-                  <td class="has-text-right">
-                    <span class="tag is-info is-light has-text-weight-bold">${seedLabel}</span>
-                  </td>
-                </tr>
-              `;
-                  });
-                  document.getElementById("sm-roster-table-body").innerHTML =
-                    rosterHtml;
-                  document.getElementById("sm-roster-view").style.display =
-                    "block";
-                } else {
-                  document.getElementById("sm-form-view").style.display =
-                    "block";
-                }
-              })
-              .getTournamentRegistrationStatus();
-          }
-        }
       };
-
       window.onload = function () {
         updateAuthUI(null);
         showPage("champions-page");
