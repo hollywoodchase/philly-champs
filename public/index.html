@@ -1964,7 +1964,306 @@
           </p>
         </div>
       </div>
+      <!-- About Page -->
+      <div id="about-page" class="page-content" style="display: none">
+        <div class="columns is-centered">
+          <div class="column is-9-desktop">
+            <div
+              class="box p-6"
+              style="
+                border-top: 6px solid #ffd700;
+                border-radius: 14px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+              "
+            >
+              <span
+                class="tag is-warning has-text-weight-bold mb-2"
+                style="color: #002b30"
+              >
+                ABOUT PHILLY CHAMPS
+              </span>
+              <h1 class="title is-2 saira-champ-title" style="color: #00363d">
+                BUILT FOR PHILADELPHIA TENNIS
+              </h1>
+              <p class="subtitle is-5 has-text-grey-dark">
+                Competitive, community-driven singles tournaments and park
+                ladders across Philly.
+              </p>
+              <hr />
+              <div class="content is-medium has-text-grey-dark">
+                <p>
+                  <strong>Philly Champs</strong> brings grand-slam energy to
+                  public park tennis in Philadelphia. Starting with the
+                  <strong>2027 Strawberry Mansion Open</strong> on April 10,
+                  2027, players compete in NTRP-based single-elimination draws
+                  (Men’s 3.5–4.5 and Women’s 3.0–4.0) for division trophies,
+                  Finalist shirts, championship finals with ball people, and the
+                  #1 spot on the Strawberry Mansion ladder.
+                </p>
+                <h3 class="title is-4 mt-5" style="color: #004c54">
+                  Tournament Format &amp; Rules
+                </h3>
+                <ul>
+                  <li>
+                    <strong>Scoring:</strong> Best 2-of-3 sets (regular ad
+                    scoring) with a 10-point match tiebreak in lieu of a full
+                    3rd set.
+                  </li>
+                  <li>
+                    <strong>Officiating:</strong> Self-officiated USTA Code
+                    rules through the Semi-Finals; Championship Finals feature
+                    dedicated ball people.
+                  </li>
+                  <li>
+                    <strong>Venue:</strong> Strawberry Mansion Tennis Courts,
+                    Fairmount Park, Philadelphia, PA.
+                  </li>
+                </ul>
+              </div>
+              <div class="buttons mt-5">
+                <button
+                  class="button philly-cta-btn"
+                  onclick="window.showPage('sm-open-signup-page')"
+                >
+                  Register for SM Open ’27
+                </button>
+                <button
+                  class="button is-outlined"
+                  style="
+                    color: #004c54;
+                    border-color: #004c54;
+                    border-radius: 999px;
+                  "
+                  onclick="window.showPage('contact-page')"
+                >
+                  Contact Organizers
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Page -->
+      <div id="contact-page" class="page-content" style="display: none">
+        <div class="columns is-centered">
+          <div class="column is-7-desktop">
+            <div
+              class="box p-6"
+              style="
+                border-top: 6px solid #ffd700;
+                border-radius: 14px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+              "
+            >
+              <span
+                class="tag is-warning has-text-weight-bold mb-2"
+                style="color: #002b30"
+              >
+                GET IN TOUCH
+              </span>
+              <h1
+                class="title is-2 saira-champ-title mb-2"
+                style="color: #00363d"
+              >
+                CONTACT PHILLY CHAMPS
+              </h1>
+              <p class="has-text-grey-dark mb-5">
+                Questions about divisions, seeding, weather updates, or
+                volunteering as a ball person for the finals? Reach out below.
+              </p>
+
+              <div
+                class="notification is-light mb-5"
+                style="background: #f4f9f9; border-left: 4px solid #004c54"
+              >
+                <p class="mb-1">
+                  <strong>Tournament Desk Email:</strong>
+                  <a href="mailto:info@phillychamps.com" style="color: #004c54"
+                    >info@phillychamps.com</a
+                  >
+                </p>
+                <p class="mb-0">
+                  <strong>Court Location:</strong> Strawberry Mansion Tennis
+                  Courts, 3300 Reservoir Dr, Philadelphia, PA
+                </p>
+              </div>
+
+              <form
+                onsubmit="
+                  event.preventDefault();
+                  this.reset();
+                  alert(
+                    'Thanks for reaching out! The Philly Champs tournament desk will reply shortly.',
+                  );
+                "
+              >
+                <div class="field">
+                  <label class="label">Your Name</label>
+                  <input
+                    class="input"
+                    type="text"
+                    placeholder="Full name"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label class="label">Email</label>
+                  <input
+                    class="input"
+                    type="email"
+                    placeholder="you@example.com"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label class="label">Topic</label>
+                  <div class="select is-fullwidth">
+                    <select>
+                      <option>Division / Registration Question</option>
+                      <option>Volunteer as a Finals Ball Person</option>
+                      <option>Score / Draw Correction</option>
+                      <option>Sponsorship / General Inquiry</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label">Message</label>
+                  <textarea
+                    class="textarea"
+                    rows="4"
+                    placeholder="How can we help?"
+                    required
+                  ></textarea>
+                </div>
+                <button
+                  type="submit"
+                  class="button is-fullwidth has-text-weight-bold"
+                  style="
+                    background-color: #004c54;
+                    color: #ffd700;
+                    border: none;
+                  "
+                >
+                  Send Message
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Privacy & Waiver Page -->
+      <div id="privacy-page" class="page-content" style="display: none">
+        <div class="columns is-centered">
+          <div class="column is-9-desktop">
+            <div
+              class="box p-6"
+              style="border-top: 6px solid #004c54; border-radius: 14px"
+            >
+              <h1 class="title is-3 saira-champ-title" style="color: #00363d">
+                PRIVACY POLICY &amp; PLAYER WAIVER
+              </h1>
+              <div class="content has-text-grey-dark">
+                <p>
+                  <strong>Player Data:</strong> Philly Champs collects your
+                  name, email, phone number, division, and optional profile
+                  photo solely to organize tournament draws, display public
+                  brackets/match results, and coordinate match scheduling. We
+                  never sell or rent player information.
+                </p>
+                <p>
+                  <strong>Data Removal:</strong> To update or delete your
+                  profile photo or account, contact the tournament desk via the
+                  Contact page.
+                </p>
+                <p>
+                  <strong>Assumption of Risk:</strong> Participation in Philly
+                  Champs events at public Philadelphia courts is voluntary. By
+                  registering and stepping onto the court, players confirm they
+                  are physically fit to compete and assume all normal risks
+                  associated with recreational tennis.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+    <footer
+      id="phillyFooter"
+      style="
+        background: linear-gradient(180deg, #00262b 0%, #001a1e 100%);
+        border-top: 2px solid rgba(255, 215, 0, 0.35);
+        color: rgba(255, 255, 255, 0.8);
+        padding: 2.25rem 1.5rem;
+        margin-top: 4rem;
+      "
+    >
+      <div
+        class="container is-max-widescreen"
+        style="box-shadow: none; background: transparent; padding: 0"
+      >
+        <div class="columns is-vcentered">
+          <div class="column is-5">
+            <div class="is-flex is-align-items-center mb-2" style="gap: 0.6rem">
+              <div class="philly-brand-badge" style="width: 28px; height: 28px">
+                <i class="fas fa-trophy" style="font-size: 0.8rem"></i>
+              </div>
+              <span
+                class="saira-champ-title"
+                style="color: #fff; font-size: 1.1rem; letter-spacing: 1.2px"
+              >
+                PHILLY <span style="color: #ffd700">CHAMPS</span>
+              </span>
+            </div>
+            <p
+              class="is-size-7"
+              style="color: rgba(255, 255, 255, 0.65); max-width: 360px"
+            >
+              Grassroots Philadelphia tournament &amp; ladder tennis. Home of
+              the 2027 Strawberry Mansion Open.
+            </p>
+          </div>
+
+          <div class="column is-7 has-text-right-tablet">
+            <div
+              class="is-flex is-flex-wrap-wrap is-justify-content-flex-end-tablet mb-2"
+              style="
+                gap: 1.25rem;
+                font-size: 0.82rem;
+                font-weight: 700;
+                letter-spacing: 0.6px;
+                text-transform: uppercase;
+              "
+            >
+              <a style="color: #ffd700" onclick="window.showPage('about-page')"
+                >About</a
+              >
+              <a
+                style="color: #ffd700"
+                onclick="window.showPage('sm-open-prizes-page')"
+                >Prizes &amp; Format</a
+              >
+              <a
+                style="color: #ffd700"
+                onclick="window.showPage('contact-page')"
+                >Contact</a
+              >
+              <a
+                style="color: rgba(255, 255, 255, 0.75)"
+                onclick="window.showPage('privacy-page')"
+                >Privacy &amp; Waiver</a
+              >
+            </div>
+            <p class="is-size-7" style="color: rgba(255, 255, 255, 0.5)">
+              Strawberry Mansion Courts • Fairmount Park, Philadelphia, PA • ©
+              2027 Philly Champs
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
     <div id="matchModal" class="modal">
       <div class="modal-background" onclick="closeModal()"></div>
       <div class="modal-content">
@@ -3494,6 +3793,9 @@
         "champions-page",
         "sm-open-signup-page",
         "sm-open-prizes-page",
+        "about-page",
+        "contact-page",
+        "privacy-page",
       ];
 
       function updateAuthUI(player) {
@@ -3675,6 +3977,9 @@
           openLoginModal();
           return;
         }
+
+        const footer = document.getElementById("phillyFooter");
+        if (footer) footer.style.display = isHome ? "none" : "block";
 
         const pages = document.querySelectorAll(".page-content");
         pages.forEach((p) => (p.style.display = "none"));
