@@ -85,6 +85,42 @@ function clearSessionCookie(res) {
 
 // --- RPC Handlers ---
 const handlers = {
+  async sendContactMessage([formData]) {
+    const name = String(formData?.name || "").trim();
+    const email = String(formData?.email || "").trim();
+    const topic = String(formData?.topic || "General Inquiry").trim();
+    const message = String(formData?.message || "").trim();
+
+    if (!name || !email || !message) {
+      throw new Error("Please fill out your name, email, and message.");
+    }
+
+    if (!process.env.RESEND_API_KEY) {
+      throw new Error("Email service is not configured yet (missing RESEND_API_KEY).");
+    }
+
+    const resp = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Philly Champs <onboarding@resend.dev>",
+        to: ["dannyjcalise@gmail.com"],
+        reply_to: email,
+        subject: `[Philly Champs] ${topic} — from ${name}`,
+        text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\nMessage:\n${message}`,
+      }),
+    });
+
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      throw new Error(errData.message || "Failed to send email.");
+    }
+
+    return { success: true };
+  },
   async getPlayerProfile(_, user) {
     if (!user?.playerId) {
       throw new Error("You must be logged in to view your profile.");

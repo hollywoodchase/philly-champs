@@ -2073,29 +2073,11 @@
                 volunteering as a ball person for the finals? Reach out below.
               </p>
 
-              <div
-                class="notification is-light mb-5"
-                style="background: #f4f9f9; border-left: 4px solid #004c54"
-              >
-                <p class="mb-1">
-                  <strong>Tournament Desk Email:</strong>
-                  <a href="mailto:info@phillychamps.com" style="color: #004c54"
-                    >info@phillychamps.com</a
-                  >
-                </p>
-                <p class="mb-0">
-                  <strong>Court Location:</strong> Strawberry Mansion Tennis
-                  Courts, 3300 Reservoir Dr, Philadelphia, PA
-                </p>
-              </div>
-
               <form
+                id="contactForm"
                 onsubmit="
-                  event.preventDefault();
-                  this.reset();
-                  alert(
-                    'Thanks for reaching out! The Philly Champs tournament desk will reply shortly.',
-                  );
+                  handleContactSubmit(this);
+                  return false;
                 "
               >
                 <div class="field">
@@ -2103,6 +2085,7 @@
                   <input
                     class="input"
                     type="text"
+                    name="name"
                     placeholder="Full name"
                     required
                   />
@@ -2112,6 +2095,7 @@
                   <input
                     class="input"
                     type="email"
+                    name="email"
                     placeholder="you@example.com"
                     required
                   />
@@ -2119,7 +2103,7 @@
                 <div class="field">
                   <label class="label">Topic</label>
                   <div class="select is-fullwidth">
-                    <select>
+                    <select name="topic">
                       <option>Division / Registration Question</option>
                       <option>Volunteer as a Finals Ball Person</option>
                       <option>Score / Draw Correction</option>
@@ -2131,6 +2115,7 @@
                   <label class="label">Message</label>
                   <textarea
                     class="textarea"
+                    name="message"
                     rows="4"
                     placeholder="How can we help?"
                     required
@@ -2138,6 +2123,7 @@
                 </div>
                 <button
                   type="submit"
+                  id="contactSubmitBtn"
                   class="button is-fullwidth has-text-weight-bold"
                   style="
                     background-color: #004c54;
@@ -2219,10 +2205,10 @@
             </div>
             <p
               class="is-size-7"
-              style="color: rgba(255, 255, 255, 0.65); max-width: 360px"
+              style="color: rgba(255, 255, 255, 0.78); max-width: 380px"
             >
-              Grassroots Philadelphia tournament &amp; ladder tennis. Home of
-              the 2027 Strawberry Mansion Open.
+              Step on court. Chase the glory. Philly tennis tournaments &amp;
+              ladders.
             </p>
           </div>
 
@@ -2257,8 +2243,7 @@
               >
             </div>
             <p class="is-size-7" style="color: rgba(255, 255, 255, 0.5)">
-              Strawberry Mansion Courts • Fairmount Park, Philadelphia, PA • ©
-              2027 Philly Champs
+              Philadelphia, PA • © 2027 Philly Champs
             </p>
           </div>
         </div>
@@ -2874,6 +2859,31 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      function handleContactSubmit(formObj) {
+        const btn = document.getElementById("contactSubmitBtn");
+        if (btn) btn.classList.add("is-loading");
+
+        const payload = {
+          name: formObj.name.value,
+          email: formObj.email.value,
+          topic: formObj.topic.value,
+          message: formObj.message.value,
+        };
+
+        google.script.run
+          .withFailureHandler(function (err) {
+            if (btn) btn.classList.remove("is-loading");
+            alert("Could not send message: " + err.message);
+          })
+          .withSuccessHandler(function () {
+            if (btn) btn.classList.remove("is-loading");
+            formObj.reset();
+            alert(
+              "Thanks for reaching out! Your message has been sent to the Philly Champs tournament desk.",
+            );
+          })
+          .sendContactMessage(payload);
+      }
       function syncArenaHomeCTA() {
         const isLoggedIn = Boolean(window.__CURRENT_PLAYER__);
 
