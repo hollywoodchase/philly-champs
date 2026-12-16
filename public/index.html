@@ -1735,7 +1735,25 @@
                     Retail-grade combed cotton tee (+$20 pre-order add-on;
                     reserved for pickup at the tournament).
                   </p>
-
+                  <div
+                    class="is-flex is-align-items-center is-justify-content-space-between is-flex-wrap-wrap mb-2"
+                    style="gap: 0.5rem"
+                  >
+                    <label class="label mb-0" style="color: #00363d">
+                      2027 Strawberry Mansion Open T-Shirt (Optional Pre-Order)
+                    </label>
+                    <button
+                      type="button"
+                      class="button is-small is-outlined has-text-weight-semibold"
+                      style="border-color: #004c54; color: #004c54"
+                      onclick="openShirtPreviewModal()"
+                    >
+                      <span class="icon is-small"
+                        ><i class="fas fa-tshirt"></i
+                      ></span>
+                      <span>Preview Design</span>
+                    </button>
+                  </div>
                   <div class="field mb-3">
                     <label
                       class="checkbox is-flex is-align-items-center"
@@ -3093,9 +3111,123 @@
         </div>
       </div>
     </div>
-
+    <!-- T-Shirt Design Preview Modal -->
+    <div id="smShirtPreviewModal" class="modal">
+      <div class="modal-background" onclick="closeShirtPreviewModal()"></div>
+      <div
+        class="modal-card"
+        style="
+          max-width: 780px;
+          width: 92%;
+          border-radius: 12px;
+          overflow: hidden;
+        "
+      >
+        <header
+          class="modal-card-head"
+          style="
+            background: linear-gradient(135deg, #022428 0%, #004c54 100%);
+            border-bottom: 2px solid #f5d020;
+          "
+        >
+          <p
+            class="modal-card-title has-text-white has-text-weight-bold is-size-5"
+          >
+            2027 Strawberry Mansion Open Tee
+          </p>
+          <button
+            type="button"
+            class="delete"
+            aria-label="close"
+            onclick="closeShirtPreviewModal()"
+          ></button>
+        </header>
+        <section class="modal-card-body" style="background-color: #f8fafc">
+          <div class="columns is-variable is-4 is-vcentered">
+            <div class="column has-text-centered">
+              <figure
+                class="image is-square"
+                style="
+                  border-radius: 10px;
+                  overflow: hidden;
+                  border: 1px solid #cbd5e1;
+                  background: #ffffff;
+                "
+              >
+                <img
+                  src="/images/sm-shirt-front.jpg"
+                  alt="Front view of the 2027 Strawberry Mansion Open black t-shirt"
+                  style="object-fit: cover"
+                />
+              </figure>
+              <p
+                class="is-size-7 has-text-weight-bold mt-2"
+                style="color: #004c54"
+              >
+                Front — Left-Chest Crest (20 | 27 • Philly Champs)
+              </p>
+            </div>
+            <div class="column has-text-centered">
+              <figure
+                class="image is-square"
+                style="
+                  border-radius: 10px;
+                  overflow: hidden;
+                  border: 1px solid #cbd5e1;
+                  background: #ffffff;
+                "
+              >
+                <img
+                  src="/images/sm-shirt-back.jpg"
+                  alt="Back view of the 2027 Strawberry Mansion Open black t-shirt"
+                  style="object-fit: cover"
+                />
+              </figure>
+              <p
+                class="is-size-7 has-text-weight-bold mt-2"
+                style="color: #004c54"
+              >
+                Back — Full SM Open Shield Crest
+              </p>
+            </div>
+          </div>
+          <p class="has-text-centered is-size-7 has-text-grey mt-2">
+            Heavyweight matte black combed-cotton blank • Soft-hand screen print
+            • +$20 pre-order add-on
+          </p>
+        </section>
+        <footer
+          class="modal-card-foot is-justify-content-flex-end"
+          style="background-color: #ffffff; border-top: 1px solid #e2e8f0"
+        >
+          <button
+            type="button"
+            class="button has-text-weight-bold"
+            style="background-color: #004c54; color: #ffd700; border: none"
+            onclick="closeShirtPreviewModal()"
+          >
+            Close Preview
+          </button>
+        </footer>
+      </div>
+    </div>
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      function openShirtPreviewModal() {
+        const modal = document.getElementById("smShirtPreviewModal");
+        if (modal) modal.classList.add("is-active");
+      }
+
+      function closeShirtPreviewModal() {
+        const modal = document.getElementById("smShirtPreviewModal");
+        if (modal) modal.classList.remove("is-active");
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeShirtPreviewModal();
+        }
+      });
       function updateSmEstimatedTotal() {
         const wantShirt = Boolean(
           document.getElementById("smWantShirtCheckbox")?.checked,
