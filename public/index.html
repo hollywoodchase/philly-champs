@@ -2179,71 +2179,102 @@
     <footer
       id="phillyFooter"
       style="
-        background: linear-gradient(180deg, #00262b 0%, #001a1e 100%);
-        border-top: 2px solid rgba(255, 215, 0, 0.35);
-        color: rgba(255, 255, 255, 0.8);
-        padding: 2.25rem 1.5rem;
+        background-color: #022428;
+        border-top: 1px solid rgba(255, 215, 0, 0.25);
+        padding: 2.5rem 1.5rem;
         margin-top: 4rem;
       "
     >
-      <div
-        class="container is-max-widescreen"
-        style="box-shadow: none; background: transparent; padding: 0"
-      >
-        <div class="columns is-vcentered">
-          <div class="column is-5">
-            <div class="is-flex is-align-items-center mb-2" style="gap: 0.6rem">
-              <div class="philly-brand-badge" style="width: 28px; height: 28px">
-                <i class="fas fa-trophy" style="font-size: 0.8rem"></i>
-              </div>
+      <div class="container">
+        <div
+          class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap"
+          style="gap: 1.5rem"
+        >
+          <!-- Left: Brand & Tagline -->
+          <div>
+            <div
+              class="is-flex is-align-items-center"
+              style="gap: 0.65rem; margin-bottom: 0.6rem"
+            >
               <span
-                class="saira-champ-title"
-                style="color: #fff; font-size: 1.1rem; letter-spacing: 1.2px"
+                class="icon"
+                style="
+                  background-color: #f5d020;
+                  color: #022428;
+                  width: 32px;
+                  height: 32px;
+                  border-radius: 8px;
+                  box-shadow: 0 0 12px rgba(245, 208, 32, 0.35);
+                "
               >
-                PHILLY <span style="color: #ffd700">CHAMPS</span>
+                <i class="fas fa-trophy"></i>
+              </span>
+              <span
+                class="has-text-weight-bold"
+                style="font-size: 1.15rem; letter-spacing: 0.06em"
+              >
+                <span style="color: #ffffff">PHILLY</span>
+                <span style="color: #f5d020">CHAMPS</span>
               </span>
             </div>
             <p
               class="is-size-7"
-              style="color: rgba(255, 255, 255, 0.78); max-width: 380px"
+              style="color: rgba(255, 255, 255, 0.72); max-width: 460px"
             >
               Step on court. Chase the glory. Philly tennis tournaments &amp;
               ladders.
             </p>
           </div>
 
-          <div class="column is-7 has-text-right-tablet">
+          <!-- Right: Links & Copyright -->
+          <div class="has-text-right-tablet" style="margin-left: auto">
             <div
-              class="is-flex is-flex-wrap-wrap is-justify-content-flex-end-tablet mb-2"
-              style="
-                gap: 1.25rem;
-                font-size: 0.82rem;
-                font-weight: 700;
-                letter-spacing: 0.6px;
-                text-transform: uppercase;
-              "
+              class="is-flex is-justify-content-flex-end is-flex-wrap-wrap"
+              style="gap: 1.5rem; margin-bottom: 0.6rem"
             >
-              <a style="color: #ffd700" onclick="window.showPage('about-page')"
+              <a
+                onclick="showPage('about-page')"
+                class="is-size-7 has-text-weight-bold"
+                style="
+                  color: #f5d020;
+                  letter-spacing: 0.08em;
+                  text-transform: uppercase;
+                "
                 >About</a
               >
               <a
-                style="color: #ffd700"
-                onclick="window.showPage('sm-open-prizes-page')"
+                onclick="showPage('prizes-page')"
+                class="is-size-7 has-text-weight-bold"
+                style="
+                  color: #f5d020;
+                  letter-spacing: 0.08em;
+                  text-transform: uppercase;
+                "
                 >Prizes &amp; Format</a
               >
               <a
-                style="color: #ffd700"
-                onclick="window.showPage('contact-page')"
+                onclick="showPage('contact-page')"
+                class="is-size-7 has-text-weight-bold"
+                style="
+                  color: #f5d020;
+                  letter-spacing: 0.08em;
+                  text-transform: uppercase;
+                "
                 >Contact</a
               >
               <a
-                style="color: rgba(255, 255, 255, 0.75)"
-                onclick="window.showPage('privacy-page')"
+                onclick="showPage('privacy-page')"
+                class="is-size-7 has-text-weight-bold"
+                style="
+                  color: rgba(255, 255, 255, 0.78);
+                  letter-spacing: 0.08em;
+                  text-transform: uppercase;
+                "
                 >Privacy &amp; Waiver</a
               >
             </div>
             <p class="is-size-7" style="color: rgba(255, 255, 255, 0.5)">
-              Philadelphia, PA • © 2027 Philly Champs
+              Philadelphia, PA &bull; &copy; 2027 Philly Champs
             </p>
           </div>
         </div>
