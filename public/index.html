@@ -2575,8 +2575,6 @@
 
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
-      let arenaUserUnlockedAudio = false;
-
       function unlockArenaAudioOnFirstGesture() {
         if (arenaUserUnlockedAudio) return;
         arenaUserUnlockedAudio = true;
@@ -2657,7 +2655,6 @@
           window.showPage("sm-open-signup-page");
         }
       }
-      let arenaMuted = false;
       let siriusSynthTimer = null;
       let siriusAudioCtx = null;
 
@@ -2727,21 +2724,26 @@
           siriusSynthTimer = null;
         }
       }
+      let arenaMuted = false;
+      let arenaUserUnlockedAudio = false;
 
       function syncMuteButtonUI() {
         const icon = document.getElementById("arenaMuteIcon");
         const label = document.getElementById("arenaMuteLabel");
-        const isAudible = !arenaMuted && arenaUserUnlockedAudio;
+        const audioEl = document.getElementById("bullsIntroAudio");
+        const isPlaying = Boolean(
+          audioEl && !audioEl.paused && !audioEl.muted && !arenaMuted,
+        );
 
         if (icon) {
-          icon.className = isAudible
+          icon.className = isPlaying
             ? "fas fa-volume-up"
             : "fas fa-volume-mute";
         }
         if (label) {
           if (arenaMuted) {
             label.textContent = "Unmute";
-          } else if (!arenaUserUnlockedAudio) {
+          } else if (!isPlaying) {
             label.textContent = "Tap for Sound";
           } else {
             label.textContent = "Mute";
@@ -2750,27 +2752,23 @@
       }
 
       function startArenaMusic() {
-        syncMuteButtonUI();
-        if (arenaMuted) return;
-
         const audioEl = document.getElementById("bullsIntroAudio");
-        if (audioEl) {
-          audioEl.muted = false;
-          audioEl
-            .play()
-            .then(() => {
-              arenaUserUnlockedAudio = true;
-              syncMuteButtonUI();
-            })
-            .catch(() => {
-              // Browser blocked unmuted autoplay; wait cleanly for first user gesture
-              if (arenaUserUnlockedAudio) {
-                startSiriusSynthFallback();
-              }
-            });
-        } else if (arenaUserUnlockedAudio) {
-          startSiriusSynthFallback();
+        if (!audioEl || arenaMuted) {
+          syncMuteButtonUI();
+          return;
         }
+
+        audioEl.muted = false;
+        audioEl
+          .play()
+          .then(() => {
+            arenaUserUnlockedAudio = true;
+            syncMuteButtonUI();
+          })
+          .catch(() => {
+            // Browser is waiting for a user gesture before playing audio
+            syncMuteButtonUI();
+          });
       }
 
       function stopArenaMusic() {
@@ -2778,13 +2776,12 @@
         if (audioEl) {
           audioEl.pause();
         }
-        stopSiriusSynthFallback();
+        syncMuteButtonUI();
       }
 
       function unlockArenaAudioOnFirstGesture() {
         if (arenaUserUnlockedAudio) return;
         arenaUserUnlockedAudio = true;
-        syncMuteButtonUI();
 
         if (
           !arenaMuted &&
@@ -2804,23 +2801,22 @@
       function toggleArenaAudio(event) {
         if (event) event.stopPropagation();
 
-        // If browser hadn't unlocked audio yet, first click on the button unmutes & starts it
-        if (!arenaUserUnlockedAudio) {
+        const audioEl = document.getElementById("bullsIntroAudio");
+        const isCurrentlyPlaying = Boolean(
+          audioEl && !audioEl.paused && !audioEl.muted && !arenaMuted,
+        );
+
+        // If audio hasn't started playing yet (blocked by browser autoplay), start it now
+        if (!isCurrentlyPlaying) {
           arenaUserUnlockedAudio = true;
           arenaMuted = false;
-          syncMuteButtonUI();
           startArenaMusic();
           return;
         }
 
-        arenaMuted = !arenaMuted;
-        syncMuteButtonUI();
-
-        if (arenaMuted) {
-          stopArenaMusic();
-        } else {
-          startArenaMusic();
-        }
+        // Otherwise toggle mute/pause
+        arenaMuted = true;
+        stopArenaMusic();
       }
       function openArenaSplit() {
         const stage = document.getElementById("arenaStage");
