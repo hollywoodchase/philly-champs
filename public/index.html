@@ -1139,7 +1139,7 @@
             <!-- Prizes & Entry Tiers -->
             <div class="columns is-multiline" style="margin-top: 1rem">
               <!-- Champion & Finalist Prizes -->
-              <div class="column is-7">
+              <div id="sm-prizes-col" class="column is-7">
                 <div
                   class="box"
                   style="
@@ -1232,7 +1232,7 @@
               </div>
 
               <!-- Entry Fees & Divisions -->
-              <div class="column is-5">
+              <div id="sm-entry-divisions-col" class="column is-5">
                 <div
                   class="box"
                   style="
@@ -4284,6 +4284,16 @@
           drawLink.style.display = canViewTournamentDraw(player)
             ? "flex"
             : "none";
+        }
+
+        const prizesCol = document.getElementById("sm-prizes-col");
+        const entryCol = document.getElementById("sm-entry-divisions-col");
+        if (entryCol) {
+          entryCol.style.display = isLoggedIn ? "none" : "";
+        }
+        if (prizesCol) {
+          prizesCol.classList.toggle("is-12", isLoggedIn);
+          prizesCol.classList.toggle("is-7", !isLoggedIn);
         }
 
         const smOpenBtn = document.getElementById("nav-sm-open-btn");
