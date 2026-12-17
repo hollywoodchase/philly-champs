@@ -349,20 +349,20 @@ const handlers = {
         }
       }
 
-      const insertResult = await pool.query(
+      const insertResult = await client.query(
         `INSERT INTO sm_open_players (
-     first_name,
-     last_name,
-     email,
-     password_hash,
-     phone_number,
-     division_id,
-     photo_url,
-     want_shirt,
-     shirt_size
-   )
-   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-   RETURNING id, first_name, last_name, email, division_id, want_shirt, shirt_size`,
+           first_name,
+           last_name,
+           email,
+           password_hash,
+           phone_number,
+           division_id,
+           photo_url,
+           want_shirt,
+           shirt_size
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         RETURNING player_id, first_name, last_name, email, division_id, seed_number, want_shirt, shirt_size`,
         [
           firstName,
           lastName,
