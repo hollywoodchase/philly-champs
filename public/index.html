@@ -951,6 +951,19 @@
               <span>My SM Open Draw</span>
             </a>
 
+            <span
+              id="nav-admin-badge"
+              class="tag is-warning has-text-weight-bold is-small ml-2"
+              style="
+                display: none;
+                color: #002b30;
+                letter-spacing: 0.06em;
+                font-size: 0.65rem;
+              "
+            >
+              <i class="fas fa-shield-alt mr-1"></i>ADMIN
+            </span>
+
             <!-- Primary Action CTA -->
             <div class="navbar-item py-1 px-2">
               <div id="nav-action-btn-container" style="display: none">
@@ -3225,6 +3238,20 @@
     </div>
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      const TOURNAMENT_STARTED = false; // Flip to true when the tournament starts
+      const ADMIN_EMAILS = [
+        "dannyjcalise@gmail.com", // Replace with your login email (lowercase)
+      ];
+
+      function isTournamentAdmin(player = window.__CURRENT_PLAYER__) {
+        const email = (player?.email || "").trim().toLowerCase();
+        return Boolean(email && ADMIN_EMAILS.includes(email));
+      }
+
+      function canViewTournamentDraw(player = window.__CURRENT_PLAYER__) {
+        if (!player) return false;
+        return Boolean(TOURNAMENT_STARTED || isTournamentAdmin(player));
+      }
       function openShirtPreviewModal() {
         const modal = document.getElementById("smShirtPreviewModal");
         if (modal) modal.classList.add("is-active");
@@ -3321,21 +3348,40 @@
         }
       }
 
+      function syncArenaHomeCTA() {
+        const isLoggedIn = Boolean(window.__CURRENT_PLAYER__);
+        const canSeeDraw = canViewTournamentDraw();
+
+        const labelEl = document.getElementById("arenaPrimaryLabel");
+        const iconEl = document.getElementById("arenaPrimaryIcon");
+        if (labelEl) {
+          if (!isLoggedIn) {
+            labelEl.textContent = "Register Now";
+          } else if (canSeeDraw) {
+            labelEl.textContent = "View My Tournament Draw";
+          } else {
+            labelEl.textContent = "View Division Roster";
+          }
+        }
+        if (iconEl) {
+          iconEl.className = !isLoggedIn
+            ? "fas fa-user-plus"
+            : canSeeDraw
+              ? "fas fa-sitemap"
+              : "fas fa-users";
+        }
+      }
+
       function handleArenaPrimaryAction() {
-        if (window.__CURRENT_PLAYER__) {
+        if (!window.__CURRENT_PLAYER__) {
+          window.showPage("sm-open-signup-page");
+        } else if (canViewTournamentDraw()) {
           window.showPage("sm-open-draw-page");
         } else {
           window.showPage("sm-open-signup-page");
         }
       }
 
-      function handlePrizesPrimaryAction() {
-        if (window.__CURRENT_PLAYER__) {
-          window.showPage("sm-open-draw-page");
-        } else {
-          window.showPage("sm-open-signup-page");
-        }
-      }
       let siriusSynthTimer = null;
       let siriusAudioCtx = null;
 
@@ -3878,7 +3924,13 @@
         const roster = res.roster || [];
         const matches = res.matches || [];
         const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
+        const adminPreviewNote =
+          !TOURNAMENT_STARTED && isTournamentAdmin()
+            ? ` &nbsp;<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30; vertical-align: middle;">ADMIN PREVIEW</span>`
+            : "";
 
+        document.getElementById("draw-player-subtitle").innerHTML =
+          `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; ${roster.length} Player${roster.length === 1 ? "" : "s"} Entered${adminPreviewNote}`;
         document.getElementById("draw-division-heading").innerText =
           `${res.divisionName.toUpperCase()} — TOURNAMENT DRAW`;
         document.getElementById("draw-player-subtitle").innerHTML =
@@ -3976,6 +4028,10 @@
       }
 
       function loadTournamentDraw() {
+        if (!canViewTournamentDraw()) {
+          window.showPage("sm-open-signup-page");
+          return;
+        }
         const container = document.getElementById("sm-draw-bracket-container");
         if (!container) return;
 
@@ -4181,6 +4237,12 @@
       ];
 
       function updateAuthUI(player) {
+        const adminBadge = document.getElementById("nav-admin-badge");
+        if (adminBadge) {
+          adminBadge.style.display = isTournamentAdmin(player)
+            ? "inline-flex"
+            : "none";
+        }
         window.__CURRENT_PLAYER__ = player || null;
         const isLoggedIn = Boolean(player);
 
@@ -4206,7 +4268,11 @@
           }
         }
         const drawLink = document.getElementById("nav-draw-link");
-        if (drawLink) drawLink.style.display = isLoggedIn ? "flex" : "none";
+        if (drawLink) {
+          drawLink.style.display = canViewTournamentDraw(player)
+            ? "flex"
+            : "none";
+        }
 
         const smOpenBtn = document.getElementById("nav-sm-open-btn");
         if (smOpenBtn) {
@@ -4245,7 +4311,7 @@
         const player = window.__CURRENT_PLAYER__;
         if (!submitNavBtn) return;
 
-        if (!player) {
+        if (!player || !canViewTournamentDraw(player)) {
           submitNavBtn.style.display = "none";
           return;
         }
@@ -4403,6 +4469,10 @@
         }
         if (pageId === "profile-page" && typeof loadMyProfile === "function") {
           loadMyProfile();
+        }
+        if (pageId === "sm-open-draw-page" && !canViewTournamentDraw()) {
+          window.showPage("sm-open-signup-page");
+          return;
         }
         if (pageId === "sm-open-draw-page") {
           loadTournamentDraw();
