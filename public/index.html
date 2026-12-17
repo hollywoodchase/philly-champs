@@ -375,10 +375,43 @@
         font-size: 0.8rem;
       }
       @media screen and (max-width: 1023px) {
-        .philly-navbar .navbar-menu.is-active {
-          background-color: #002b30 !important;
-        }
-      }
+  .philly-navbar .navbar-menu.is-active {
+    background-color: #002b30 !important;
+  }
+
+  /* Hide the avatar icon trigger on mobile */
+  #profileDropdownItem > .navbar-link {
+    display: none !important;
+  }
+
+  /* Flatten the dropdown container so links aren't nested */
+  #profileDropdownItem {
+    padding: 0 !important;
+  }
+  #profileDropdownItem .navbar-dropdown {
+    display: block !important;
+    position: static !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Match dropdown links to top-level mobile nav links */
+  #profileDropdownItem .navbar-dropdown a.navbar-item {
+    color: rgba(255, 255, 255, 0.82) !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.9px;
+    text-transform: uppercase !important;
+    padding: 0.5rem 0.95rem !important;
+  }
+  #profileDropdownItem .navbar-dropdown a.navbar-item:hover {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+  }
+}
       /* Styling for the clickable names in cards */
       .box a {
         transition: color 0.2s ease;
