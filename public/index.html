@@ -929,7 +929,9 @@
             </a>
 
             <!-- Featured Event Pill -->
+            <!-- Featured Event Pill -->
             <a
+              id="nav-sm-open-btn"
               class="navbar-item sm-open-pill"
               onclick="window.showPage('sm-open-signup-page')"
             >
@@ -4205,6 +4207,15 @@
         }
         const drawLink = document.getElementById("nav-draw-link");
         if (drawLink) drawLink.style.display = isLoggedIn ? "flex" : "none";
+
+        const smOpenBtn = document.getElementById("nav-sm-open-btn");
+        if (smOpenBtn) {
+          smOpenBtn.style.setProperty(
+            "display",
+            isLoggedIn ? "none" : "inline-flex",
+            "important",
+          );
+        }
 
         const heroEntryBadge = document.getElementById("hero-entry-badge");
         const heroLoggedOut = document.getElementById(
