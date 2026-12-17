@@ -3292,6 +3292,35 @@
     </div>
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      document.addEventListener("click", function (e) {
+        const nav = document.querySelector(".philly-navbar");
+        const menu = document.querySelector(".navbar-menu");
+        const burger = document.querySelector(".navbar-burger");
+
+        if (!menu || !burger || !menu.classList.contains("is-active")) return;
+
+        // Close if clicking outside the navbar
+        if (nav && !nav.contains(e.target)) {
+          menu.classList.remove("is-active");
+          burger.classList.remove("is-active");
+          burger.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // Optional: also close the mobile menu right after tapping a nav link
+      document
+        .querySelectorAll(".navbar-menu a.navbar-item")
+        .forEach((link) => {
+          link.addEventListener("click", () => {
+            const menu = document.querySelector(".navbar-menu");
+            const burger = document.querySelector(".navbar-burger");
+            if (menu && burger && menu.classList.contains("is-active")) {
+              menu.classList.remove("is-active");
+              burger.classList.remove("is-active");
+              burger.setAttribute("aria-expanded", "false");
+            }
+          });
+        });
       const TOURNAMENT_STARTED = false; // Flip to true when the tournament starts
       const ADMIN_EMAILS = [
         "dannyjcalise@gmail.com", // Replace with your login email (lowercase)
