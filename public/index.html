@@ -375,43 +375,43 @@
         font-size: 0.8rem;
       }
       @media screen and (max-width: 1023px) {
-  .philly-navbar .navbar-menu.is-active {
-    background-color: #002b30 !important;
-  }
+        .philly-navbar .navbar-menu.is-active {
+          background-color: #002b30 !important;
+        }
 
-  /* Hide the avatar icon trigger on mobile */
-  #profileDropdownItem > .navbar-link {
-    display: none !important;
-  }
+        /* Hide the avatar icon trigger on mobile */
+        #profileDropdownItem > .navbar-link {
+          display: none !important;
+        }
 
-  /* Flatten the dropdown container so links aren't nested */
-  #profileDropdownItem {
-    padding: 0 !important;
-  }
-  #profileDropdownItem .navbar-dropdown {
-    display: block !important;
-    position: static !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
+        /* Flatten the dropdown container so links aren't nested */
+        #profileDropdownItem {
+          padding: 0 !important;
+        }
+        #profileDropdownItem .navbar-dropdown {
+          display: block !important;
+          position: static !important;
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
 
-  /* Match dropdown links to top-level mobile nav links */
-  #profileDropdownItem .navbar-dropdown a.navbar-item {
-    color: rgba(255, 255, 255, 0.82) !important;
-    font-size: 0.85rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.9px;
-    text-transform: uppercase !important;
-    padding: 0.5rem 0.95rem !important;
-  }
-  #profileDropdownItem .navbar-dropdown a.navbar-item:hover {
-    color: #ffffff !important;
-    background-color: rgba(255, 255, 255, 0.08) !important;
-  }
-}
+        /* Match dropdown links to top-level mobile nav links */
+        #profileDropdownItem .navbar-dropdown a.navbar-item {
+          color: rgba(255, 255, 255, 0.82) !important;
+          font-size: 0.85rem !important;
+          font-weight: 600 !important;
+          letter-spacing: 0.9px;
+          text-transform: uppercase !important;
+          padding: 0.5rem 0.95rem !important;
+        }
+        #profileDropdownItem .navbar-dropdown a.navbar-item:hover {
+          color: #ffffff !important;
+          background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+      }
       /* Styling for the clickable names in cards */
       .box a {
         transition: color 0.2s ease;
@@ -1154,6 +1154,7 @@
                 </div>
                 <div>
                   <button
+                    id="prizesHeroActionBtn"
                     onclick="window.showPage('sm-open-signup-page')"
                     class="button is-medium has-text-weight-bold"
                     style="
@@ -3367,34 +3368,6 @@
       }
       function syncArenaHomeCTA() {
         const isLoggedIn = Boolean(window.__CURRENT_PLAYER__);
-
-        const labelEl = document.getElementById("arenaPrimaryLabel");
-        const iconEl = document.getElementById("arenaPrimaryIcon");
-        if (labelEl) {
-          labelEl.textContent = isLoggedIn
-            ? "View My Tournament Draw"
-            : "Register Now";
-        }
-        if (iconEl) {
-          iconEl.className = isLoggedIn ? "fas fa-sitemap" : "fas fa-user-plus";
-        }
-
-        const prizesLabelEl = document.getElementById("prizesPrimaryLabel");
-        const prizesIconEl = document.getElementById("prizesPrimaryIcon");
-        if (prizesLabelEl) {
-          prizesLabelEl.textContent = isLoggedIn
-            ? "VIEW TOURNAMENT DRAW"
-            : "REGISTER NOW";
-        }
-        if (prizesIconEl) {
-          prizesIconEl.className = isLoggedIn
-            ? "fas fa-sitemap"
-            : "fas fa-user-plus";
-        }
-      }
-
-      function syncArenaHomeCTA() {
-        const isLoggedIn = Boolean(window.__CURRENT_PLAYER__);
         const canSeeDraw = canViewTournamentDraw();
 
         const labelEl = document.getElementById("arenaPrimaryLabel");
@@ -3415,8 +3388,23 @@
               ? "fas fa-sitemap"
               : "fas fa-users";
         }
-      }
 
+        const prizesHeroBtn = document.getElementById("prizesHeroActionBtn");
+        if (prizesHeroBtn) {
+          if (!isLoggedIn) {
+            prizesHeroBtn.textContent = "Enter the Draw";
+            prizesHeroBtn.onclick = () =>
+              window.showPage("sm-open-signup-page");
+          } else if (canSeeDraw) {
+            prizesHeroBtn.textContent = "View My Tournament Draw";
+            prizesHeroBtn.onclick = () => window.showPage("sm-open-draw-page");
+          } else {
+            prizesHeroBtn.textContent = "View Division Roster";
+            prizesHeroBtn.onclick = () =>
+              window.showPage("sm-open-signup-page");
+          }
+        }
+      }
       function handleArenaPrimaryAction() {
         if (!window.__CURRENT_PLAYER__) {
           window.showPage("sm-open-signup-page");
