@@ -1,0 +1,12 @@
+{
+  "name": "Philly Champs — SM Open '27",
+  "short_name": "Philly Champs",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#002b30",
+  "theme_color": "#002b30",
+  "icons": [
+    { "src": "/images/sm-open-logo.jpg", "sizes": "192x192", "type": "image/jpeg" },
+    { "src": "/images/sm-open-logo.jpg", "sizes": "512x512", "type": "image/jpeg" }
+  ]
+}

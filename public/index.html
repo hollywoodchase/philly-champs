@@ -1,6 +1,14 @@
 <!doctype html>
 <html>
   <head>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#002b30" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <link rel="apple-touch-icon" href="/images/sm-open-logo.jpg" />
     <base href="/" />
     <link
       rel="stylesheet"
@@ -5354,6 +5362,9 @@
           .getElementById("victoryFireworksModal")
           .classList.remove("is-active");
         showPage("sm-open-draw-page");
+      }
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js");
       }
     </script>
   </body>
