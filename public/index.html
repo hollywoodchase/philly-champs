@@ -390,157 +390,174 @@
         font-size: 0.8rem;
       }
       @media screen and (max-width: 1023px) {
-  /* Bigger navbar bar */
-  .philly-navbar,
-  .philly-navbar .navbar-brand {
-    min-height: 4.75rem !important;
-  }
+        /* Bigger navbar bar */
+        .philly-navbar,
+        .philly-navbar .navbar-brand {
+          min-height: 4.75rem !important;
+        }
 
-  .philly-navbar .navbar-brand .navbar-item {
-    font-size: 1.35rem !important;
-    padding: 0.75rem 1.25rem !important;
-  }
+        .philly-navbar .navbar-brand .navbar-item {
+          font-size: 1.35rem !important;
+          padding: 0.75rem 1.25rem !important;
+        }
 
-  /* Bigger burger icon */
-  .philly-navbar .navbar-burger {
-    height: 4.75rem !important;
-    width: 4.75rem !important;
-    color: #f5d020 !important;
-  }
-  .philly-navbar .navbar-burger span {
-    width: 24px !important;
-    height: 2.5px !important;
-    left: calc(50% - 12px) !important;
-  }
+        /* Bigger burger icon */
+        .philly-navbar .navbar-burger {
+          height: 4.75rem !important;
+          width: 4.75rem !important;
+          color: #f5d020 !important;
+        }
+        .philly-navbar .navbar-burger span {
+          width: 24px !important;
+          height: 2.5px !important;
+          left: calc(50% - 12px) !important;
+        }
 
-  /* Expanded mobile menu */
-  .philly-navbar .navbar-menu.is-active {
-    background-color: #002b30 !important;
-    padding: 0.75rem 0 1.25rem !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-  }
+        /* Expanded mobile menu */
+        .philly-navbar .navbar-menu.is-active {
+          background-color: #002b30 !important;
+          padding: 0.75rem 0 1.25rem !important;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
 
-  /* Flatten the profile dropdown */
-  #profileDropdownItem > .navbar-link {
-    display: none !important;
-  }
-  #profileDropdownItem {
-    padding: 0 !important;
-  }
-  #profileDropdownItem .navbar-dropdown {
-    display: block !important;
-    position: static !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
+        /* Flatten the profile dropdown */
+        #profileDropdownItem > .navbar-link {
+          display: none !important;
+        }
+        #profileDropdownItem {
+          padding: 0 !important;
+        }
+        #profileDropdownItem .navbar-dropdown {
+          display: block !important;
+          position: static !important;
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
 
-  /* Consistent left alignment & larger tap targets (respect inline display: none) */
-  .philly-navbar .navbar-menu a.navbar-item:not([style*="display: none"]),
-  #profileDropdownItem
-    .navbar-dropdown
-    a.navbar-item:not([style*="display: none"]) {
-    display: flex !important;
-    align-items: center !important;
-    gap: 0.85rem !important;
-    width: 100% !important;
-    color: rgba(255, 255, 255, 0.9) !important;
-    font-size: 1.15rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.06em !important;
-    text-transform: uppercase !important;
-    padding: 0.95rem 1.5rem !important;
-    line-height: 1.3 !important;
-  }
+        /* Consistent left alignment & larger tap targets (respect inline display: none) */
+        .philly-navbar .navbar-menu a.navbar-item:not([style*="display: none"]),
+        #profileDropdownItem
+          .navbar-dropdown
+          a.navbar-item:not([style*="display: none"]) {
+          display: flex !important;
+          align-items: center !important;
+          gap: 0.85rem !important;
+          width: 100% !important;
+          color: rgba(255, 255, 255, 0.9) !important;
+          font-size: 1.15rem !important;
+          font-weight: 600 !important;
+          letter-spacing: 0.06em !important;
+          text-transform: uppercase !important;
+          padding: 0.95rem 1.5rem !important;
+          line-height: 1.3 !important;
+        }
 
-  /* Make sure hidden nav items stay hidden on mobile */
-  .philly-navbar .navbar-menu a.navbar-item[style*="display: none"],
-  #profileDropdownItem
-    .navbar-dropdown
-    a.navbar-item[style*="display: none"] {
-    display: none !important;
-  }
+        /* Make sure hidden nav items stay hidden on mobile */
+        .philly-navbar .navbar-menu a.navbar-item[style*="display: none"],
+        #profileDropdownItem
+          .navbar-dropdown
+          a.navbar-item[style*="display: none"] {
+          display: none !important;
+        }
 
-  /* Fixed-width icons so all link text aligns vertically */
-  .philly-navbar .navbar-menu a.navbar-item i,
-  .philly-navbar .navbar-menu a.navbar-item .icon {
-    width: 1.5rem !important;
-    text-align: center !important;
-    flex-shrink: 0 !important;
-    margin: 0 !important;
-  }
+        /* Fixed-width icons so all link text aligns vertically */
+        .philly-navbar .navbar-menu a.navbar-item i,
+        .philly-navbar .navbar-menu a.navbar-item .icon {
+          width: 1.5rem !important;
+          text-align: center !important;
+          flex-shrink: 0 !important;
+          margin: 0 !important;
+        }
 
-  /* Align pill badges/buttons (like Admin / Submit Score) with the rest */
-  .philly-navbar .navbar-menu .navbar-item .button,
-  .philly-navbar .navbar-menu .navbar-item .tag {
-    font-size: 1rem !important;
-    padding: 0.65rem 1.1rem !important;
-    margin-left: 0 !important;
-  }
+        /* Align pill badges/buttons (like Admin / Submit Score) with the rest */
+        .philly-navbar .navbar-menu .navbar-item .button,
+        .philly-navbar .navbar-menu .navbar-item .tag {
+          font-size: 1rem !important;
+          padding: 0.65rem 1.1rem !important;
+          margin-left: 0 !important;
+        }
 
-  .philly-navbar .navbar-menu a.navbar-item:hover,
-  #profileDropdownItem .navbar-dropdown a.navbar-item:hover {
-    color: #ffffff !important;
-    background-color: rgba(255, 255, 255, 0.08) !important;
-  }
+        .philly-navbar .navbar-menu a.navbar-item:hover,
+        #profileDropdownItem .navbar-dropdown a.navbar-item:hover {
+          color: #ffffff !important;
+          background-color: rgba(255, 255, 255, 0.08) !important;
+        }
 
-  /* Keep the SM Open pill compact instead of stretching full-width */
-  .philly-navbar
-    .navbar-menu
-    a#nav-sm-open-btn.sm-open-pill:not([style*="display: none"]) {
-    display: inline-flex !important;
-    width: auto !important;
-    max-width: calc(100% - 2rem) !important;
-    margin: 0.45rem 1.25rem 0.65rem 1.25rem !important;
-    padding: 0.55rem 1.1rem 0.55rem 0.65rem !important;
-    gap: 0.65rem !important;
-    font-size: 1rem !important;
-  }
+        /* Keep the SM Open pill compact instead of stretching full-width */
+        .philly-navbar
+          .navbar-menu
+          a#nav-sm-open-btn.sm-open-pill:not([style*="display: none"]) {
+          display: inline-flex !important;
+          width: auto !important;
+          max-width: calc(100% - 2rem) !important;
+          margin: 0.45rem 1.25rem 0.65rem 1.25rem !important;
+          padding: 0.55rem 1.1rem 0.55rem 0.65rem !important;
+          gap: 0.65rem !important;
+          font-size: 1rem !important;
+        }
 
-  .philly-navbar .navbar-menu a#nav-sm-open-btn.sm-open-pill img {
-    width: 28px !important;
-    height: 28px !important;
-    flex-shrink: 0 !important;
-  }
+        .philly-navbar .navbar-menu a#nav-sm-open-btn.sm-open-pill img {
+          width: 28px !important;
+          height: 28px !important;
+          flex-shrink: 0 !important;
+        }
 
-  /* Remove stacked outer padding on mobile so cards use the full width */
-  body:not(.is-arena-home) {
-    padding: 0 !important;
-  }
-  body:not(.is-arena-home) > .container {
-    padding: 0.5rem 0.75rem !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-  }
+        /* Remove stacked outer padding on mobile so cards use the full width */
+        body:not(.is-arena-home) {
+          padding: 0 !important;
+        }
+        body:not(.is-arena-home) > .container {
+          padding: 0.5rem 0.75rem !important;
+          box-shadow: none !important;
+          border-radius: 0 !important;
+        }
 
-  /* Strip extra padding inside the Prizes & Details page */
-  #sm-open-prizes-page .section {
-    padding: 1rem 0 !important;
-  }
-  #sm-open-prizes-page .container {
-    padding: 0 !important;
-  }
-  #sm-open-prizes-page .box {
-    padding: 1.25rem 1rem !important;
-  }
+        /* Strip extra padding inside the Prizes & Details page */
+        #sm-open-prizes-page .section {
+          padding: 1rem 0 !important;
+        }
+        #sm-open-prizes-page .container {
+          padding: 0 !important;
+        }
+        #sm-open-prizes-page .box {
+          padding: 1.25rem 1rem !important;
+        }
 
-  /* Stop the hero banner text from overflowing past the card edge */
-  #sm-open-prizes-page .is-flex > div {
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  #sm-open-prizes-page .title.is-2 {
-    font-size: 1.75rem !important;
-  }
-  #sm-open-prizes-page .tag {
-    white-space: normal !important;
-    height: auto !important;
-    padding: 0.35rem 0.65rem !important;
-    line-height: 1.25 !important;
-  }
-}
+        /* Stop the hero banner text from overflowing past the card edge */
+        #sm-open-prizes-page .is-flex > div {
+          min-width: 0 !important;
+          max-width: 100% !important;
+        }
+        #sm-open-prizes-page .title.is-2 {
+          font-size: 1.75rem !important;
+        }
+        #sm-open-prizes-page .tag {
+          white-space: normal !important;
+          height: auto !important;
+          padding: 0.35rem 0.65rem !important;
+          line-height: 1.25 !important;
+        }
+        /* Clear the taller mobile navbar so content at the top isn't clipped */
+        .philly-navbar {
+          position: sticky;
+          top: 0;
+          z-index: 50;
+        }
+
+        body:not(.is-arena-home) > .container,
+        #sm-open-prizes-page {
+          scroll-margin-top: 5.25rem;
+        }
+
+        /* Ensure the first card / banner below the navbar has breathing room */
+        body:not(.is-arena-home) > .container > :first-child,
+        #sm-open-prizes-page .section:first-child {
+          margin-top: 0.5rem !important;
+        }
+      }
       /* Styling for the clickable names in cards */
       .box a {
         transition: color 0.2s ease;
