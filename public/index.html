@@ -1941,6 +1941,42 @@
                   </div>
                 </div>
 
+                <div
+                  class="box p-4 mb-4"
+                  style="
+                    background-color: #f8fafc;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 10px;
+                  "
+                >
+                  <label class="label mb-1" style="color: #00363d">
+                    Opening Day Availability (April 10, 2027)
+                  </label>
+                  <p class="is-size-7 has-text-grey mb-3">
+                    Round 1 kicks off at 12:00 PM at Strawberry Mansion. Let us
+                    know if you plan to play your first match on Opening Day.
+                  </p>
+                  <div class="field mb-0">
+                    <label
+                      class="checkbox is-flex is-align-items-center"
+                      style="gap: 0.5rem; cursor: pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        id="smOpeningDayCheckbox"
+                        name="openingDayFirstMatch"
+                      />
+                      <span
+                        class="has-text-weight-semibold"
+                        style="color: #022428"
+                      >
+                        Yes, I plan to play my first SM Open match on Opening
+                        Day (April 10)
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
                 <!-- Optional T-Shirt Add-On & Size Selector -->
                 <div
                   class="box p-4 mb-4"
@@ -4613,6 +4649,10 @@
         const wantShirt = Boolean(formObj.wantShirt?.checked);
         const shirtSize = wantShirt ? formObj.shirtSize?.value || "M" : null;
 
+        const openingDayFirstMatch = Boolean(
+          formObj.openingDayFirstMatch?.checked,
+        );
+
         const payload = {
           firstName: formObj.firstName.value,
           lastName: formObj.lastName.value,
@@ -4622,6 +4662,7 @@
           divisionId: formObj.divisionId.value,
           wantShirt,
           shirtSize,
+          openingDayFirstMatch,
           photoUrl: selectedPhotoDataUrl || null,
         };
 

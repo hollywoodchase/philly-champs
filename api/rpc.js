@@ -262,6 +262,8 @@ const handlers = {
   },
 
   async registerForStrawberryMansionOpen([formData], _, res) {
+    // Inside registerForStrawberryMansionOpen([formData], _, res)
+    const openingDayFirstMatch = Boolean(formData?.openingDayFirstMatch);
     const ALLOWED_SHIRT_SIZES = new Set(["S", "M", "L", "XL", "XXL"]);
     const wantShirt = Boolean(formData?.wantShirt);
     const rawSize = String(formData?.shirtSize || "")
@@ -351,18 +353,19 @@ const handlers = {
 
       const insertResult = await client.query(
         `INSERT INTO sm_open_players (
-           first_name,
-           last_name,
-           email,
-           password_hash,
-           phone_number,
-           division_id,
-           photo_url,
-           want_shirt,
-           shirt_size
-         )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         RETURNING player_id, first_name, last_name, email, division_id, seed_number, want_shirt, shirt_size`,
+   first_name,
+   last_name,
+   email,
+   password_hash,
+   phone_number,
+   division_id,
+   photo_url,
+   want_shirt,
+   shirt_size,
+   opening_day_first_match
+ )
+ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+ RETURNING player_id, first_name, last_name, email, division_id, seed_number, want_shirt, shirt_size, opening_day_first_match`,
         [
           firstName,
           lastName,
