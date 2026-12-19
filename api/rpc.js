@@ -376,6 +376,7 @@ const handlers = {
           photoUrl,
           wantShirt,
           shirtSize,
+          openingDayFirstMatch
         ],
       );
 
@@ -425,10 +426,10 @@ const handlers = {
     } = regRes.rows[0];
 
     const rosterRes = await pool.query(
-      `SELECT first_name, last_name, photo_url, seed_number
-       FROM sm_open_players
-       WHERE division_id = $1
-       ORDER BY registered_at ASC`,
+      `SELECT first_name, last_name, photo_url, seed_number, opening_day_first_match
+   FROM sm_open_players
+   WHERE division_id = $1
+   ORDER BY registered_at ASC`,
       [divisionId],
     );
 
@@ -436,6 +437,7 @@ const handlers = {
       name: `${r.first_name || ""} ${r.last_name || ""}`.trim(),
       photo: r.photo_url || "https://bulma.io/images/placeholders/128x128.png",
       seed: r.seed_number,
+      openingDayFirstMatch: Boolean(r.opening_day_first_match),
     }));
 
     const matchesRes = await pool.query(

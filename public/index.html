@@ -4021,25 +4021,51 @@
         if (count < 2) return [];
 
         const bracketSize = getBracketSize(count);
+        const numMatches = bracketSize / 2;
 
-        // Use consistent DB order (seeded first, then registration order) so all browsers share the same draw
-        const players = [...roster].sort((a, b) => {
+        const sortBySeedOrOrder = (a, b) => {
           const seedA = a.seed ?? Number.MAX_SAFE_INTEGER;
           const seedB = b.seed ?? Number.MAX_SAFE_INTEGER;
           return seedA - seedB;
-        });
+        };
 
-        const numMatches = bracketSize / 2;
-        const numByes = bracketSize - count;
+        const openingDayYes = roster
+          .filter((p) => Boolean(p.openingDayFirstMatch))
+          .sort(sortBySeedOrOrder);
+        const openingDayNo = roster
+          .filter((p) => !Boolean(p.openingDayFirstMatch))
+          .sort(sortBySeedOrOrder);
+
+        // Build same-preference pairs first; keep any odd leftover for cross-group / BYE placement
+        const pairedMatches = [];
+        const leftovers = [];
+
+        const extractPairs = (group) => {
+          const copy = [...group];
+          while (copy.length >= 2) {
+            pairedMatches.push([copy.shift(), copy.shift()]);
+          }
+          if (copy.length === 1) leftovers.push(copy[0]);
+        };
+
+        extractPairs(openingDayYes);
+        extractPairs(openingDayNo);
+
+        while (leftovers.length >= 2) {
+          pairedMatches.push([leftovers.shift(), leftovers.shift()]);
+        }
+
         const slots = [];
-        let pIdx = 0;
-
         for (let m = 0; m < numMatches; m++) {
-          slots.push(players[pIdx++]);
-          if (m < numByes) {
-            slots.push({ name: "BYE", isBye: true });
+          if (m < pairedMatches.length) {
+            slots.push(pairedMatches[m][0], pairedMatches[m][1]);
+          } else if (leftovers.length > 0) {
+            slots.push(leftovers.shift(), { name: "BYE", isBye: true });
           } else {
-            slots.push(players[pIdx++]);
+            slots.push(
+              { name: "BYE", isBye: true },
+              { name: "BYE", isBye: true },
+            );
           }
         }
 
@@ -4165,114 +4191,117 @@
 
         return { rounds, bracketSize };
       }
+      
       function renderTournamentDraw(res) {
-        refreshSubmitScoreButtonVisibility(res);
-        const roster = res.roster || [];
-        const matches = res.matches || [];
-        const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
-        const adminPreviewNote =
-          !TOURNAMENT_STARTED && isTournamentAdmin()
-            ? ` &nbsp;<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30; vertical-align: middle;">ADMIN PREVIEW</span>`
-            : "";
+  refreshSubmitScoreButtonVisibility(res);
+  const roster = res.roster || [];
+  const matches = res.matches || [];
+  const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
+  const adminPreviewNote =
+    !TOURNAMENT_STARTED && isTournamentAdmin()
+      ? ` &nbsp;<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30; vertical-align: middle;">ADMIN PREVIEW</span>`
+      : "";
 
-        document.getElementById("draw-player-subtitle").innerHTML =
-          `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; ${roster.length} Player${roster.length === 1 ? "" : "s"} Entered${adminPreviewNote}`;
-        document.getElementById("draw-division-heading").innerText =
-          `${res.divisionName.toUpperCase()} — TOURNAMENT DRAW`;
-        document.getElementById("draw-player-subtitle").innerHTML =
-          `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; ${roster.length} Player${roster.length === 1 ? "" : "s"} Entered`;
+  document.getElementById("draw-player-subtitle").innerHTML =
+    `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; ${roster.length} Player${roster.length === 1 ? "" : "s"} Entered${adminPreviewNote}`;
+  document.getElementById("draw-division-heading").innerText =
+    `${res.divisionName.toUpperCase()} — TOURNAMENT DRAW`;
 
-        if (roster.length < 2) {
-          document.getElementById("sm-draw-bracket-container").innerHTML = `
+  if (roster.length < 2) {
+    document.getElementById("sm-draw-bracket-container").innerHTML = `
       <div class="has-text-centered p-6">
         <span class="icon is-large mb-2" style="color: #ffd700"><i class="fas fa-users fa-2x"></i></span>
         <p class="title is-4 has-text-white mb-2">Waiting for Opponents</p>
         <p class="has-text-light mb-0">At least 2 players are needed to generate the ${res.divisionName} bracket. You’re locked in!</p>
       </div>`;
-          return;
-        }
+    return;
+  }
 
-        const { rounds } = buildBracketRounds(res.divisionId, roster, matches);
+  const { rounds } = buildBracketRounds(res.divisionId, roster, matches);
 
-        const renderSlot = (player, drawPos, winnerName) => {
-          if (!player) {
-            return `<div class="draw-slot"><span class="draw-tbd">TBD</span></div>`;
-          }
-          if (player.isBye) {
-            return `
+  const renderSlot = (player, drawPos, winnerName) => {
+    if (!player) {
+      return `<div class="draw-slot"><span class="draw-tbd">TBD</span></div>`;
+    }
+    if (player.isBye) {
+      return `
         <div class="draw-slot" style="background: #f8fafc;">
           <span class="draw-tbd">BYE (Auto-Advance)</span>
         </div>`;
-          }
-          if (player.isTbd) {
-            return `
+    }
+    if (player.isTbd) {
+      return `
         <div class="draw-slot">
           <span class="draw-tbd">${player.name}</span>
         </div>`;
-          }
+    }
 
-          const isMe = player.name.toLowerCase() === currentName.toLowerCase();
-          const isWinner =
-            winnerName &&
-            player.name.toLowerCase() === winnerName.toLowerCase();
-          const seedBadge = player.seed ? `#${player.seed}` : `#${drawPos}`;
+    const isMe = player.name.toLowerCase() === currentName.toLowerCase();
+    const isWinner =
+      winnerName &&
+      player.name.toLowerCase() === winnerName.toLowerCase();
+    const seedBadge = player.seed ? `#${player.seed}` : `#${drawPos}`;
+    const openingDayTag = player.openingDayFirstMatch
+      ? `<span class="tag is-success is-light is-small has-text-weight-bold" title="Plans to play Round 1 on Opening Day (April 10)">Apr 10</span>`
+      : `<span class="tag is-light is-small has-text-weight-semibold" style="color:#475569;" title="Round 1 by Monday, April 12">By Apr 12</span>`;
 
-          return `
+    return `
       <div class="draw-slot ${isMe ? "is-me" : ""}" style="${isWinner ? "border-left: 3px solid #16a34a;" : ""}">
         <div class="draw-slot-player">
           <span class="draw-seed">${seedBadge}</span>
           <img src="${player.photo}" alt="${player.name}" />
           <span class="player-name">${player.name}${isMe ? " (You)" : ""}</span>
         </div>
-        <div class="is-flex is-align-items-center" style="gap: 0.25rem;">
+        <div class="is-flex is-align-items-center" style="gap: 0.25rem; flex-shrink: 0;">
+          ${openingDayTag}
           ${isWinner ? '<span class="tag is-success is-light is-small has-text-weight-bold">W</span>' : ""}
           ${isMe ? '<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30">YOU</span>' : ""}
         </div>
       </div>`;
-        };
+  };
 
-        const columnsHtml = rounds
-          .map((round) => {
-            const matchesHtml = round.matchCards
-              .map((mc) => {
-                const isMyMatch =
-                  mc.p1?.name?.toLowerCase() === currentName.toLowerCase() ||
-                  mc.p2?.name?.toLowerCase() === currentName.toLowerCase();
+  const columnsHtml = rounds
+    .map((round) => {
+      const matchesHtml = round.matchCards
+        .map((mc) => {
+          const isMyMatch =
+            mc.p1?.name?.toLowerCase() === currentName.toLowerCase() ||
+            mc.p2?.name?.toLowerCase() === currentName.toLowerCase();
 
-                const scoreFooter = mc.score
-                  ? `<div style="background:#f0fdf4; color:#166534; font-size:0.75rem; font-weight:700; padding:0.25rem 0.7rem; border-top:1px solid #dcfce7;">Final Score: ${mc.score}</div>`
-                  : mc.isByeAutoAdvance
-                    ? `<div style="background:#f8fafc; color:#475569; font-size:0.72rem; font-weight:600; padding:0.22rem 0.7rem; border-top:1px solid #e2e8f0;">Advances via BYE</div>`
-                    : "";
+          const scoreFooter = mc.score
+            ? `<div style="background:#f0fdf4; color:#166534; font-size:0.75rem; font-weight:700; padding:0.25rem 0.7rem; border-top:1px solid #dcfce7;">Final Score: ${mc.score}</div>`
+            : mc.isByeAutoAdvance
+              ? `<div style="background:#f8fafc; color:#475569; font-size:0.72rem; font-weight:600; padding:0.22rem 0.7rem; border-top:1px solid #e2e8f0;">Advances via BYE</div>`
+              : "";
 
-                return `
+          return `
             <div class="draw-match-card ${isMyMatch ? "is-user-match" : ""}" ${round.isFinalRound ? 'style="border-left: 5px solid #ffd700;"' : ""}>
               ${renderSlot(mc.p1, mc.slotIndexBase + 1, mc.winnerName)}
               ${renderSlot(mc.p2, mc.slotIndexBase + 2, mc.winnerName)}
               ${scoreFooter}
             </div>`;
-              })
-              .join("");
+        })
+        .join("");
 
-            const headerLabel = round.isFinalRound
-              ? `<i class="fas fa-trophy mr-1"></i> ${round.title}`
-              : round.title;
+      const headerLabel = round.isFinalRound
+        ? `<i class="fas fa-trophy mr-1"></i> ${round.title}`
+        : round.title;
 
-            return `
+      return `
         <div class="draw-round-col">
           <div class="draw-round-header">${headerLabel}</div>
           <div class="draw-matches-stack">${matchesHtml}</div>
         </div>`;
-          })
-          .join("");
+    })
+    .join("");
 
-        document.getElementById("sm-draw-bracket-container").innerHTML = `
+  document.getElementById("sm-draw-bracket-container").innerHTML = `
     <div class="draw-bracket-grid" style="--cols: ${rounds.length};">
       ${columnsHtml}
     </div>
   `;
-      }
-
+}
+      
       function loadTournamentDraw() {
         if (!canViewTournamentDraw()) {
           window.showPage("sm-open-signup-page");
