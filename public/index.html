@@ -4721,6 +4721,7 @@
           .withSuccessHandler(function (res) {
             if (btn) btn.classList.remove("is-loading");
             formObj.reset();
+            resetSmSignupFormUI();
             selectedPhotoDataUrl = null;
             const fileNameEl = document.getElementById("smPhotoFileName");
             if (fileNameEl) fileNameEl.textContent = "No file selected";
@@ -4734,11 +4735,40 @@
           })
           .registerForStrawberryMansionOpen(payload);
       };
+      function resetSmSignupFormUI() {
+        const form = document.getElementById("smOpenSignupForm");
+        if (form) form.reset();
 
+        const wantShirtCb = document.getElementById("smWantShirtCheckbox");
+        const openingDayCb = document.getElementById("smOpeningDayCheckbox");
+        const sizeField = document.getElementById("smShirtSizeField");
+        const sizeSelect = document.getElementById("smShirtSizeSelect");
+        const fileNameEl = document.getElementById("smPhotoFileName");
+
+        if (wantShirtCb) wantShirtCb.checked = false;
+        if (openingDayCb) openingDayCb.checked = false;
+        if (sizeSelect) {
+          sizeSelect.required = false;
+          sizeSelect.value = "M";
+        }
+        if (sizeField) sizeField.style.display = "none";
+        if (fileNameEl) fileNameEl.textContent = "No file selected";
+
+        selectedPhotoDataUrl = null;
+        updateSmEstimatedTotal();
+      }
       function closeSmSuccessModal() {
         document.getElementById("smSuccessModal").classList.remove("is-active");
         window.showPage("sm-open-signup-page");
       }
+
+      window.addEventListener("pageshow", () => {
+        toggleShirtSizeField();
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        toggleShirtSizeField();
+      });
 
       window.showPage = function (pageId) {
         if (!PUBLIC_PAGES.includes(pageId) && !window.__CURRENT_PLAYER__) {
@@ -4788,6 +4818,7 @@
           document.getElementById("sm-roster-view").style.display = "none";
 
           if (!window.__CURRENT_PLAYER__) {
+            resetSmSignupFormUI();
             document.getElementById("sm-form-view").style.display = "block";
           } else {
             google.script.run
@@ -4825,6 +4856,7 @@
                   document.getElementById("sm-roster-view").style.display =
                     "block";
                 } else {
+                  resetSmSignupFormUI();
                   document.getElementById("sm-form-view").style.display =
                     "block";
                 }
