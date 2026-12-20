@@ -4022,6 +4022,7 @@
 
         const bracketSize = getBracketSize(count);
         const numMatches = bracketSize / 2;
+        const byeCount = bracketSize - count;
 
         const sortBySeedOrOrder = (a, b) => {
           const seedA = a.seed ?? Number.MAX_SAFE_INTEGER;
@@ -4029,14 +4030,18 @@
           return seedA - seedB;
         };
 
-        const openingDayYes = roster
+        // Top seeds receive the BYEs
+        const sortedAll = [...roster].sort(sortBySeedOrOrder);
+        const byePlayers = sortedAll.slice(0, byeCount);
+        const playingPlayers = sortedAll.slice(byeCount);
+
+        const openingDayYes = playingPlayers
           .filter((p) => Boolean(p.openingDayFirstMatch))
           .sort(sortBySeedOrOrder);
-        const openingDayNo = roster
+        const openingDayNo = playingPlayers
           .filter((p) => !Boolean(p.openingDayFirstMatch))
           .sort(sortBySeedOrOrder);
 
-        // Build same-preference pairs first; keep any odd leftover for cross-group / BYE placement
         const pairedMatches = [];
         const leftovers = [];
 
@@ -4055,21 +4060,43 @@
           pairedMatches.push([leftovers.shift(), leftovers.shift()]);
         }
 
-        const slots = [];
-        for (let m = 0; m < numMatches; m++) {
-          if (m < pairedMatches.length) {
-            slots.push(pairedMatches[m][0], pairedMatches[m][1]);
-          } else if (leftovers.length > 0) {
-            slots.push(leftovers.shift(), { name: "BYE", isBye: true });
-          } else {
-            slots.push(
+        // Build match objects: BYE matches first (top/bottom separation comes from placement below)
+        const byeMatches = byePlayers.map((p) => [
+          p,
+          { name: "BYE", isBye: true },
+        ]);
+
+        // Interleave BYE matches across opposite halves of the bracket
+        const allMatches = new Array(numMatches).fill(null);
+        const topOrder = [];
+        for (let i = 0; i < numMatches; i++) {
+          topOrder.push(i % 2 === 0 ? i : numMatches - 1 - (i - 1) / 2);
+        }
+
+        // Spread bye matches evenly into the bracket slots
+        let matchIdx = 0;
+        byeMatches.forEach((bm) => {
+          // Alternate top and bottom half
+          const slotIdx =
+            matchIdx % 2 === 0
+              ? Math.floor(matchIdx / 2)
+              : numMatches - 1 - Math.floor(matchIdx / 2);
+          allMatches[slotIdx] = bm;
+          matchIdx++;
+        });
+
+        // Fill remaining open Quarter-Final slots with real matchups
+        let pairCursor = 0;
+        for (let i = 0; i < numMatches; i++) {
+          if (!allMatches[i]) {
+            allMatches[i] = pairedMatches[pairCursor++] || [
               { name: "BYE", isBye: true },
               { name: "BYE", isBye: true },
-            );
+            ];
           }
         }
 
-        return slots;
+        return allMatches.flat();
       }
 
       const ROUND_TITLE_TO_DB = {
