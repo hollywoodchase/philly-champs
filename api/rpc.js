@@ -279,6 +279,12 @@ const handlers = {
     const password = String(formData?.password || "");
     const phoneNumber = String(formData?.phoneNumber || "").trim();
     const divisionId = parseInt(formData?.divisionId, 10);
+    const waiverAccepted = Boolean(formData?.waiverAccepted);
+    if (!waiverAccepted) {
+      throw new Error(
+        "You must agree to the Participant Waiver, Media Release, and No-Refund Policy to register.",
+      );
+    }
 
     if (
       !firstName ||
@@ -376,7 +382,7 @@ const handlers = {
           photoUrl,
           wantShirt,
           shirtSize,
-          openingDayFirstMatch
+          openingDayFirstMatch,
         ],
       );
 
