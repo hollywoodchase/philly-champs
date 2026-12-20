@@ -4030,10 +4030,16 @@
           return seedA - seedB;
         };
 
-        // Top seeds receive the BYEs
-        const sortedAll = [...roster].sort(sortBySeedOrOrder);
-        const byePlayers = sortedAll.slice(0, byeCount);
-        const playingPlayers = sortedAll.slice(byeCount);
+        // Prioritize By Apr 12 players for BYEs first, then break ties by seed
+        const sortedForByes = [...roster].sort((a, b) => {
+          const aApr10 = Boolean(a.openingDayFirstMatch) ? 1 : 0;
+          const bApr10 = Boolean(b.openingDayFirstMatch) ? 1 : 0;
+          if (aApr10 !== bApr10) return aApr10 - bApr10;
+          return sortBySeedOrOrder(a, b);
+        });
+
+        const byePlayers = sortedForByes.slice(0, byeCount);
+        const playingPlayers = sortedForByes.slice(byeCount);
 
         const openingDayYes = playingPlayers
           .filter((p) => Boolean(p.openingDayFirstMatch))
@@ -4060,23 +4066,15 @@
           pairedMatches.push([leftovers.shift(), leftovers.shift()]);
         }
 
-        // Build match objects: BYE matches first (top/bottom separation comes from placement below)
         const byeMatches = byePlayers.map((p) => [
           p,
           { name: "BYE", isBye: true },
         ]);
 
-        // Interleave BYE matches across opposite halves of the bracket
+        // Spread BYE matches across opposite halves of the bracket
         const allMatches = new Array(numMatches).fill(null);
-        const topOrder = [];
-        for (let i = 0; i < numMatches; i++) {
-          topOrder.push(i % 2 === 0 ? i : numMatches - 1 - (i - 1) / 2);
-        }
-
-        // Spread bye matches evenly into the bracket slots
         let matchIdx = 0;
         byeMatches.forEach((bm) => {
-          // Alternate top and bottom half
           const slotIdx =
             matchIdx % 2 === 0
               ? Math.floor(matchIdx / 2)
@@ -4085,7 +4083,7 @@
           matchIdx++;
         });
 
-        // Fill remaining open Quarter-Final slots with real matchups
+        // Fill remaining slots with real matchups (Apr 10 matchups first)
         let pairCursor = 0;
         for (let i = 0; i < numMatches; i++) {
           if (!allMatches[i]) {
