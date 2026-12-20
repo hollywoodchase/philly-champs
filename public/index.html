@@ -2244,7 +2244,27 @@
               </div>
             </div>
           </div>
-
+          <!-- Admin-Only Division Switcher -->
+          <div
+            id="admin-draw-switcher"
+            class="is-flex is-justify-content-center is-align-items-center mb-4"
+            style="display: none; gap: 0.75rem"
+          >
+            <label
+              for="adminDivisionSelect"
+              class="has-text-weight-bold is-size-7 is-uppercase"
+              style="color: #ffd700; letter-spacing: 0.08em"
+            >
+              View Division Bracket:
+            </label>
+            <div class="select is-small is-rounded">
+              <select
+                id="adminDivisionSelect"
+                onchange="loadTournamentDraw(this.value)"
+                style="font-weight: 700; color: #002b30"
+              ></select>
+            </div>
+          </div>
           <!-- Bracket Container -->
           <div id="sm-draw-bracket-container">
             <div class="has-text-centered p-6">
@@ -3783,6 +3803,8 @@
       ];
 
       function isTournamentAdmin(player = window.__CURRENT_PLAYER__) {
+        if (!player) return false;
+        if (player.isAdmin) return true;
         const email = (player?.email || "").trim().toLowerCase();
         return Boolean(email && ADMIN_EMAILS.includes(email));
       }
@@ -4651,16 +4673,41 @@
     </div>
   `;
       }
-      function loadTournamentDraw() {
+      function loadTournamentDraw(selectedDivisionId = null) {
         if (!canViewTournamentDraw()) {
           window.showPage("sm-open-signup-page");
           return;
         }
         const container = document.getElementById("sm-draw-bracket-container");
+        const switcher = document.getElementById("admin-draw-switcher");
+        const selectEl = document.getElementById("adminDivisionSelect");
         if (!container) return;
 
         container.innerHTML =
           '<div class="has-text-centered p-6"><i class="fas fa-spinner fa-pulse fa-2x" style="color: #ffd700"></i><p class="mt-2">Building Tournament draw...</p></div>';
+
+        if (isTournamentAdmin()) {
+          if (switcher) switcher.style.display = "flex";
+          google.script.run
+            .withFailureHandler((err) => {
+              container.innerHTML = `<div class="notification is-danger">${err.message}</div>`;
+            })
+            .withSuccessHandler((res) => {
+              if (selectEl && res.divisions && res.divisions.length > 0) {
+                selectEl.innerHTML = res.divisions
+                  .map(
+                    (d) =>
+                      `<option value="${d.id}" ${Number(d.id) === Number(res.divisionId) ? "selected" : ""}>${d.name}</option>`,
+                  )
+                  .join("");
+              }
+              renderTournamentDraw(res);
+            })
+            .getAdminDivisionDraw(selectedDivisionId);
+          return;
+        }
+
+        if (switcher) switcher.style.display = "none";
 
         google.script.run
           .withFailureHandler((err) => {
@@ -4669,17 +4716,16 @@
           .withSuccessHandler((res) => {
             if (!res || !res.isRegistered) {
               container.innerHTML = `
-          <div class="has-text-centered p-5">
-            <p class="title is-4 has-text-white mb-3">You aren’t registered for a division yet.</p>
-            <button class="button philly-cta-btn" onclick="window.showPage('sm-open-signup-page')">Register Now</button>
-          </div>`;
+                <div class="has-text-centered p-5">
+                  <p class="title is-4 has-text-white mb-3">You aren’t registered for a division yet.</p>
+                  <button class="button philly-cta-btn" onclick="window.showPage('sm-open-signup-page')">Register Now</button>
+                </div>`;
               return;
             }
             renderTournamentDraw(res);
           })
           .getTournamentRegistrationStatus();
       }
-
       let selectedPhotoDataUrl = null;
 
       function handlePhotoFileChange(input) {
@@ -4969,7 +5015,11 @@
             formObj.reset();
             closeLoginModal();
             updateAuthUI(res.player);
-            window.showPage("sm-open-signup-page");
+            window.showPage(
+              isTournamentAdmin(res.player)
+                ? "sm-open-draw-page"
+                : "sm-open-signup-page",
+            );
           })
           .loginPlayer(formObj.email.value, formObj.password.value);
       }

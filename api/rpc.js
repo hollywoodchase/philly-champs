@@ -195,6 +195,21 @@ const handlers = {
     };
   },
   async checkSession(_, user) {
+    if (user?.isAdmin) {
+      return {
+        isLoggedIn: true,
+        player: {
+          id: 0,
+          name: "Tournament Admin",
+          email: user.email,
+          divisionId: null,
+          seedNumber: null,
+          isAdmin: true,
+          photo: "https://bulma.io/images/placeholders/128x128.png",
+        },
+      };
+    }
+
     if (!user?.playerId) {
       return { isLoggedIn: false, player: null };
     }
@@ -231,6 +246,32 @@ const handlers = {
       throw new Error("Please enter both your email and password.");
     }
 
+    // Dedicated non-playing Admin login (set ADMIN_EMAIL & ADMIN_PASSWORD in Vercel)
+    const adminEmail = String(process.env.ADMIN_EMAIL || "")
+      .trim()
+      .toLowerCase();
+    const adminPass = String(process.env.ADMIN_PASSWORD || "");
+    if (
+      adminEmail &&
+      adminPass &&
+      cleanEmail === adminEmail &&
+      cleanPass === adminPass
+    ) {
+      setSessionCookie(res, { playerId: 0, email: cleanEmail, isAdmin: true });
+      return {
+        message: "Welcome back, Admin!",
+        player: {
+          id: 0,
+          name: "Tournament Admin",
+          email: cleanEmail,
+          divisionId: null,
+          seedNumber: null,
+          isAdmin: true,
+        },
+      };
+    }
+
+    // Regular player login
     const { rows } = await pool.query(
       `SELECT player_id, first_name, last_name, email, password_hash, division_id, seed_number
        FROM sm_open_players
@@ -411,6 +452,83 @@ const handlers = {
     } finally {
       client.release();
     }
+  },
+  async getAdminDivisionDraw([divisionId], user) {
+    if (!user?.isAdmin) {
+      throw new Error("Admin access required.");
+    }
+
+    const divListRes = await pool.query(
+      `SELECT id, division_name FROM tournament_divisions ORDER BY id ASC`,
+    );
+    const divisions = divListRes.rows.map((d) => ({
+      id: d.id,
+      name: d.division_name,
+    }));
+
+    const targetDivId = divisionId
+      ? parseInt(divisionId, 10)
+      : divisions[0]?.id;
+
+    if (!targetDivId) {
+      return { isRegistered: false, divisions };
+    }
+
+    const targetDiv = divisions.find((d) => d.id === targetDivId);
+    const divisionName = targetDiv ? targetDiv.name : `Division ${targetDivId}`;
+
+    const rosterRes = await pool.query(
+      `SELECT first_name, last_name, photo_url, seed_number, opening_day_first_match
+       FROM sm_open_players
+       WHERE division_id = $1
+       ORDER BY registered_at ASC`,
+      [targetDivId],
+    );
+
+    const roster = rosterRes.rows.map((r) => ({
+      name: `${r.first_name || ""} ${r.last_name || ""}`.trim(),
+      photo: r.photo_url || "https://bulma.io/images/placeholders/128x128.png",
+      seed: r.seed_number,
+      openingDayFirstMatch: Boolean(r.opening_day_first_match),
+    }));
+
+    const matchesRes = await pool.query(
+      `SELECT m.match_id, m.round_name, m.winner_id, m.loser_id, m.score,
+              w.first_name AS w_first, w.last_name AS w_last, w.photo_url AS w_photo, w.seed_number AS w_seed,
+              l.first_name AS l_first, l.last_name AS l_last, l.photo_url AS l_photo, l.seed_number AS l_seed
+       FROM sm_open_matches m
+       JOIN sm_open_players w ON m.winner_id = w.player_id
+       JOIN sm_open_players l ON m.loser_id = l.player_id
+       WHERE m.division_id = $1
+       ORDER BY m.match_id ASC`,
+      [targetDivId],
+    );
+
+    const matches = matchesRes.rows.map((m) => ({
+      id: m.match_id,
+      roundName: m.round_name,
+      winnerId: m.winner_id,
+      loserId: m.loser_id,
+      winnerName: `${m.w_first || ""} ${m.w_last || ""}`.trim(),
+      loserName: `${m.l_first || ""} ${m.l_last || ""}`.trim(),
+      winnerPhoto:
+        m.w_photo || "https://bulma.io/images/placeholders/128x128.png",
+      loserPhoto:
+        m.l_photo || "https://bulma.io/images/placeholders/128x128.png",
+      winnerSeed: m.w_seed,
+      loserSeed: m.l_seed,
+      score: m.score || "",
+    }));
+
+    return {
+      isRegistered: true,
+      isAdminView: true,
+      divisions,
+      divisionId: targetDivId,
+      divisionName,
+      roster,
+      matches,
+    };
   },
 
   async getTournamentRegistrationStatus(_, user) {
