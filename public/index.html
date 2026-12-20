@@ -2093,7 +2093,7 @@
                           style="color: #004c54; text-decoration: underline"
                           onclick="
                             event.preventDefault();
-                            window.showPage('privacy-page');
+                            openWaiverModal();
                           "
                           >2027 SM Open Participant Waiver &amp; Release</a
                         >
@@ -3615,8 +3615,139 @@
         </footer>
       </div>
     </div>
+    <!-- Participant Waiver Modal (preserves registration form state) -->
+    <div id="smWaiverModal" class="modal">
+      <div class="modal-background" onclick="closeWaiverModal()"></div>
+      <div
+        class="modal-card"
+        style="
+          max-width: 720px;
+          width: 92%;
+          border-radius: 12px;
+          overflow: hidden;
+        "
+      >
+        <header
+          class="modal-card-head"
+          style="
+            background: linear-gradient(135deg, #022428 0%, #004c54 100%);
+            border-bottom: 2px solid #f5d020;
+          "
+        >
+          <p
+            class="modal-card-title has-text-white has-text-weight-bold is-size-5"
+          >
+            2027 SM Open — Privacy &amp; Participant Waiver
+          </p>
+          <button
+            type="button"
+            class="delete"
+            aria-label="close"
+            onclick="closeWaiverModal()"
+          ></button>
+        </header>
+        <section
+          class="modal-card-body content is-small"
+          style="
+            background-color: #ffffff;
+            color: #334155;
+            max-height: 65vh;
+            overflow-y: auto;
+          "
+        >
+          <p>
+            <strong>Player Data:</strong> Philly Champs collects your name,
+            email, phone number, division, and optional profile photo solely to
+            organize tournament draws, display public brackets/match results,
+            and coordinate match scheduling.
+          </p>
+          <ol>
+            <li>
+              <strong>Assumption of Risk &amp; Physical Fitness:</strong>
+              Outdoor public hard courts carry inherent risks (slips, falls,
+              heat, dehydration, uneven surfaces, ball strikes). You confirm you
+              are physically fit and assume all risks.
+            </li>
+            <li>
+              <strong>Release of Liability &amp; Covenant Not to Sue:</strong>
+              To the fullest extent permitted by Pennsylvania law, you release
+              and agree not to sue Philly Champs, its organizers, volunteers, or
+              sponsors for injuries, damages, or property loss.
+            </li>
+            <li>
+              <strong>Emergency Medical Treatment:</strong> You authorize
+              organizers/volunteers to seek emergency care if you cannot
+              consent, at your sole expense.
+            </li>
+            <li>
+              <strong>Draw Subject to Change:</strong> Draws, seeding, BYEs,
+              match times, court assignments, deadlines, and formats are
+              provisional and subject to change at the Organizer's discretion.
+            </li>
+            <li>
+              <strong>Photo, Video &amp; Media Release:</strong> Philly Champs
+              may photograph, record, and post your likeness, name, and match
+              results on the website, social media, and promotional materials
+              without compensation.
+            </li>
+            <li>
+              <strong>Code of Conduct &amp; Disqualification:</strong>
+              Unsportsmanlike behavior, harassment, unsafe play, or missed
+              deadlines may result in default or removal without refund.
+            </li>
+            <li>
+              <strong>No Refunds Policy:</strong> All sales are final—there are
+              <strong>NO refunds under any circumstances</strong> (withdrawals,
+              injuries, schedule conflicts, weather, cancellations, or
+              disqualification) for entry fees or T-shirt pre-orders.
+            </li>
+            <li>
+              <strong>Age &amp; Electronic Agreement:</strong> You confirm you
+              are 18+ (or have written parent/guardian consent) and that
+              checking the box serves as your agreement.
+            </li>
+          </ol>
+        </section>
+        <footer
+          class="modal-card-foot is-justify-content-space-between"
+          style="background-color: #f8fafc; border-top: 1px solid #e2e8f0"
+        >
+          <button
+            type="button"
+            class="button is-light"
+            onclick="closeWaiverModal()"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            class="button has-text-weight-bold"
+            style="background-color: #004c54; color: #ffd700; border: none"
+            onclick="acceptWaiverFromModal()"
+          >
+            <span class="icon"><i class="fas fa-check"></i></span>
+            <span>I Agree &amp; Return to Form</span>
+          </button>
+        </footer>
+      </div>
+    </div>
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      function openWaiverModal() {
+        const modal = document.getElementById("smWaiverModal");
+        if (modal) modal.classList.add("is-active");
+      }
+
+      function closeWaiverModal() {
+        const modal = document.getElementById("smWaiverModal");
+        if (modal) modal.classList.remove("is-active");
+      }
+
+      function acceptWaiverFromModal() {
+        const cb = document.getElementById("smWaiverCheckbox");
+        if (cb) cb.checked = true;
+        closeWaiverModal();
+      }
       document.addEventListener("click", function (e) {
         const nav = document.querySelector(".philly-navbar");
         const menu = document.querySelector(".navbar-menu");
@@ -3673,6 +3804,7 @@
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
           closeShirtPreviewModal();
+          closeWaiverModal();
         }
       });
       function updateSmEstimatedTotal() {
