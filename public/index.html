@@ -2049,7 +2049,60 @@
                     </div>
                   </div>
                 </div>
+                <!-- Optional Referral Source & Referrer Name -->
+                <div
+                  class="box p-4 mb-4"
+                  style="
+                    background-color: #f8fafc;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 10px;
+                  "
+                >
+                  <label class="label mb-1" style="color: #00363d">
+                    How did you hear about the SM Open? (Optional)
+                  </label>
+                  <div class="field mb-3">
+                    <div class="select is-fullwidth">
+                      <select
+                        name="referralSource"
+                        id="smReferralSourceSelect"
+                        onchange="toggleReferredByField()"
+                      >
+                        <option value="">Select an option...</option>
+                        <option value="Instagram / TikTok">
+                          Instagram / TikTok
+                        </option>
+                        <option value="Friend / Hitting Partner">
+                          Friend / Hitting Partner
+                        </option>
+                        <option value="Local Tennis Group / Club">
+                          Local Tennis Group / Club
+                        </option>
+                        <option value="Flyer / Court Sign">
+                          Flyer / Court Sign
+                        </option>
+                        <option value="Search / Other">Search / Other</option>
+                      </select>
+                    </div>
+                  </div>
 
+                  <div
+                    id="smReferredByField"
+                    class="field mb-0"
+                    style="display: none"
+                  >
+                    <label class="label is-small">
+                      Who referred you? (Optional)
+                    </label>
+                    <input
+                      class="input"
+                      type="text"
+                      name="referredBy"
+                      id="smReferredByInput"
+                      placeholder="Player's name (so we can credit them!)"
+                    />
+                  </div>
+                </div>
                 <!-- Required Waiver & Media Release -->
                 <div
                   class="box p-4 mb-4"
@@ -2173,10 +2226,7 @@
               <p class="is-size-6 has-text-grey mb-4">
                 You are officially registered for the
                 <strong>April 10, 2027</strong> tournament. Here is everyone
-                currently signed up in your division (<span id="sm-roster-count"
-                  >0</span
-                >
-                / 16 players):
+                currently signed up in your division (<span id="sm-roster-count">0</span> players registered):
               </p>
 
               <div class="table-container">
@@ -3840,6 +3890,17 @@
         }
       }
 
+      function toggleReferredByField() {
+        const source =
+          document.getElementById("smReferralSourceSelect")?.value || "";
+        const field = document.getElementById("smReferredByField");
+        const input = document.getElementById("smReferredByInput");
+        const show = source === "Friend / Hitting Partner";
+
+        if (field) field.style.display = show ? "block" : "none";
+        if (input && !show) input.value = "";
+      }
+
       function toggleShirtSizeField() {
         const wantShirt = Boolean(
           document.getElementById("smWantShirtCheckbox")?.checked,
@@ -4302,23 +4363,25 @@
       }
 
       function getBracketSize(playerCount) {
-        if (playerCount <= 2) return 2;
-        if (playerCount <= 4) return 4;
-        if (playerCount <= 8) return 8;
-        return 16;
-      }
+  if (playerCount <= 2) return 2;
+  let size = 4;
+  while (size < playerCount) {
+    size *= 2;
+  }
+  return size;
+}
 
-      function getRoundTitles(bracketSize) {
-        const all = [
-          "Round of 16",
-          "Quarter-Finals",
-          "Semi-Finals",
-          "Championship Final",
-        ];
-        const numRounds = Math.log2(bracketSize);
-        return all.slice(all.length - numRounds);
-      }
-
+function getRoundTitles(bracketSize) {
+  const numRounds = Math.log2(bracketSize);
+  const titles = [];
+  for (let r = numRounds; r >= 1; r--) {
+    if (r === 1) titles.push("Championship Final");
+    else if (r === 2) titles.push("Semi-Finals");
+    else if (r === 3) titles.push("Quarter-Finals");
+    else titles.push(`Round of ${Math.pow(2, r)}`);
+  }
+  return titles;
+}
       function getDivisionDrawSlots(divisionId, roster) {
         const count = roster.length;
         if (count < 2) return [];
@@ -4401,11 +4464,14 @@
       }
 
       const ROUND_TITLE_TO_DB = {
-        "Round of 16": "Round of 16",
-        "Quarter-Finals": "Quarter-Final",
-        "Semi-Finals": "Semi-Final",
-        "Championship Final": "Final",
-      };
+  "Round of 128": "Round of 128",
+  "Round of 64": "Round of 64",
+  "Round of 32": "Round of 32",
+  "Round of 16": "Round of 16",
+  "Quarter-Finals": "Quarter-Final",
+  "Semi-Finals": "Semi-Final",
+  "Championship Final": "Final",
+};
 
       function buildBracketRounds(divisionId, roster, matches = []) {
         const count = roster.length;
@@ -5067,6 +5133,12 @@
           return;
         }
 
+        const referralSource = formObj.referralSource?.value || null;
+        const referredBy =
+          referralSource === "Friend / Hitting Partner"
+            ? (formObj.referredBy?.value || "").trim() || null
+            : null;
+
         const payload = {
           firstName: formObj.firstName.value,
           lastName: formObj.lastName.value,
@@ -5077,6 +5149,8 @@
           wantShirt,
           shirtSize,
           openingDayFirstMatch,
+          referralSource,
+          referredBy,
           waiverAccepted,
           photoUrl: selectedPhotoDataUrl || null,
         };
@@ -5123,6 +5197,15 @@
         }
         if (sizeField) sizeField.style.display = "none";
         if (fileNameEl) fileNameEl.textContent = "No file selected";
+
+        const referralSelect = document.getElementById(
+          "smReferralSourceSelect",
+        );
+        const referredByField = document.getElementById("smReferredByField");
+        const referredByInput = document.getElementById("smReferredByInput");
+        if (referralSelect) referralSelect.value = "";
+        if (referredByInput) referredByInput.value = "";
+        if (referredByField) referredByField.style.display = "none";
 
         selectedPhotoDataUrl = null;
         updateSmEstimatedTotal();
@@ -5292,7 +5375,7 @@
 
           <div class="has-text-centered my-2" style="background: rgba(255, 255, 255, 0.9); padding: 1.25rem 1rem; border-radius: 8px; border: 1.5px solid #FFD700;">
             <p class="is-size-7 has-text-weight-bold mb-1" style="color: #004c54; letter-spacing: 0.6px; text-transform: uppercase;">
-              Single Elimination • Up to 16 Players
+              Single Elimination • Open Entry
             </p>
             <p class="is-size-7 has-text-grey-dark mb-0">
               ${isLoggedIn ? "Champion Trophy • Finalist Tee • #1 Ladder Spot" : "Tournament Draw • Spot Open"}

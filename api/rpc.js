@@ -303,7 +303,12 @@ const handlers = {
   },
 
   async registerForStrawberryMansionOpen([formData], _, res) {
-    // Inside registerForStrawberryMansionOpen([formData], _, res)
+    const referralSource =
+      String(formData?.referralSource || "").trim() || null;
+    const referredBy =
+      referralSource === "Friend / Hitting Partner"
+        ? String(formData?.referredBy || "").trim() || null
+        : null;
     const openingDayFirstMatch = Boolean(formData?.openingDayFirstMatch);
     const ALLOWED_SHIRT_SIZES = new Set(["S", "M", "L", "XL", "XXL"]);
     const wantShirt = Boolean(formData?.wantShirt);
@@ -355,16 +360,6 @@ const handlers = {
         );
       }
 
-      const countRes = await client.query(
-        "SELECT COUNT(*)::int AS total FROM sm_open_players WHERE division_id = $1",
-        [divisionId],
-      );
-      if ((countRes.rows[0]?.total || 0) >= 16) {
-        throw new Error(
-          "This division has reached its full 16-player capacity!",
-        );
-      }
-
       const passwordHash = hashPassword(password);
 
       const defaultPhoto = "https://bulma.io/images/placeholders/128x128.png";
@@ -400,19 +395,21 @@ const handlers = {
 
       const insertResult = await client.query(
         `INSERT INTO sm_open_players (
-   first_name,
-   last_name,
-   email,
-   password_hash,
-   phone_number,
-   division_id,
-   photo_url,
-   want_shirt,
-   shirt_size,
-   opening_day_first_match
- )
- VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
- RETURNING player_id, first_name, last_name, email, division_id, seed_number, want_shirt, shirt_size, opening_day_first_match`,
+           first_name,
+           last_name,
+           email,
+           password_hash,
+           phone_number,
+           division_id,
+           photo_url,
+           want_shirt,
+           shirt_size,
+           opening_day_first_match,
+           referral_source,
+           referred_by
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         RETURNING player_id, first_name, last_name, email, division_id, seed_number, want_shirt, shirt_size, opening_day_first_match, referral_source, referred_by`,
         [
           firstName,
           lastName,
@@ -424,6 +421,8 @@ const handlers = {
           wantShirt,
           shirtSize,
           openingDayFirstMatch,
+          referralSource,
+          referredBy,
         ],
       );
 
