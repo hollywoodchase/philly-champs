@@ -195,6 +195,7 @@ const handlers = {
     };
   },
   async checkSession(_, user) {
+    const smOpenEnded = process.env.SM_OPEN_27_ENDED === "true";
     if (user?.isAdmin) {
       return {
         isLoggedIn: true,
@@ -222,18 +223,24 @@ const handlers = {
     if (!rows[0]) {
       return { isLoggedIn: false, player: null };
     }
-    const p = rows[0];
+    if (!user) {
+      return {
+        isLoggedIn: false,
+        player: null,
+        smOpenEnded,
+      };
+    }
+
     return {
       isLoggedIn: true,
       player: {
-        id: p.player_id,
-        name: `${p.first_name} ${p.last_name}`.trim(),
-        email: p.email,
-        divisionId: p.division_id,
-        seedNumber: p.seed_number,
-        photo:
-          p.photo_url || "https://bulma.io/images/placeholders/128x128.png",
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        divisionId: user.division_id,
+        isAdmin: Boolean(user.is_admin),
       },
+      smOpenEnded,
     };
   },
 

@@ -2,7 +2,7 @@
 <html>
   <head>
     <link rel="icon" type="image/png" href="/images/favicon.png" />
-<link rel="shortcut icon" href="/images/favicon.png" />
+    <link rel="shortcut icon" href="/images/favicon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#002b30" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1120,7 +1120,7 @@
               <span>SM Open ’27</span>
             </a>
 
-            <!-- Always-Visible Prizes & Details Link -->
+            <!-- Always-Visible Prizes & Details Link (hidden after tournament ends) -->
             <a
               id="nav-prizes-link"
               class="navbar-item philly-nav-link"
@@ -1132,16 +1132,30 @@
               <span>Prizes &amp; Details</span>
             </a>
 
+            <!-- Draw Link (text switches when tournament ends) -->
             <a
               id="nav-draw-link"
               class="navbar-item philly-nav-link"
               style="display: none"
               onclick="window.showPage('sm-open-draw-page')"
             >
-              <span class="icon is-small mr-1" style="color: #ffd700"
-                ><i class="fas fa-sitemap"></i
-              ></span>
-              <span>My SM Open Draw</span>
+              <span class="icon is-small mr-1" style="color: #ffd700">
+                <i class="fas fa-sitemap"></i>
+              </span>
+              <span id="nav-draw-link-text">My SM Open Draw</span>
+            </a>
+
+            <!-- Tennis Ladders Link (shown after tournament ends) -->
+            <a
+              id="nav-tennis-ladders-link"
+              class="navbar-item philly-nav-link"
+              style="display: none"
+              onclick="window.showPage('all-ladders-page')"
+            >
+              <span class="icon is-small mr-1" style="color: #ffd700">
+                <i class="fas fa-list-ol"></i>
+              </span>
+              <span>Tennis Ladders</span>
             </a>
 
             <span
@@ -3910,6 +3924,7 @@
           });
         });
       const TOURNAMENT_STARTED = false; // Flip to true when the tournament starts
+      let TOURNAMENT_ENDED = false; // Flip to true when SM Open '27 ends (or set via env var below)
       const ADMIN_EMAILS = [
         "dannyjcalise@gmail.com", // Replace with your login email (lowercase)
       ];
@@ -3922,6 +3937,7 @@
       }
 
       function canViewTournamentDraw(player = window.__CURRENT_PLAYER__) {
+        if (TOURNAMENT_ENDED) return true;
         if (!player) return false;
         return Boolean(TOURNAMENT_STARTED || isTournamentAdmin(player));
       }
@@ -5082,11 +5098,27 @@
             refreshSubmitScoreButtonVisibility();
           }
         }
+        const prizesLink = document.getElementById("nav-prizes-link");
+        if (prizesLink) {
+          prizesLink.style.display = TOURNAMENT_ENDED ? "none" : "flex";
+        }
+
         const drawLink = document.getElementById("nav-draw-link");
+        const drawLinkText = document.getElementById("nav-draw-link-text");
         if (drawLink) {
           drawLink.style.display = canViewTournamentDraw(player)
             ? "flex"
             : "none";
+        }
+        if (drawLinkText) {
+          drawLinkText.textContent = TOURNAMENT_ENDED
+            ? "View SM Open '27 Draws"
+            : "My SM Open Draw";
+        }
+
+        const laddersLink = document.getElementById("nav-tennis-ladders-link");
+        if (laddersLink) {
+          laddersLink.style.display = TOURNAMENT_ENDED ? "flex" : "none";
         }
 
         const prizesCol = document.getElementById("sm-prizes-col");
@@ -5308,6 +5340,16 @@
           return;
         }
 
+        const isPublicPage =
+          PUBLIC_PAGES.includes(pageId) ||
+          (TOURNAMENT_ENDED &&
+            (pageId === "sm-open-draw-page" || pageId === "all-ladders-page"));
+
+        if (!isPublicPage && !window.__CURRENT_PLAYER__) {
+          openLoginModal();
+          return;
+        }
+
         const isHome = pageId === "champions-page";
         const footer = document.getElementById("phillyFooter");
         if (footer) footer.style.display = isHome ? "none" : "block";
@@ -5401,8 +5443,12 @@
       window.onload = function () {
         updateAuthUI(null);
         showPage("champions-page");
+
         google.script.run
           .withSuccessHandler(function (res) {
+            if (res && typeof res.smOpenEnded === "boolean") {
+              TOURNAMENT_ENDED = res.smOpenEnded;
+            }
             updateAuthUI(res && res.isLoggedIn ? res.player : null);
           })
           .checkSession();
