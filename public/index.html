@@ -1315,7 +1315,43 @@
                 </div>
               </div>
             </div>
-
+            <!-- Event Overview -->
+            <div
+              class="box"
+              style="
+                margin-top: 1rem;
+                margin-bottom: 0;
+                border-radius: 12px;
+                border: 1px solid #e2e8f0;
+                border-left: 4px solid #004c54;
+                background-color: #f8fafc;
+                padding: 1.25rem 1.5rem;
+              "
+            >
+              <p
+                class="has-text-weight-bold is-uppercase is-size-7"
+                style="
+                  color: #004c54;
+                  letter-spacing: 0.08em;
+                  margin-bottom: 0.35rem;
+                "
+              >
+                Event Overview
+              </p>
+              <p
+                class="is-size-6"
+                style="color: #022428; line-height: 1.55; margin-bottom: 0"
+              >
+                The <strong>2027 Strawberry Mansion Open</strong> brings six
+                NTRP-based singles divisions (Men’s 3.5–4.5 and Women’s 3.0–4.0)
+                to Philadelphia’s Strawberry Mansion Courts for a two-week
+                single-elimination draw. Early rounds build toward staggered
+                Championship Finals on <strong>Court #1 and Court #2</strong>,
+                with champions and finalists earning the
+                <strong>#1 and #2 seeds</strong> on the 2027 Philly Champs
+                ladder.
+              </p>
+            </div>
             <!-- Prizes & Entry Tiers -->
             <div class="columns is-multiline" style="margin-top: 1rem">
               <!-- Champion & Finalist Prizes -->
@@ -2569,66 +2605,6 @@
           </p>
         </div>
       </div>
-      <!-- About Page -->
-      <div id="about-page" class="page-content" style="display: none">
-        <div class="columns is-centered">
-          <div class="column is-9-desktop">
-            <div
-              class="box p-6"
-              style="
-                border-top: 6px solid #ffd700;
-                border-radius: 14px;
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-              "
-            >
-              <span
-                class="tag is-warning has-text-weight-bold mb-2"
-                style="color: #002b30"
-              >
-                ABOUT PHILLY CHAMPS
-              </span>
-              <h1 class="title is-2 saira-champ-title" style="color: #00363d">
-                BUILT FOR PHILADELPHIA TENNIS
-              </h1>
-              <p class="subtitle is-5 has-text-grey-dark">
-                Competitive, community-driven singles tournaments and park
-                ladders across Philly.
-              </p>
-              <hr />
-              <div class="content is-medium has-text-grey-dark">
-                <p>
-                  <strong>Philly Champs</strong> brings grand-slam energy to
-                  public park tennis in Philadelphia. Starting with the
-                  <strong>2027 Strawberry Mansion Open</strong> on April 10,
-                  2027, players compete in NTRP-based single-elimination draws
-                  (Men’s 3.5–4.5 and Women’s 3.0–4.0) for division trophies,
-                  Finalist shirts, championship finals with ball people, and the
-                  #1 spot on the Strawberry Mansion ladder.
-                </p>
-              </div>
-              <div class="buttons mt-5">
-                <button
-                  class="button philly-cta-btn"
-                  onclick="window.showPage('sm-open-signup-page')"
-                >
-                  Register for SM Open ’27
-                </button>
-                <button
-                  class="button is-outlined"
-                  style="
-                    color: #004c54;
-                    border-color: #004c54;
-                    border-radius: 999px;
-                  "
-                  onclick="window.showPage('contact-page')"
-                >
-                  Contact Organizers
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
 
       <!-- Contact Page -->
       <div id="contact-page" class="page-content" style="display: none">
@@ -3012,16 +2988,6 @@
               class="is-flex is-justify-content-flex-end is-flex-wrap-wrap"
               style="gap: 1.5rem; margin-bottom: 0.6rem"
             >
-              <a
-                onclick="showPage('about-page')"
-                class="is-size-7 has-text-weight-bold"
-                style="
-                  color: #f5d020;
-                  letter-spacing: 0.08em;
-                  text-transform: uppercase;
-                "
-                >About</a
-              >
               <a
                 onclick="window.showPage('sm-open-prizes-page')"
                 class="is-size-7 has-text-weight-bold"
@@ -5078,7 +5044,6 @@
         "champions-page",
         "sm-open-signup-page",
         "sm-open-prizes-page",
-        "about-page",
         "contact-page",
         "terms-page",
         "privacy-page",
