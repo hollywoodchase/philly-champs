@@ -2226,7 +2226,10 @@
               <p class="is-size-6 has-text-grey mb-4">
                 You are officially registered for the
                 <strong>April 10, 2027</strong> tournament. Here is everyone
-                currently signed up in your division (<span id="sm-roster-count">0</span> players registered):
+                currently signed up in your division (<span id="sm-roster-count"
+                  >0</span
+                >
+                players registered):
               </p>
 
               <div class="table-container">
@@ -4363,25 +4366,25 @@
       }
 
       function getBracketSize(playerCount) {
-  if (playerCount <= 2) return 2;
-  let size = 4;
-  while (size < playerCount) {
-    size *= 2;
-  }
-  return size;
-}
+        if (playerCount <= 2) return 2;
+        let size = 4;
+        while (size < playerCount) {
+          size *= 2;
+        }
+        return size;
+      }
 
-function getRoundTitles(bracketSize) {
-  const numRounds = Math.log2(bracketSize);
-  const titles = [];
-  for (let r = numRounds; r >= 1; r--) {
-    if (r === 1) titles.push("Championship Final");
-    else if (r === 2) titles.push("Semi-Finals");
-    else if (r === 3) titles.push("Quarter-Finals");
-    else titles.push(`Round of ${Math.pow(2, r)}`);
-  }
-  return titles;
-}
+      function getRoundTitles(bracketSize) {
+        const numRounds = Math.log2(bracketSize);
+        const titles = [];
+        for (let r = numRounds; r >= 1; r--) {
+          if (r === 1) titles.push("Championship Final");
+          else if (r === 2) titles.push("Semi-Finals");
+          else if (r === 3) titles.push("Quarter-Finals");
+          else titles.push(`Round of ${Math.pow(2, r)}`);
+        }
+        return titles;
+      }
       function getDivisionDrawSlots(divisionId, roster) {
         const count = roster.length;
         if (count < 2) return [];
@@ -4464,14 +4467,32 @@ function getRoundTitles(bracketSize) {
       }
 
       const ROUND_TITLE_TO_DB = {
-  "Round of 128": "Round of 128",
-  "Round of 64": "Round of 64",
-  "Round of 32": "Round of 32",
-  "Round of 16": "Round of 16",
-  "Quarter-Finals": "Quarter-Final",
-  "Semi-Finals": "Semi-Final",
-  "Championship Final": "Final",
-};
+        "Round of 128": "Round of 128",
+        "Round of 64": "Round of 64",
+        "Round of 32": "Round of 32",
+        "Round of 16": "Round of 16",
+        "Quarter-Finals": "Quarter-Final",
+        "Semi-Finals": "Semi-Final",
+        "Championship Final": "Final",
+      };
+
+      function pairRoundByAvailability(players) {
+        const apr10 = players.filter(
+          (p) => p && !p.isBye && !p.isTbd && Boolean(p.openingDayFirstMatch),
+        );
+        const others = players.filter(
+          (p) =>
+            !(p && !p.isBye && !p.isTbd && Boolean(p.openingDayFirstMatch)),
+        );
+
+        const ordered = [...apr10, ...others];
+        const paired = [];
+        for (let i = 0; i < ordered.length; i += 2) {
+          paired.push(ordered[i]);
+          if (ordered[i + 1] !== undefined) paired.push(ordered[i + 1]);
+        }
+        return paired;
+      }
 
       function buildBracketRounds(divisionId, roster, matches = []) {
         const count = roster.length;
@@ -4510,17 +4531,16 @@ function getRoundTitles(bracketSize) {
           const isFirstRound = rIdx === 0;
           const isFinalRound = rIdx === roundTitles.length - 1;
           const matchCount = bracketSize / Math.pow(2, rIdx + 1);
+          const roundEntrants = isFirstRound
+            ? firstRoundSlots
+            : pairRoundByAvailability(prevRoundWinners);
           const nextRoundWinners = [];
           const matchCards = [];
           let lastWinnerPlayer = null;
 
           for (let m = 0; m < matchCount; m++) {
-            const p1 = isFirstRound
-              ? firstRoundSlots[m * 2]
-              : prevRoundWinners[m * 2];
-            const p2 = isFirstRound
-              ? firstRoundSlots[m * 2 + 1]
-              : prevRoundWinners[m * 2 + 1];
+            const p1 = roundEntrants[m * 2];
+            const p2 = roundEntrants[m * 2 + 1];
 
             let winnerPlayer = null;
             let recordedScore = null;
