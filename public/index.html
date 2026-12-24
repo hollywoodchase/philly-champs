@@ -3879,6 +3879,43 @@
     </div>
     <!-- Vercel RPC Shim: routes google.script.run calls to /api/rpc -->
     <script>
+      function resolveDrawDivisionId(divisions = []) {
+        if (isTournamentAdmin()) {
+          const mens35 = divisions.find((d) =>
+            /men'?s\s*3\.5|3\.5\s*men/i.test(d.name || ""),
+          );
+          return mens35 ? mens35.id : 1;
+        }
+
+        const player = window.__CURRENT_PLAYER__ || {};
+        if (player.divisionId) return Number(player.divisionId);
+
+        const playerDivLabel = (player.division || player.divisionName || "")
+          .trim()
+          .toLowerCase();
+        if (playerDivLabel) {
+          const match = divisions.find(
+            (d) => (d.name || "").trim().toLowerCase() === playerDivLabel,
+          );
+          if (match) return match.id;
+        }
+        return null;
+      }
+
+      function queueMyTournamentDrawDivision() {
+        window.__PENDING_DRAW_DIVISION_ID__ = resolveDrawDivisionId();
+        window.__FORCE_INITIAL_DRAW_DIVISION__ = true;
+      }
+      function handleArenaPrimaryAction() {
+        if (!window.__CURRENT_PLAYER__) {
+          window.showPage("sm-open-signup-page");
+        } else if (canViewTournamentDraw()) {
+          queueMyTournamentDrawDivision();
+          window.showPage("sm-open-draw-page");
+        } else {
+          window.showPage("sm-open-signup-page");
+        }
+      }
       function openWaiverModal() {
         const modal = document.getElementById("smWaiverModal");
         if (modal) modal.classList.add("is-active");
@@ -4844,6 +4881,16 @@
           window.showPage("sm-open-signup-page");
           return;
         }
+
+        const pendingId = window.__PENDING_DRAW_DIVISION_ID__;
+        const shouldApplyDefault =
+          selectedDivisionId === null && window.__FORCE_INITIAL_DRAW_DIVISION__;
+        const effectiveDivisionId =
+          selectedDivisionId ?? (shouldApplyDefault ? pendingId : null);
+
+        window.__PENDING_DRAW_DIVISION_ID__ = null;
+        window.__FORCE_INITIAL_DRAW_DIVISION__ = false;
+
         const container = document.getElementById("sm-draw-bracket-container");
         const switcher = document.getElementById("admin-draw-switcher");
         const selectEl = document.getElementById("adminDivisionSelect");
@@ -4859,9 +4906,23 @@
             container.innerHTML = `<div class="notification is-danger">${err.message}</div>`;
           })
           .withSuccessHandler((res) => {
-            if (selectEl && res.divisions && res.divisions.length > 0) {
-              const targetId = selectedDivisionId ?? res.divisionId;
-              selectEl.innerHTML = res.divisions
+            const divisions = res.divisions || [];
+            const resolvedDefaultId = shouldApplyDefault
+              ? resolveDrawDivisionId(divisions)
+              : null;
+
+            if (
+              resolvedDefaultId &&
+              Number(resolvedDefaultId) !== Number(res.divisionId) &&
+              divisions.some((d) => Number(d.id) === Number(resolvedDefaultId))
+            ) {
+              loadTournamentDraw(resolvedDefaultId);
+              return;
+            }
+
+            if (selectEl && divisions.length > 0) {
+              const targetId = effectiveDivisionId ?? res.divisionId;
+              selectEl.innerHTML = divisions
                 .map(
                   (d) =>
                     `<option value="${d.id}" ${Number(d.id) === Number(targetId) ? "selected" : ""}>${d.name}</option>`,
@@ -4870,7 +4931,7 @@
             }
             renderTournamentDraw(res);
           })
-          .getAdminDivisionDraw(selectedDivisionId);
+          .getAdminDivisionDraw(effectiveDivisionId);
       }
       let selectedPhotoDataUrl = null;
 
