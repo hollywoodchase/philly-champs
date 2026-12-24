@@ -4985,6 +4985,298 @@
           },
         };
       }
+      let __ALL_LADDERS_DATA__ = [];
+      let __SELECTED_LADDER_DIV_ID__ = null;
+
+      function parseMatchScoreStats(scoreStr, winnerIsP1 = true) {
+        if (!scoreStr) return { wSets: 0, lSets: 0, wGames: 0, lGames: 0 };
+        const parts = String(scoreStr)
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        let wSets = 0;
+        let lSets = 0;
+        let wGames = 0;
+        let lGames = 0;
+
+        parts.forEach((setPart, idx) => {
+          const match = setPart.match(/(\d+)\s*[-–]\s*(\d+)/);
+          if (!match) return;
+          const a = Number(match[1]);
+          const b = Number(match[2]);
+          const p1Games = winnerIsP1 ? a : b;
+          const p2Games = winnerIsP1 ? b : a;
+
+          const isMatchTiebreak =
+            idx === 2 && (Math.max(a, b) >= 10 || a === b);
+          if (!isMatchTiebreak) {
+            wGames += p1Games;
+            lGames += p2Games;
+          }
+          if (p1Games > p2Games) wSets += 1;
+          else if (p2Games > p1Games) lSets += 1;
+        });
+
+        return { wSets, lSets, wGames, lGames };
+      }
+
+      function buildDivisionLadderStandings(division) {
+        const roster = division.roster || [];
+        const matches = division.matches || [];
+        if (!roster.length) {
+          return { isComplete: false, champion: null, standings: [] };
+        }
+
+        const { rounds } = buildBracketRounds(
+          division.divisionId,
+          roster,
+          matches,
+        );
+        const champion = rounds[rounds.length - 1]?.champion || null;
+        const isComplete = Boolean(champion && !champion.isTbd);
+
+        const statsMap = new Map();
+        roster.forEach((p) => {
+          statsMap.set(p.name.toLowerCase(), {
+            name: p.name,
+            photo:
+              p.photo || "https://bulma.io/images/placeholders/128x128.png",
+            seed: p.seed ?? null,
+            finishRank: 0,
+            finishLabel: rounds[0]?.title || "Round 1",
+            wins: 0,
+            losses: 0,
+            setsWon: 0,
+            setsLost: 0,
+            gamesWon: 0,
+            gamesLost: 0,
+          });
+        });
+
+        rounds.forEach((round, rIdx) => {
+          const weight = rIdx + 1;
+          round.matchCards.forEach((mc) => {
+            [mc.p1, mc.p2].forEach((pl) => {
+              if (!pl || pl.isBye || pl.isTbd) return;
+              const entry = statsMap.get(pl.name.toLowerCase());
+              if (entry && weight > entry.finishRank) {
+                entry.finishRank = weight;
+                entry.finishLabel = round.title;
+              }
+            });
+          });
+        });
+
+        matches.forEach((m) => {
+          const wEntry = statsMap.get((m.winnerName || "").toLowerCase());
+          const lEntry = statsMap.get((m.loserName || "").toLowerCase());
+          if (!wEntry || !lEntry) return;
+
+          const parsed = parseMatchScoreStats(m.score, true);
+          wEntry.wins += 1;
+          wEntry.setsWon += parsed.wSets;
+          wEntry.setsLost += parsed.lSets;
+          wEntry.gamesWon += parsed.wGames;
+          wEntry.gamesLost += parsed.lGames;
+
+          lEntry.losses += 1;
+          lEntry.setsWon += parsed.lSets;
+          lEntry.setsLost += parsed.wSets;
+          lEntry.gamesWon += parsed.lGames;
+          lEntry.gamesLost += parsed.wGames;
+        });
+
+        if (champion) {
+          const champEntry = statsMap.get(champion.name.toLowerCase());
+          if (champEntry) {
+            champEntry.finishRank = rounds.length + 10;
+            champEntry.finishLabel = "Champion";
+          }
+        }
+
+        const standings = Array.from(statsMap.values()).sort((a, b) => {
+          if (b.finishRank !== a.finishRank) return b.finishRank - a.finishRank;
+          const aSetDiff = a.setsWon - a.setsLost;
+          const bSetDiff = b.setsWon - b.setsLost;
+          if (bSetDiff !== aSetDiff) return bSetDiff - aSetDiff;
+          const aGameDiff = a.gamesWon - a.gamesLost;
+          const bGameDiff = b.gamesWon - b.gamesLost;
+          if (bGameDiff !== aGameDiff) return bGameDiff - aGameDiff;
+          if (b.wins !== a.wins) return b.wins - a.wins;
+          const aSeed = a.seed ?? 9999;
+          const bSeed = b.seed ?? 9999;
+          if (aSeed !== bSeed) return aSeed - bSeed;
+          return a.name.localeCompare(b.name);
+        });
+
+        return { isComplete, champion, standings };
+      }
+
+      function loadAllLadders() {
+        const container = document.getElementById("all-ladders-container");
+        const detail = document.getElementById("ladder-detail-container");
+        if (!container) return;
+
+        container.innerHTML =
+          '<p class="has-text-centered py-4"><i class="fas fa-spinner fa-pulse"></i> Loading ladders...</p>';
+        if (detail) detail.innerHTML = "";
+
+        google.script.run
+          .withFailureHandler((err) => {
+            container.innerHTML = `<div class="notification is-danger">Failed to load ladders: ${err.message}</div>`;
+          })
+          .withSuccessHandler((divisions) => {
+            __ALL_LADDERS_DATA__ = Array.isArray(divisions) ? divisions : [];
+            renderAllLaddersGrid();
+          })
+          .getAllDivisionLadders();
+      }
+
+      function renderAllLaddersGrid() {
+        const container = document.getElementById("all-ladders-container");
+        if (!container) return;
+
+        const cardsHtml = __ALL_LADDERS_DATA__
+          .map((div) => {
+            const { isComplete, champion, standings } =
+              buildDivisionLadderStandings(div);
+            const isSelected =
+              Number(__SELECTED_LADDER_DIV_ID__) === Number(div.divisionId);
+
+            const statusTag = isComplete
+              ? `<span class="tag is-success is-light has-text-weight-bold">Finalized</span>`
+              : `<span class="tag is-warning is-light has-text-weight-bold">Pending Final</span>`;
+
+            const topThreeHtml = isComplete
+              ? standings
+                  .slice(0, 3)
+                  .map(
+                    (p, idx) => `
+                    <div class="is-flex is-justify-content-space-between is-size-7 py-1" style="border-bottom:1px solid #f1f5f9;">
+                      <span><strong>#${idx + 1}</strong> ${p.name}</span>
+                      <span class="has-text-grey">${p.finishLabel}</span>
+                    </div>`,
+                  )
+                  .join("")
+              : `<p class="is-size-7 has-text-grey mb-0">Populates once the ${div.divisionName} bracket finishes and crowns a champion${champion ? "" : ""}.</p>`;
+
+            return `
+            <button
+              type="button"
+              class="ladder-card-btn"
+              style="${isSelected ? "border-color:#004c54; box-shadow:0 0 0 2px #ffd700;" : ""}"
+              onclick="selectDivisionLadder(${div.divisionId})"
+            >
+              <div class="is-flex is-justify-content-space-between is-align-items-start mb-2">
+                <div>
+                  <h3 class="title is-5 mb-0" style="color:#00363d;">${div.divisionName}</h3>
+                  <p class="is-size-7 has-text-grey">${div.category}</p>
+                </div>
+                ${statusTag}
+              </div>
+              <div class="mt-3">${topThreeHtml}</div>
+              <div class="is-flex is-justify-content-space-between is-align-items-center mt-3 pt-2" style="border-top:1px solid #e2e8f0;">
+                <span class="is-size-7 has-text-weight-semibold" style="color:#004c54;">
+                  ${standings.length} players
+                </span>
+                <span class="arrow-icon" style="color:#004c54;"><i class="fas fa-arrow-right"></i></span>
+              </div>
+            </button>
+          `;
+          })
+          .join("");
+
+        container.innerHTML = `<div class="ladder-grid">${cardsHtml}</div>`;
+
+        if (__ALL_LADDERS_DATA__.length > 0) {
+          const targetId =
+            __SELECTED_LADDER_DIV_ID__ || __ALL_LADDERS_DATA__[0].divisionId;
+          selectDivisionLadder(targetId);
+        }
+      }
+
+      function selectDivisionLadder(divisionId) {
+        __SELECTED_LADDER_DIV_ID__ = Number(divisionId);
+        const detail = document.getElementById("ladder-detail-container");
+        if (!detail) return;
+
+        const div = __ALL_LADDERS_DATA__.find(
+          (d) => Number(d.divisionId) === Number(divisionId),
+        );
+        if (!div) return;
+
+        const { isComplete, champion, standings } =
+          buildDivisionLadderStandings(div);
+
+        if (!isComplete) {
+          detail.innerHTML = `
+            <div class="box p-5" style="border-top:5px solid #ffd700; border-radius:12px;">
+              <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-2" style="gap:0.75rem;">
+                <h2 class="title is-4 mb-0" style="color:#00363d;">${div.divisionName} Ladder</h2>
+                <button class="button is-small is-outlined" style="border-color:#004c54; color:#004c54;" onclick="loadTournamentDraw(${div.divisionId}); window.showPage('sm-open-draw-page');">
+                  View Draw
+                </button>
+              </div>
+              <div class="notification is-warning is-light mb-0">
+                <strong>Awaiting Final Result:</strong> This ladder populates once all ${div.divisionName} SM Open ’27 matches finish and a champion is recorded.
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const rowsHtml = standings
+          .map((p, i) => {
+            const setDiff = p.setsWon - p.setsLost;
+            const gameDiff = p.gamesWon - p.gamesLost;
+            return `
+              <tr>
+                <td><strong>#${i + 1}</strong></td>
+                <td>
+                  <div class="is-flex is-align-items-center" style="gap:0.65rem;">
+                    <img src="${p.photo}" alt="${p.name}" style="width:32px; height:32px; border-radius:50%; object-fit:cover;" />
+                    <strong>${p.name}</strong>
+                  </div>
+                </td>
+                <td><span class="tag is-info is-light">${p.finishLabel}</span></td>
+                <td>${p.wins}-${p.losses}</td>
+                <td>${setDiff >= 0 ? `+${setDiff}` : setDiff}</td>
+                <td>${gameDiff >= 0 ? `+${gameDiff}` : gameDiff}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        detail.innerHTML = `
+          <div class="box p-5" style="border-top:5px solid #004c54; border-radius:12px;">
+            <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-4" style="gap:0.75rem;">
+              <div>
+                <span class="tag is-warning has-text-weight-bold mb-1" style="color:#002b30;">SM OPEN ’27 SEEDED LADDER</span>
+                <h2 class="title is-4 mb-0" style="color:#00363d;">${div.divisionName} — Champion: ${champion.name}</h2>
+              </div>
+              <button class="button is-small is-outlined" style="border-color:#004c54; color:#004c54;" onclick="loadTournamentDraw(${div.divisionId}); window.showPage('sm-open-draw-page');">
+                View Draw
+              </button>
+            </div>
+            <div class="table-container">
+              <table class="table is-fullwidth is-striped is-hoverable is-vcentered">
+                <thead>
+                  <tr style="background:#004c54;">
+                    <th style="color:white;">Rank</th>
+                    <th style="color:white;">Player</th>
+                    <th style="color:white;">Finish</th>
+                    <th style="color:white;">W-L</th>
+                    <th style="color:white;">Set Diff</th>
+                    <th style="color:white;">Game Diff</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
     </script>
     <script>
       function toggleProfileDropdown(event) {
@@ -5335,11 +5627,6 @@
       });
 
       window.showPage = function (pageId) {
-        if (!PUBLIC_PAGES.includes(pageId) && !window.__CURRENT_PLAYER__) {
-          openLoginModal();
-          return;
-        }
-
         const isPublicPage =
           PUBLIC_PAGES.includes(pageId) ||
           (TOURNAMENT_ENDED &&
@@ -5348,6 +5635,12 @@
         if (!isPublicPage && !window.__CURRENT_PLAYER__) {
           openLoginModal();
           return;
+        }
+        if (
+          pageId === "all-ladders-page" &&
+          typeof loadAllLadders === "function"
+        ) {
+          loadAllLadders();
         }
 
         const isHome = pageId === "champions-page";

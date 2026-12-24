@@ -196,6 +196,7 @@ const handlers = {
   },
   async checkSession(_, user) {
     const smOpenEnded = process.env.SM_OPEN_27_ENDED === "true";
+
     if (user?.isAdmin) {
       return {
         isLoggedIn: true,
@@ -208,37 +209,36 @@ const handlers = {
           isAdmin: true,
           photo: "https://bulma.io/images/placeholders/128x128.png",
         },
+        smOpenEnded,
       };
     }
 
     if (!user?.playerId) {
-      return { isLoggedIn: false, player: null };
+      return { isLoggedIn: false, player: null, smOpenEnded };
     }
+
     const { rows } = await pool.query(
       `SELECT player_id, first_name, last_name, email, division_id, seed_number, photo_url
        FROM sm_open_players
        WHERE player_id = $1`,
       [user.playerId],
     );
-    if (!rows[0]) {
-      return { isLoggedIn: false, player: null };
-    }
-    if (!user) {
-      return {
-        isLoggedIn: false,
-        player: null,
-        smOpenEnded,
-      };
+
+    const p = rows[0];
+    if (!p) {
+      return { isLoggedIn: false, player: null, smOpenEnded };
     }
 
     return {
       isLoggedIn: true,
       player: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        divisionId: user.division_id,
-        isAdmin: Boolean(user.is_admin),
+        id: p.player_id,
+        name: `${p.first_name || ""} ${p.last_name || ""}`.trim(),
+        email: p.email,
+        divisionId: p.division_id,
+        seedNumber: p.seed_number,
+        photo:
+          p.photo_url || "https://bulma.io/images/placeholders/128x128.png",
       },
       smOpenEnded,
     };
@@ -458,6 +458,95 @@ const handlers = {
     } finally {
       client.release();
     }
+  },
+  async getAllDivisionLadders() {
+    const divRes = await pool.query(
+      `SELECT id, division_name
+       FROM tournament_divisions
+       ORDER BY id ASC`,
+    );
+
+    const playersRes = await pool.query(
+      `SELECT player_id, division_id, first_name, last_name, photo_url, seed_number, opening_day_first_match
+       FROM sm_open_players
+       ORDER BY registered_at ASC`,
+    );
+
+    const matchesRes = await pool.query(
+      `SELECT m.match_id, m.division_id, m.round_name, m.winner_id, m.loser_id, m.score,
+              w.first_name AS w_first, w.last_name AS w_last, w.photo_url AS w_photo, w.seed_number AS w_seed,
+              l.first_name AS l_first, l.last_name AS l_last, l.photo_url AS l_photo, l.seed_number AS l_seed
+       FROM sm_open_matches m
+       JOIN sm_open_players w ON m.winner_id = w.player_id
+       JOIN sm_open_players l ON m.loser_id = l.player_id
+       ORDER BY m.match_id ASC`,
+    );
+
+    const categoryMap = {
+      1: "Men's Singles • NTRP 3.5",
+      2: "Men's Singles • NTRP 4.0",
+      3: "Men's Singles • NTRP 4.5",
+      4: "Women's Singles • NTRP 3.0",
+      5: "Women's Singles • NTRP 3.5",
+      6: "Women's Singles • NTRP 4.0",
+    };
+
+    const rosterByDiv = new Map();
+    for (const r of playersRes.rows) {
+      const divId = Number(r.division_id);
+      if (!rosterByDiv.has(divId)) rosterByDiv.set(divId, []);
+      rosterByDiv.get(divId).push({
+        id: r.player_id,
+        name: `${r.first_name || ""} ${r.last_name || ""}`.trim(),
+        photo:
+          r.photo_url || "https://bulma.io/images/placeholders/128x128.png",
+        seed: r.seed_number,
+        openingDayFirstMatch: Boolean(r.opening_day_first_match),
+      });
+    }
+
+    const matchesByDiv = new Map();
+    for (const m of matchesRes.rows) {
+      const divId = Number(m.division_id);
+      if (!matchesByDiv.has(divId)) matchesByDiv.set(divId, []);
+      matchesByDiv.get(divId).push({
+        id: m.match_id,
+        roundName: m.round_name,
+        winnerId: m.winner_id,
+        loserId: m.loser_id,
+        winnerName: `${m.w_first || ""} ${m.w_last || ""}`.trim(),
+        loserName: `${m.l_first || ""} ${m.l_last || ""}`.trim(),
+        winnerPhoto:
+          m.w_photo || "https://bulma.io/images/placeholders/128x128.png",
+        loserPhoto:
+          m.l_photo || "https://bulma.io/images/placeholders/128x128.png",
+        winnerSeed: m.w_seed,
+        loserSeed: m.l_seed,
+        score: m.score || "",
+      });
+    }
+
+    const fallbackDivisions = [
+      { id: 1, division_name: "Men's 3.5" },
+      { id: 2, division_name: "Men's 4.0" },
+      { id: 3, division_name: "Men's 4.5" },
+      { id: 4, division_name: "Women's 3.0" },
+      { id: 5, division_name: "Women's 3.5" },
+      { id: 6, division_name: "Women's 4.0" },
+    ];
+
+    const divs = divRes.rows.length ? divRes.rows : fallbackDivisions;
+
+    return divs.map((d) => {
+      const divId = Number(d.id);
+      return {
+        divisionId: divId,
+        divisionName: d.division_name,
+        category: categoryMap[divId] || "Singles Ladder",
+        roster: rosterByDiv.get(divId) || [],
+        matches: matchesByDiv.get(divId) || [],
+      };
+    });
   },
   async getAdminDivisionDraw([divisionId], user) {
     if (!user?.isAdmin) {
