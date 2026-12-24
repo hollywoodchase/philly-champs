@@ -2354,7 +2354,7 @@
           <div
             id="admin-draw-switcher"
             class="is-flex is-justify-content-center is-align-items-center mb-4"
-            style="display: none; gap: 0.75rem"
+            style="display: none; gap: 0.75rem; min-width: 165px;"
           >
             <label
               for="adminDivisionSelect"
@@ -4682,10 +4682,15 @@
       }
 
       function renderTournamentDraw(res) {
+        const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
+        const playerPrefix = currentName
+          ? `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; `
+          : "";
+        document.getElementById("draw-player-subtitle").innerHTML =
+          `${playerPrefix}${roster.length} Player${roster.length === 1 ? "" : "s"} Entered${adminPreviewNote}`;
         refreshSubmitScoreButtonVisibility(res);
         const roster = res.roster || [];
         const matches = res.matches || [];
-        const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
         const adminPreviewNote =
           !TOURNAMENT_STARTED && isTournamentAdmin()
             ? ` &nbsp;<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30; vertical-align: middle;">ADMIN PREVIEW</span>`
@@ -4847,45 +4852,25 @@
         container.innerHTML =
           '<div class="has-text-centered p-6"><i class="fas fa-spinner fa-pulse fa-2x" style="color: #ffd700"></i><p class="mt-2">Building Tournament draw...</p></div>';
 
-        if (isTournamentAdmin()) {
-          if (switcher) switcher.style.display = "flex";
-          google.script.run
-            .withFailureHandler((err) => {
-              container.innerHTML = `<div class="notification is-danger">${err.message}</div>`;
-            })
-            .withSuccessHandler((res) => {
-              if (selectEl && res.divisions && res.divisions.length > 0) {
-                selectEl.innerHTML = res.divisions
-                  .map(
-                    (d) =>
-                      `<option value="${d.id}" ${Number(d.id) === Number(res.divisionId) ? "selected" : ""}>${d.name}</option>`,
-                  )
-                  .join("");
-              }
-              renderTournamentDraw(res);
-            })
-            .getAdminDivisionDraw(selectedDivisionId);
-          return;
-        }
-
-        if (switcher) switcher.style.display = "none";
+        if (switcher) switcher.style.display = "flex";
 
         google.script.run
           .withFailureHandler((err) => {
             container.innerHTML = `<div class="notification is-danger">${err.message}</div>`;
           })
           .withSuccessHandler((res) => {
-            if (!res || !res.isRegistered) {
-              container.innerHTML = `
-                <div class="has-text-centered p-5">
-                  <p class="title is-4 has-text-white mb-3">You aren’t registered for a division yet.</p>
-                  <button class="button philly-cta-btn" onclick="window.showPage('sm-open-signup-page')">Register Now</button>
-                </div>`;
-              return;
+            if (selectEl && res.divisions && res.divisions.length > 0) {
+              const targetId = selectedDivisionId ?? res.divisionId;
+              selectEl.innerHTML = res.divisions
+                .map(
+                  (d) =>
+                    `<option value="${d.id}" ${Number(d.id) === Number(targetId) ? "selected" : ""}>${d.name}</option>`,
+                )
+                .join("");
             }
             renderTournamentDraw(res);
           })
-          .getTournamentRegistrationStatus();
+          .getAdminDivisionDraw(selectedDivisionId);
       }
       let selectedPhotoDataUrl = null;
 

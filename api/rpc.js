@@ -549,10 +549,6 @@ const handlers = {
     });
   },
   async getAdminDivisionDraw([divisionId], user) {
-    if (!user?.isAdmin) {
-      throw new Error("Admin access required.");
-    }
-
     const divListRes = await pool.query(
       `SELECT id, division_name FROM tournament_divisions ORDER BY id ASC`,
     );
@@ -617,7 +613,7 @@ const handlers = {
 
     return {
       isRegistered: true,
-      isAdminView: true,
+      isAdminView: Boolean(user?.isAdmin),
       divisions,
       divisionId: targetDivId,
       divisionName,
