@@ -6275,10 +6275,20 @@
                 if (typeof resetTennisScorePicker === "function") {
                   resetTennisScorePicker();
                 }
+                if (typeof queueMyTournamentDrawDivision === "function") {
+                  queueMyTournamentDrawDivision();
+                  if (formData.divisionId) {
+                    window.__PENDING_DRAW_DIVISION_ID__ = Number(
+                      formData.divisionId,
+                    );
+                  }
+                }
                 showPage("sm-open-draw-page");
               })
               .withSuccessHandler(function (updatedRegRes) {
                 if (submitBtn) submitBtn.classList.remove("is-loading");
+                window.__LAST_DRAW_DIVISION_ID__ =
+                  updatedRegRes?.divisionId || formData.divisionId || null;
                 closeModal();
                 formObject.reset();
                 if (typeof resetTennisScorePicker === "function") {
@@ -6296,7 +6306,6 @@
           })
           .submitMatchFromWeb(formData);
       }
-
       let victoryAnimFrameId = null;
 
       function startFireworksCanvas() {
@@ -6559,6 +6568,16 @@
         document
           .getElementById("victoryFireworksModal")
           .classList.remove("is-active");
+
+        if (typeof queueMyTournamentDrawDivision === "function") {
+          queueMyTournamentDrawDivision();
+          if (window.__LAST_DRAW_DIVISION_ID__) {
+            window.__PENDING_DRAW_DIVISION_ID__ = Number(
+              window.__LAST_DRAW_DIVISION_ID__,
+            );
+          }
+        }
+        window.__LAST_DRAW_DIVISION_ID__ = null;
         showPage("sm-open-draw-page");
       }
       if ("serviceWorker" in navigator) {
