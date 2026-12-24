@@ -1133,11 +1133,15 @@
             </a>
 
             <!-- Draw Link (text switches when tournament ends) -->
+            <!-- Draw Link (text switches when tournament ends) -->
             <a
               id="nav-draw-link"
               class="navbar-item philly-nav-link"
               style="display: none"
-              onclick="window.showPage('sm-open-draw-page')"
+              onclick="
+                queueMyTournamentDrawDivision();
+                window.showPage('sm-open-draw-page');
+              "
             >
               <span class="icon is-small mr-1" style="color: #ffd700">
                 <i class="fas fa-sitemap"></i>
