@@ -3884,7 +3884,7 @@
           const mens35 = divisions.find((d) =>
             /men'?s\s*3\.5|3\.5\s*men/i.test(d.name || ""),
           );
-          return mens35 ? mens35.id : 1;
+          return mens35 ? Number(mens35.id) : 1;
         }
 
         const player = window.__CURRENT_PLAYER__ || {};
@@ -3893,11 +3893,11 @@
         const playerDivLabel = (player.division || player.divisionName || "")
           .trim()
           .toLowerCase();
-        if (playerDivLabel) {
+        if (playerDivLabel && divisions.length > 0) {
           const match = divisions.find(
             (d) => (d.name || "").trim().toLowerCase() === playerDivLabel,
           );
-          if (match) return match.id;
+          if (match) return Number(match.id);
         }
         return null;
       }
@@ -4097,16 +4097,6 @@
           }
         }
       }
-      function handleArenaPrimaryAction() {
-        if (!window.__CURRENT_PLAYER__) {
-          window.showPage("sm-open-signup-page");
-        } else if (canViewTournamentDraw()) {
-          window.showPage("sm-open-draw-page");
-        } else {
-          window.showPage("sm-open-signup-page");
-        }
-      }
-
       let siriusSynthTimer = null;
       let siriusAudioCtx = null;
 
