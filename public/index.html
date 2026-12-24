@@ -2354,7 +2354,7 @@
           <div
             id="admin-draw-switcher"
             class="is-flex is-justify-content-center is-align-items-center mb-4"
-            style="display: none; gap: 0.75rem; min-width: 165px;"
+            style="display: none; gap: 0.75rem; min-width: 165px"
           >
             <label
               for="adminDivisionSelect"
@@ -4683,12 +4683,6 @@
 
       function renderTournamentDraw(res) {
         const currentName = (window.__CURRENT_PLAYER__?.name || "").trim();
-        const playerPrefix = currentName
-          ? `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; `
-          : "";
-        document.getElementById("draw-player-subtitle").innerHTML =
-          `${playerPrefix}${roster.length} Player${roster.length === 1 ? "" : "s"} Entered${adminPreviewNote}`;
-        refreshSubmitScoreButtonVisibility(res);
         const roster = res.roster || [];
         const matches = res.matches || [];
         const adminPreviewNote =
@@ -4696,10 +4690,16 @@
             ? ` &nbsp;<span class="tag is-warning is-small has-text-weight-bold" style="color:#002b30; vertical-align: middle;">ADMIN PREVIEW</span>`
             : "";
 
+        const playerPrefix = currentName
+          ? `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; `
+          : "";
+
         document.getElementById("draw-player-subtitle").innerHTML =
-          `Player: <strong style="color:#ffffff">${currentName}</strong> &nbsp;•&nbsp; ${roster.length} Player${roster.length === 1 ? "" : "s"} Entered${adminPreviewNote}`;
+          `${playerPrefix}${roster.length} Player${roster.length === 1 ? "" : "s"} Entered${adminPreviewNote}`;
         document.getElementById("draw-division-heading").innerText =
           `${res.divisionName.toUpperCase()} — TOURNAMENT DRAW`;
+
+        refreshSubmitScoreButtonVisibility(res);
 
         if (roster.length < 2) {
           document.getElementById("sm-draw-bracket-container").innerHTML = `
