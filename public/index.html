@@ -70,9 +70,11 @@
       html.is-arena-home,
       body.is-arena-home {
         background-color: #000000 !important;
-        padding: 4.5rem 0 0 0 !important;
         min-height: 100dvh;
         overflow-x: clip;
+      }
+      .page-content {
+        scroll-margin-top: 5.5rem;
       }
       body.is-arena-home > .container {
         max-width: 100% !important;
@@ -430,6 +432,11 @@
         padding: 20px;
         background-color: #f5f5f5;
         font-family: sans-serif;
+      }
+      @media screen and (min-width: 1024px) {
+        body:not(.is-arena-home) {
+          padding-top: 5.5rem !important;
+        }
       }
       @media screen and (max-width: 1023px) {
         #smSignupBtn {
@@ -2375,7 +2382,7 @@
       </div>
 
       <!-- Strawberry Mansion Open Tournament Draw Page -->
-      <div id="sm-open-draw-page" class="page-content" style="display: none">
+      <div id="sm-open-draw-page" class="page-content" style="display: none; padding-top: 0.75rem;">
         <div
           class="draw-poster mb-5"
           style="max-width: 100%; box-sizing: border-box"
