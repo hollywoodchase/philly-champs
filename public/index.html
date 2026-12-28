@@ -72,6 +72,7 @@
         background-color: #000000 !important;
         min-height: 100dvh;
         overflow-x: clip;
+        padding-top: 4.5rem !important;
       }
       .page-content {
         scroll-margin-top: 5.5rem;
@@ -434,10 +435,10 @@
         font-family: sans-serif;
       }
       @media screen and (min-width: 1024px) {
-        body:not(.is-arena-home) {
-          padding-top: 5.5rem !important;
-        }
-      }
+  body:not(.is-arena-home) {
+    padding-top: 4.75rem !important;
+  }
+}
       @media screen and (max-width: 1023px) {
         #smSignupBtn {
           font-size: 1.05rem !important;
@@ -1333,9 +1334,14 @@
       <div id="sm-open-prizes-page" class="page-content" style="display: none">
         <section
           class="section"
-          style="padding-top: 2.5rem; padding-bottom: 1.5rem"
+          style="
+            padding-top: 0.75rem;
+            padding-bottom: 1.5rem;
+            padding-left: 0;
+            padding-right: 0;
+          "
         >
-          <div class="container" style="max-width: 960px">
+          <div class="container" style="max-width: 960px; padding-top: 0">
             <!-- Hero Banner -->
             <div
               class="box"
@@ -2382,7 +2388,11 @@
       </div>
 
       <!-- Strawberry Mansion Open Tournament Draw Page -->
-      <div id="sm-open-draw-page" class="page-content" style="display: none; padding-top: 0.75rem;">
+      <div
+        id="sm-open-draw-page"
+        class="page-content"
+        style="display: none; padding-top: 0.75rem"
+      >
         <div
           class="draw-poster mb-5"
           style="max-width: 100%; box-sizing: border-box"
